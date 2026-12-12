@@ -1,6 +1,7 @@
 # pdf-x: UI Design
 
-Visual and interaction design for pdf-x. [PLAN.md](PLAN.md) covers goals, architecture and milestones.
+Visual and interaction design for pdf-x. [IMPLEMENTATION.md](IMPLEMENTATION.md) covers how it is built,
+[PLAN.md](PLAN.md) the goals and milestones.
 This document defines **what the app looks like and how it behaves**.
 
 Status: **Draft v0.1** (2026-12-12)
@@ -63,16 +64,19 @@ individual source cards. A single full-width divider separates output and source
 **One toolbar for the whole window.** The output toolbar is the only toolbar. It holds the source actions
 (*Add PDFs*, *Merge all*), the page actions and *Save PDF…*. There is no app header and no sources header.
 
-**Grid.** Horizontal margin is 24 px; content inside cards has 16 px padding. Every page strip (output and sources)
+**Grid.** Space is for pages, not for margins: the window margin is 12 px on the left and right, and content inside
+cards has 12 px padding. Every page strip (output and sources)
 starts at the same x position, so the first pages line up vertically across the output and all sources.
 
 **Scrolling. Nothing is ever truncated or summarised.** There is no `+ n pages` tile.
 - A page strip that is wider than the window scrolls **horizontally**, with its own scroll bar under the row.
-  The right edge fades out (~30 px) to hint that there is more.
+  The right edge fades out over 48 px (fully opaque over the last third, so no thin slivers of the next page show)
+  to hint that there is more. Page strips are clipped at the inner edge of the card.
 - The sources list scrolls **vertically** below the divider when there are more cards than fit. A partly visible
   card at the bottom is normal and hints that there is more. The output toolbar and row never scroll away.
 - The output row also scrolls horizontally when it gets long.
-- Scroll bars follow the Fluent style: thin, and only shown when the content overflows.
+- Scroll bars follow the Fluent style: thin (4 px), overlaid, and only shown when the content overflows. The vertical
+  scroll bar of the sources list sits inside the 12 px right window margin, so it takes no extra space.
   During a drag, hovering near the left or right end of a strip auto-scrolls it.
 
 ### 2.2 Output (top)
@@ -99,9 +103,16 @@ starts at the same x position, so the first pages line up vertically across the 
 
 ### 2.3 Sources (below)
 
-- **One card per loaded PDF**, in the order they were added, stacked with a 12 px gap. No header above them.
+- **One card per loaded PDF**, stacked with a 12 px gap, in the order they were added (reorderable, see below).
+  No header above them. The card order is the order *Merge all* uses.
   - **Title bar** (36 px, `Surface.CardHeader`, divider below), from left to right:
-    - Drag handle `⠿`. The whole title bar is the drag area for adding the whole document.
+    - Drag handle `⠿`. The whole title bar is the drag area for the whole document. What a drop does depends on
+      where it lands:
+      - **In the output:** inserts all pages of the document at the insertion marker (unlike *Add all*, which
+        appends at the end). The drag ghost shows the first pages stacked with the page count as badge (`24`).
+      - **Between source cards:** moves the card to that position in the sources list. A horizontal insertion
+        bar between the cards shows where it lands; the list auto-scrolls near its top and bottom edges.
+      - Both drops are undoable (`Ctrl+Z`).
     - **Full path** of the file, 12 px: the folder in `Text.Secondary`, the file name in `Text.Primary` semibold.
       No file icon. If the path does not fit, the middle of the folder part is shortened with `…`; the file name
       is never shortened. The tooltip shows the full path.
@@ -123,7 +134,7 @@ starts at the same x position, so the first pages line up vertically across the 
 | Selected page | Violet outline (1.5 px, 5 px outside the page) on a subtle violet background. The page number does not change |
 | Page used in output | Page number in violet bold italic: Q3-Report p1–5, Appendix p1–3. Unused: muted grey |
 | Drag in progress | A ghost of the dragged pages follows the cursor: up to 2 stacked, slightly tilted thumbnails with a violet count badge |
-| Insertion point | 4 px violet vertical bar with a dot on top, in the gap where the pages will land |
+| Insertion point | 4 px violet vertical bar with a dot on top, in the gap where the pages will land. When reordering source cards, the same bar is horizontal, in the gap between two cards |
 | Drop tile | Dashed border tile with a `+` circle and the text *Drop pages here* |
 | Overflowing row | Fade on the right edge, horizontal scroll bar under the row |
 
@@ -136,6 +147,8 @@ There is no zoom control on screen. Zoom is done with the keyboard and mouse, li
 - Range 50–200 %, steps of 10 %. Output thumbnails always stay ~1.25× the size of the source thumbnails.
 - While zooming, a small overlay shows the level (`125 %`) in the centre of the window and fades out after ~1 s.
 - The zoom level is remembered between sessions.
+- Thumbnails stay sharp at every zoom level; how they are rendered and cached is in
+  [IMPLEMENTATION.md §1](IMPLEMENTATION.md#1-thumbnail-rendering).
 
 ---
 
@@ -183,21 +196,21 @@ Rendered page thumbnails are shown as they are in both themes. In dark mode they
 
 Font: **Segoe UI** (Windows). On other platforms, Inter, then the system default.
 
-The app uses exactly **three font sizes**, each with one purpose. Hierarchy within a size comes from weight and
+The app uses exactly **two font sizes**, each with one purpose. Hierarchy within a size comes from weight and
 colour (`Text.Primary` / `Text.Secondary` / `Text.Muted` / `Accent.Text`), not from more sizes.
 
 | Role | Size | Weights | Purpose | Used for |
 |------|------|---------|---------|----------|
-| **Title** | 14 | Semibold | The one heading in the window | *Output* |
-| **Body** | 12 | Regular, Semibold | Everything that controls the app or identifies a document | Toolbar labels, buttons (*Save PDF…*, *Add all*), page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, title bar |
-| **Caption** | 11 | Regular, Semibold, Bold | Everything that labels a page thumbnail | Source page numbers, output position and origin `Q3-Report (1)`, count badge on the drag ghost |
+| **Body** | 12 | Regular, Semibold | Everything that controls the app or identifies a document | *Output* label (semibold), toolbar labels, buttons (*Save PDF…*, *Add all*), page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, title bar |
+| **Caption** | 10 | Regular, Semibold, Bold | Everything that labels a page thumbnail | Source page numbers, output position and origin `Q3-Report (1)`, count badge on the drag ghost |
 
 Rules:
 - A new text element picks its role by purpose, never by "it needs to be a bit smaller/bigger".
 - Semibold marks the important part of a line (button labels, file name, output position). Bold is only used for
   the "used in output" page numbers and the drag badge.
 - Captions do not scale with the zoom level; only thumbnails do.
-- In Avalonia, the three sizes are resources (`FontSize.Title`, `FontSize.Body`, `FontSize.Caption`); controls never
+- There are no headings with a bigger size; *Output* is Body semibold, like other labels that matter.
+- In Avalonia, the two sizes are resources (`FontSize.Body`, `FontSize.Caption`); controls never
   set a literal font size.
 
 ### 3.3 Shape and spacing
@@ -213,7 +226,8 @@ Rules:
 - Base spacing unit: 4 px. Common gaps are 8, 12, 16 and 20 px.
 - Page thumbnails at 100 % zoom (A4 portrait, 1 : 1.414): **82 × 116 px** in the sources (20 px gap) and **104 × 147 px** in the output (19 px gap).
   Rows have a fixed height per zoom level. Landscape or odd-sized pages keep their aspect ratio and the row height, so they are wider.
-- Source cards are 198 px high (36 px title bar + page strip) with a 12 px gap. Page strips have 16 px inner padding.
+- Window margin left/right: 12 px. Source cards are 198 px high (36 px title bar + page strip) with a 12 px gap.
+  Page strips have 12 px inner padding.
 - Shadows are soft. Pages have a small drop shadow (`0 2 2.5`, colour `Shadow`) so they lift off the surface.
 
 ### 3.4 Icons

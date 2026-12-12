@@ -7,9 +7,12 @@ Status: **Draft v0.1** (2026-12-12). Planning is done and no code exists yet.
 The next step is **M0** (see §5 and the step-by-step guide in §8).
 The UI design (mockups, colours, typography) is in [DESIGN.md](DESIGN.md).
 
-> **For AI assistants (GitHub Copilot, Claude, …):** this file is the single source of truth.
-> Read it fully before writing code, work one milestone at a time, and tick the checkboxes
-> in §5 as items are completed.
+> **This file is being phased out.** The implementation strategy moves to [IMPLEMENTATION.md](IMPLEMENTATION.md)
+> and the UI to [DESIGN.md](DESIGN.md), one topic at a time. Moved so far: thumbnail rendering.
+
+> **For AI assistants (GitHub Copilot, Claude, …):** read this file, [DESIGN.md](DESIGN.md) and
+> [IMPLEMENTATION.md](IMPLEMENTATION.md) before writing code. For topics that have moved, the other files win.
+> Work one milestone at a time, and tick the checkboxes in §5 as items are completed.
 
 ---
 
@@ -53,7 +56,8 @@ The UI design (mockups, colours, typography) is in [DESIGN.md](DESIGN.md).
 1. **Add inputs**: drop PDFs anywhere on the window, or use *Add PDFs*.
 2. **Compose output**:
    - Drag one or more pages (multi-select) from the inputs to a position in the output.
-   - Drag a whole document by its handle (or click *Add all*) to add all its pages.
+   - Drag a whole document by its handle into the output to insert all its pages there (or click *Add all* to append them).
+   - Drag a document by its handle between other source cards to reorder the sources.
    - Drag inside the output to reorder; an insertion marker shows where the pages land.
    - `Del` removes the selected output pages. Pages are never removed from the inputs.
 3. **Save**: *Save PDF…* / `Ctrl+S` always asks for a file name and writes the new PDF.
@@ -113,8 +117,7 @@ src/
 - **The output is a list of references, not a PDF.** Editing only changes the
   `PageRef` list, which makes it instant and makes undo/redo trivial. The real PDF is built
   only on *Save*.
-- **Lazy, cached thumbnails.** Render on a background thread, at low resolution first,
-  only for pages that are visible (virtualized panels). Cache per (doc, page, size).
+- **Thumbnails:** moved to [IMPLEMENTATION.md §1](IMPLEMENTATION.md#1-thumbnail-rendering).
 - **Input files are never changed.** Saving to the path of a loaded input is handled
   by writing to a temp file and then replacing it.
 - **Drag & drop** uses Avalonia's `DragDrop` API for both external files and internal page
@@ -138,10 +141,11 @@ src/
 ### M2: Inputs and thumbnails
 - [ ] Add PDFs via dialog and via file drop on the window
 - [ ] Input panel: collapsible document groups with thumbnail grid
-- [ ] Async, cached thumbnail rendering; zoom with `Ctrl` + mouse wheel
+- [ ] Async, cached thumbnail rendering ([IMPLEMENTATION.md §1](IMPLEMENTATION.md#1-thumbnail-rendering)); zoom with `Ctrl` + mouse wheel
 
 ### M3: Composing the output
 - [ ] Drag pages / whole documents from inputs to output, with an insertion marker
+- [ ] Reorder source cards by dragging their handle
 - [ ] Reorder within output by drag; multi-select (Ctrl/Shift click, rubber band later)
 - [ ] Delete, rotate, duplicate; undo/redo
 - [ ] Quick actions: *Merge all*, *Add all* (per source)
@@ -236,15 +240,11 @@ Then:
 - First commit: `M0: solution skeleton`.
 
 ### Known pitfalls
-- **SkiaSharp version clash:** both Avalonia and PDFtoImage depend on SkiaSharp. If the build
-  warns about version conflicts (NU1605/NU1608) or rendering crashes at runtime, pin one
-  SkiaSharp version explicitly in `PdfX.App` (`dotnet add src/PdfX.App package SkiaSharp --version <the one Avalonia uses>`).
-  If that is not enough, move the thumbnail renderer into its own project.
+- **PDFtoImage / SkiaSharp** pitfalls: moved to [IMPLEMENTATION.md §1.9](IMPLEMENTATION.md#19-known-pitfalls).
 - **PDFsharp 6.x** needs no font resolver for pure page import/export. A font resolver is
   only needed when *drawing text*, which this app does not do.
 - **Avalonia drag & drop API** changed between 11.x releases (`DataObject` → `DataTransfer`).
   Follow the docs for the Avalonia version actually installed, not older samples.
-- **PDFtoImage** renders on the calling thread: always call it from `Task.Run`, never on the UI thread.
 - Keep PDF library types (`PdfDocument`, `SKBitmap`) out of `PdfX.Core/Model` and the ViewModels.
   Only `Impl/` knows the libraries.
 
