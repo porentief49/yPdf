@@ -42,6 +42,7 @@
         <DockPanel Margin="12,0,150,0">
           <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10"
                       IsHitTestVisible="False">
+            <Image Source="{StaticResource AppIcon}" Width="20" Height="20" />
             <TextBlock Text="Output" FontWeight="SemiBold" />
             <TextBlock Classes="muted" Text="{Binding PageCountText}" />
           </StackPanel>

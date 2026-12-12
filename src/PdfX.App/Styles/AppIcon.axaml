@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Generated: the app icon (DESIGN.md §4.6) as vector, for the toolbar. Each square is cut by its
+       stencil gap (12.8 of 256 = 1 px at 20 px) around the squares above it. -->
+  <DrawingImage x:Key="AppIcon">
+    <DrawingGroup>
+      <GeometryDrawing Brush="Transparent" Geometry="M0,0 H256 V256 H0 Z" />
+      <GeometryDrawing>
+        <GeometryDrawing.Brush><SolidColorBrush Color="#C9CCD8" /></GeometryDrawing.Brush>
+        <GeometryDrawing.Geometry>
+          <CombinedGeometry GeometryCombineMode="Exclude" Geometry1="M10.26,174.63 L112.20,235.52 L217.73,174.63 L115.47,124.85 Z"
+                            Geometry2="F1 M34.49,108.71 L30.55,111.40 L27.87,115.34 L26.82,120.00 L27.55,124.71 L29.96,128.83 L33.70,131.78 L142.82,188.66 L144.74,189.47 L146.76,189.96 L148.83,190.11 L150.90,189.93 L152.92,189.41 L154.82,188.57 L260.09,131.69 L263.78,128.69 L266.12,124.55 L266.79,119.83 L265.68,115.20 L262.96,111.30 L259.00,108.65 L150.25,62.46 L148.61,61.89 L146.91,61.55 L145.17,61.44 L143.44,61.57 L141.75,61.93 L140.11,62.51 Z M-2.48,50.51 L-6.70,53.11 L-9.61,57.11 L-10.79,61.93 L-10.05,66.83 L-7.50,71.08 L-3.53,74.04 L105.28,126.16 L107.03,126.84 L108.85,127.26 L110.72,127.41 L112.59,127.29 L114.42,126.89 L116.17,126.24 L229.13,74.12 L233.15,71.21 L235.76,66.98 L236.56,62.08 L235.44,57.25 L232.56,53.20 L228.36,50.55 L119.15,8.53 L117.68,8.07 L116.16,7.78 L114.62,7.68 L113.08,7.76 L111.55,8.03 L110.08,8.49 Z" />
+        </GeometryDrawing.Geometry>
+      </GeometryDrawing>
+      <GeometryDrawing>
+        <GeometryDrawing.Brush><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Offset="0" Color="#7C74FF" /><GradientStop Offset="1" Color="#5146D8" /></LinearGradientBrush></GeometryDrawing.Brush>
+        <GeometryDrawing.Geometry>
+          <CombinedGeometry GeometryCombineMode="Exclude" Geometry1="M39.62,120.43 L148.74,177.31 L254.00,120.43 L145.24,74.24 Z"
+                            Geometry2="F1 M-2.48,50.51 L-6.70,53.11 L-9.61,57.11 L-10.79,61.93 L-10.05,66.83 L-7.50,71.08 L-3.53,74.04 L105.28,126.16 L107.03,126.84 L108.85,127.26 L110.72,127.41 L112.59,127.29 L114.42,126.89 L116.17,126.24 L229.13,74.12 L233.15,71.21 L235.76,66.98 L236.56,62.08 L235.44,57.25 L232.56,53.20 L228.36,50.55 L119.15,8.53 L117.68,8.07 L116.16,7.78 L114.62,7.68 L113.08,7.76 L111.55,8.03 L110.08,8.49 Z" />
+        </GeometryDrawing.Geometry>
+      </GeometryDrawing>
+      <GeometryDrawing>
+        <GeometryDrawing.Brush><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Offset="0" Color="#FFFFFF" /><GradientStop Offset="1" Color="#E9EAF1" /></LinearGradientBrush></GeometryDrawing.Brush>
+        <GeometryDrawing.Geometry>M2.00,62.50 L110.81,114.61 L223.77,62.50 L114.55,20.48 Z</GeometryDrawing.Geometry>
+      </GeometryDrawing>
+    </DrawingGroup>
+  </DrawingImage>
+</ResourceDictionary>

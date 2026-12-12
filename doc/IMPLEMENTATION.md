@@ -70,7 +70,7 @@ src/
 │   ├── Behaviors/             # DragController: clicks, selection, internal drags, insertion markers, auto-scroll
 │   ├── Services/              # ThumbnailCache, Settings (settings.json), Shell (open / show in folder)
 │   ├── Platform/Windows/      # VirtualFileDropReader (§6.2)
-│   ├── Styles/                # Tokens (colours, fonts), Icons, WindowDecorations (§6.1), AppStyles
+│   ├── Styles/                # Tokens (colours, fonts), Icons, AppIcon (vector app icon), WindowDecorations (§6.1), AppStyles
 │   └── Assets/                # pdf-x.ico
 └── PdfX.Tests/                # Session commands and undo, tiers, load / render / compose round-trips
 ```

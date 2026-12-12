@@ -94,7 +94,7 @@ From top to bottom:
 
 | Region | Height | Content |
 |--------|--------|---------|
-| Toolbar = title bar | 48 px | *Output* + page count on the left, all actions, then the Windows caption buttons on the right |
+| Toolbar = title bar | 48 px | App icon, *Output* + page count on the left, all actions, then the Windows caption buttons on the right |
 | Output row | ~195 px | The output pages, directly on the window background |
 | Divider | 1 px | Full-width line between the output and the sources |
 | Sources | fills the rest | One card per source PDF, scrolling vertically down to the bottom edge of the window |
@@ -112,7 +112,9 @@ individual source cards. A single full-width divider separates output and source
   maximise. The toolbar ends 12 px left of them.
 - **Empty toolbar space is the window's drag area**, including the space around *Output* and between the button
   groups. Double-click maximises / restores; right-click opens the window's system menu.
-- No app icon or name is shown in the window. Taskbar and Alt+Tab show the icon and `pdf-x`.
+- The **app icon** (§4.6, 20 px) sits at the far left, 12 px from the window edge, vertically centred, 10 px before
+  *Output*. It is part of the drag area and has no click action. The app name is not shown in the window; taskbar and
+  Alt+Tab show the icon and `pdf-x`.
 - The toolbar background is the same `Surface.Workspace` as the output area, so the top of the window is one calm
   surface. It does not change colour when the window is inactive; only the caption button glyphs dim.
 
@@ -133,7 +135,7 @@ starts at the same x position, so the first pages line up vertically across the 
 
 ### 2.2 Output (top)
 
-- **Toolbar**, left: title *Output* followed by the page count as muted text (`8 pages`). No hint text: the UI
+- **Toolbar**, left: the app icon, then title *Output* followed by the page count as muted text (`8 pages`). No hint text: the UI
   explains itself through the drop tile and drag feedback.
 - **Toolbar**, right, in groups separated by thin dividers. All items are borderless icon + label, except *Save*:
   - *+ Add PDFs* (accent icon, semibold) and *Merge all*:
@@ -298,7 +300,7 @@ colours; how they become resources is in [IMPLEMENTATION.md §2](IMPLEMENTATION.
 | `Accent.Text` | `#A29CFF` | `#5146D8` | Violet text and icons (*+ Add PDFs* icon, drop tile `+`) |
 | `Accent.Subtle` | `#26234D` | `#EFEEFF` | Icon background in the drop tile |
 | `Accent.Selection` | `#1F1C3D` | `#EFEEFF` | Background behind a selected page |
-| `Accent.Primary` | `#6258EC → #5146D8` | same | *Save PDF* button, app icon (gradient) |
+| `Accent.Primary` | `#6258EC → #5146D8` | same | *Save PDF* button |
 | `Paper` | `#F2F2F2` | `#FFFFFF` | Page background: placeholder before rendering, backing box behind page numbers. In dark it equals white at the ~95 % page brightness, so placeholder and rendered page match |
 | `PageNumber.Text` | `#7A8194` | same | Position inside an output page, page number inside an unused source page (sits on paper in both themes) |
 | `PageNumber.Used` | `#5B51E5` | same | Page number inside a source page used in the output |
@@ -367,7 +369,7 @@ Detail designs are **dark only** (see D1).
 | 4.3 | Large page preview (double-click a page) | – | Working default, to design |
 | 4.4 | Errors: password-protected PDFs (prompt), broken or missing files, drops without any PDF, save errors | – | Working default, to design |
 | 4.5 | *Saved* toast and save progress | – | Working default, to design |
-| 4.6 | App icon (taskbar, Alt+Tab, Explorer) | – | Working default, to design |
+| 4.6 | App icon (taskbar, Alt+Tab, Explorer) | [`app-icon.svg`](design/app-icon.svg) | Done |
 
 The working defaults that are implemented, until each detail is designed:
 
@@ -383,9 +385,31 @@ The working defaults that are implemented, until each detail is designed:
   Cancel adds nothing. Unreadable or missing files and save errors show an error toast that stays until dismissed.
   A drop without any PDF shows an info toast.
 - **4.5 Toast and progress:** as described in §2.2.
-- **4.6 App icon:** the violet gradient rounded square with a white page outline, as on the mockups' window frame.
 
 <!-- Add a row per detail design, and a section 4.x below with the embedded SVG and its notes. -->
+
+### 4.6 App icon
+
+![App icon](design/app-icon.svg)
+
+**Layers:** three flat squares stacked with gaps, seen from above at a corner (bottom `#C9CCD8`, middle the violet
+gradient `#7C74FF → #5146D8`, top white `#FFFFFF → #E9EAF1`). The violet square is pulled out to the right: pages
+taken from one place and put into another. Drawn with a subtle real perspective (camera at 6 × the square size), so
+the far edges are slightly shorter. No shadows: each square stencils a transparent gap (7 of 256 units, at least 1 px
+at every size) into the squares below, so the layers stay apart on any background. The artwork fills the icon square
+edge to edge (252 of 256 wide), like other taskbar icons. `src/PdfX.App/Assets/pdf-x.ico` holds 16, 20, 24, 32, 40,
+48, 64, 128 and 256 px, each rendered at its size. The toolbar shows the same icon as vector geometry
+(`Styles/AppIcon.axaml`, gap 1 px at 20 px).
+
+How it was chosen: ten proposals, each at 128 px and at the real sizes 48 / 32 / 24 / 16 px on dark and light
+backgrounds:
+
+![App icon proposals](design/app-icon-proposals.svg)
+
+Then 9 Layers with the perspective corrected. The first draft (A) used a parallel projection, in which the far edges
+look wider than the near ones; E is the result:
+
+![App icon: Layers, perspective correction](design/app-icon-layers.svg)
 
 ---
 

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1580" height="450" viewBox="0 0 1580 450" font-family="Segoe UI, sans-serif">
+<defs>
+<linearGradient id="gV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C74FF"/><stop offset="1" stop-color="#5146D8"/></linearGradient>
+<linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9EAF1"/></linearGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000000" flood-opacity=".38"/></filter>
+<filter id="blurS" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blurL" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<symbol id="L1" viewBox="0 0 256 256" overflow="visible"><path d="M128 140L212 180L128 220L44 180Z" fill="#C9CCD8" filter="url(#sh)"/><g transform="translate(26 0)"><path d="M128 96L212 136L128 176L44 136Z" fill="url(#gV)" filter="url(#sh)"/></g><path d="M128 52L212 92L128 132L44 92Z" fill="url(#gPaper)" filter="url(#sh)"/></symbol>
+<symbol id="L2" viewBox="0 0 256 256" overflow="visible"><path d="M37.5 174.4L115.9 222.7L197.0 174.4L118.4 134.8Z" fill="#000000" opacity=".4" filter="url(#blurL)"/><path d="M36.4 160.3L115.7 207.6L197.8 160.3L118.3 121.6Z" fill="#C9CCD8" stroke-linejoin="round"/><clipPath id="c20"><path d="M36.4 160.3L115.7 207.6L197.8 160.3L118.3 121.6Z"/></clipPath><g clip-path="url(#c20)"><path d="M61.5 160.3L143.6 207.6L222.9 160.3L141.1 121.6Z" fill="#0B0A2A" opacity="0.24" filter="url(#blurS)"/><path d="M36.4 160.3L115.7 207.6L197.8 160.3L118.3 121.6Z" fill="#0B0A2A" opacity="0.12" filter="url(#blurL)"/></g><path d="M59.3 118.1L144.1 162.4L226.0 118.1L141.4 82.2Z" fill="url(#gV)" stroke-linejoin="round"/><clipPath id="c21"><path d="M59.3 118.1L144.1 162.4L226.0 118.1L141.4 82.2Z"/></clipPath><g clip-path="url(#c21)"><path d="M33.3 118.1L115.2 162.4L200.1 118.1L117.9 82.2Z" fill="#0B0A2A" opacity="0.24" filter="url(#blurS)"/></g><path d="M30.0 73.1L114.6 113.6L202.5 73.1L117.5 40.4Z" fill="url(#gPaper)" stroke-linejoin="round"/></symbol>
+<symbol id="L3" viewBox="0 0 256 256" overflow="visible"><path d="M41.1 169.8L116.4 222.2L195.9 169.8L120.0 130.7Z" fill="#000000" opacity=".4" filter="url(#blurL)"/><path d="M39.6 156.3L116.1 207.4L197.0 156.3L119.8 118.4Z" fill="#C9CCD8" stroke-linejoin="round"/><clipPath id="c30"><path d="M39.6 156.3L116.1 207.4L197.0 156.3L119.8 118.4Z"/></clipPath><g clip-path="url(#c30)"><path d="M64.0 156.3L144.9 207.4L221.5 156.3L141.2 118.4Z" fill="#0B0A2A" opacity="0.24" filter="url(#blurS)"/><path d="M39.6 156.3L116.1 207.4L197.0 156.3L119.8 118.4Z" fill="#0B0A2A" opacity="0.12" filter="url(#blurL)"/></g><path d="M60.7 115.2L145.7 161.7L226.0 115.2L141.6 81.2Z" fill="url(#gV)" stroke-linejoin="round"/><clipPath id="c31"><path d="M60.7 115.2L145.7 161.7L226.0 115.2L141.6 81.2Z"/></clipPath><g clip-path="url(#c31)"><path d="M35.0 115.2L115.3 161.7L200.3 115.2L119.4 81.2Z" fill="#0B0A2A" opacity="0.24" filter="url(#blurS)"/></g><path d="M30.0 69.8L114.3 110.3L204.0 69.8L118.9 40.6Z" fill="url(#gPaper)" stroke-linejoin="round"/></symbol>
+<symbol id="L4" viewBox="0 0 256 256" overflow="visible"><path d="M45.5 164.0L117.1 221.8L194.5 164.0L122.0 125.7Z" fill="#000000" opacity=".4" filter="url(#blurL)"/><path d="M43.5 151.3L116.7 207.4L196.0 151.3L121.8 114.4Z" fill="#C9CCD8" stroke-linejoin="round"/><clipPath id="c40"><path d="M43.5 151.3L116.7 207.4L196.0 151.3L121.8 114.4Z"/></clipPath><g clip-path="url(#c40)"><path d="M67.3 151.3L146.6 207.4L219.7 151.3L141.4 114.4Z" fill="#0B0A2A" opacity="0.24" filter="url(#blurS)"/><path d="M43.5 151.3L116.7 207.4L196.0 151.3L121.8 114.4Z" fill="#0B0A2A" opacity="0.12" filter="url(#blurL)"/></g><path d="M62.7 111.4L148.0 161.4L226.0 111.4L142.0 79.6Z" fill="url(#gV)" stroke-linejoin="round"/><clipPath id="c41"><path d="M62.7 111.4L148.0 161.4L226.0 111.4L142.0 79.6Z"/></clipPath><g clip-path="url(#c41)"><path d="M37.3 111.4L115.3 161.4L200.6 111.4L121.2 79.6Z" fill="#0B0A2A" opacity="0.24" filter="url(#blurS)"/></g><path d="M30.0 65.5L113.6 106.0L205.9 65.5L120.6 40.6Z" fill="url(#gPaper)" stroke-linejoin="round"/></symbol>
+<symbol id="L5" viewBox="0 0 256 256" overflow="visible"><mask id="m50" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><path d="M39.6 120.4L148.7 177.3L254.0 120.4L145.2 74.2Z" fill="#000" stroke="#000" stroke-width="14.0" stroke-linejoin="round"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="#000" stroke="#000" stroke-width="14.0" stroke-linejoin="round"/></mask><path d="M10.3 174.6L112.2 235.5L217.7 174.6L115.5 124.9Z" fill="#C9CCD8" mask="url(#m50)"/><mask id="m51" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="#000" stroke="#000" stroke-width="14.0" stroke-linejoin="round"/></mask><path d="M39.6 120.4L148.7 177.3L254.0 120.4L145.2 74.2Z" fill="url(#gV)" mask="url(#m51)"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="url(#gPaper)"/></symbol>
+</defs>
+<rect width="1580" height="450" fill="#0E1015"/>
+<text x="40" y="52" font-size="24" font-weight="600" fill="#E8EAF0">pdf-x · App icon: Layers, perspective correction</text>
+<text x="40" y="78" font-size="13" fill="#8D95A8">Same three squares and colours; only the projection changes. Each at 128 px, and at 48 / 32 / 24 / 16 px on dark and light.</text>
+<g transform="translate(40 100)">
+<rect x="0" y="0" width="282" height="310" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">A</tspan>  Original</text>
+<use href="#L1" xlink:href="#L1" x="10" y="46" width="128" height="128"/>
+<use href="#L1" xlink:href="#L1" x="152" y="50" width="48" height="48"/>
+<use href="#L1" xlink:href="#L1" x="152" y="112" width="32" height="32"/>
+<use href="#L1" xlink:href="#L1" x="196" y="116" width="24" height="24"/>
+<use href="#L1" xlink:href="#L1" x="232" y="120" width="16" height="16"/>
+<rect x="16" y="184" width="250" height="48" rx="8" fill="#F3F5F9"/>
+<use href="#L1" xlink:href="#L1" x="28" y="188" width="40" height="40"/>
+<use href="#L1" xlink:href="#L1" x="86" y="192" width="32" height="32"/>
+<use href="#L1" xlink:href="#L1" x="136" y="196" width="24" height="24"/>
+<use href="#L1" xlink:href="#L1" x="178" y="200" width="16" height="16"/>
+<text x="16" y="256" font-size="12" fill="#8D95A8">The first draft: parallel projection. The</text>
+<text x="16" y="274" font-size="12" fill="#8D95A8">far edges look wider than the near ones.</text>
+</g>
+<g transform="translate(340 100)">
+<rect x="0" y="0" width="282" height="310" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">B</tspan>  Subtle perspective</text>
+<use href="#L2" xlink:href="#L2" x="10" y="46" width="128" height="128"/>
+<use href="#L2" xlink:href="#L2" x="152" y="50" width="48" height="48"/>
+<use href="#L2" xlink:href="#L2" x="152" y="112" width="32" height="32"/>
+<use href="#L2" xlink:href="#L2" x="196" y="116" width="24" height="24"/>
+<use href="#L2" xlink:href="#L2" x="232" y="120" width="16" height="16"/>
+<rect x="16" y="184" width="250" height="48" rx="8" fill="#F3F5F9"/>
+<use href="#L2" xlink:href="#L2" x="28" y="188" width="40" height="40"/>
+<use href="#L2" xlink:href="#L2" x="86" y="192" width="32" height="32"/>
+<use href="#L2" xlink:href="#L2" x="136" y="196" width="24" height="24"/>
+<use href="#L2" xlink:href="#L2" x="178" y="200" width="16" height="16"/>
+<text x="16" y="256" font-size="12" fill="#8D95A8">Camera far away (6 × the square): far</text>
+<text x="16" y="274" font-size="12" fill="#8D95A8">edges just a touch shorter.</text>
+</g>
+<g transform="translate(640 100)">
+<rect x="0" y="0" width="282" height="310" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">C</tspan>  Slight perspective</text>
+<use href="#L3" xlink:href="#L3" x="10" y="46" width="128" height="128"/>
+<use href="#L3" xlink:href="#L3" x="152" y="50" width="48" height="48"/>
+<use href="#L3" xlink:href="#L3" x="152" y="112" width="32" height="32"/>
+<use href="#L3" xlink:href="#L3" x="196" y="116" width="24" height="24"/>
+<use href="#L3" xlink:href="#L3" x="232" y="120" width="16" height="16"/>
+<rect x="16" y="184" width="250" height="48" rx="8" fill="#F3F5F9"/>
+<use href="#L3" xlink:href="#L3" x="28" y="188" width="40" height="40"/>
+<use href="#L3" xlink:href="#L3" x="86" y="192" width="32" height="32"/>
+<use href="#L3" xlink:href="#L3" x="136" y="196" width="24" height="24"/>
+<use href="#L3" xlink:href="#L3" x="178" y="200" width="16" height="16"/>
+<text x="16" y="256" font-size="12" fill="#8D95A8">Camera at 4 × the square: noticeably</text>
+<text x="16" y="274" font-size="12" fill="#8D95A8">correct, still flat and calm.</text>
+</g>
+<g transform="translate(940 100)">
+<rect x="0" y="0" width="282" height="310" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">D</tspan>  Medium perspective</text>
+<use href="#L4" xlink:href="#L4" x="10" y="46" width="128" height="128"/>
+<use href="#L4" xlink:href="#L4" x="152" y="50" width="48" height="48"/>
+<use href="#L4" xlink:href="#L4" x="152" y="112" width="32" height="32"/>
+<use href="#L4" xlink:href="#L4" x="196" y="116" width="24" height="24"/>
+<use href="#L4" xlink:href="#L4" x="232" y="120" width="16" height="16"/>
+<rect x="16" y="184" width="250" height="48" rx="8" fill="#F3F5F9"/>
+<use href="#L4" xlink:href="#L4" x="28" y="188" width="40" height="40"/>
+<use href="#L4" xlink:href="#L4" x="86" y="192" width="32" height="32"/>
+<use href="#L4" xlink:href="#L4" x="136" y="196" width="24" height="24"/>
+<use href="#L4" xlink:href="#L4" x="178" y="200" width="16" height="16"/>
+<text x="16" y="256" font-size="12" fill="#8D95A8">Camera at 2.8 × the square: clearly 3D;</text>
+<text x="16" y="274" font-size="12" fill="#8D95A8">upper squares grow.</text>
+</g>
+<g transform="translate(1240 100)">
+<rect x="0" y="0" width="282" height="310" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">E</tspan>  Final</text>
+<use href="#L5" xlink:href="#L5" x="10" y="46" width="128" height="128"/>
+<use href="#L5" xlink:href="#L5" x="152" y="50" width="48" height="48"/>
+<use href="#L5" xlink:href="#L5" x="152" y="112" width="32" height="32"/>
+<use href="#L5" xlink:href="#L5" x="196" y="116" width="24" height="24"/>
+<use href="#L5" xlink:href="#L5" x="232" y="120" width="16" height="16"/>
+<rect x="16" y="184" width="250" height="48" rx="8" fill="#F3F5F9"/>
+<use href="#L5" xlink:href="#L5" x="28" y="188" width="40" height="40"/>
+<use href="#L5" xlink:href="#L5" x="86" y="192" width="32" height="32"/>
+<use href="#L5" xlink:href="#L5" x="136" y="196" width="24" height="24"/>
+<use href="#L5" xlink:href="#L5" x="178" y="200" width="16" height="16"/>
+<text x="16" y="256" font-size="12" fill="#8D95A8">Chosen: the subtle perspective of B, flat</text>
+<text x="16" y="274" font-size="12" fill="#8D95A8">without shadows; each square stencils a</text>
+<text x="16" y="292" font-size="12" fill="#8D95A8">transparent gap into the ones below.</text>
+</g>
+</svg>

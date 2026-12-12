@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1730" height="756" viewBox="0 0 1730 756" font-family="Segoe UI, sans-serif">
+<defs>
+<linearGradient id="gV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C74FF"/><stop offset="1" stop-color="#5146D8"/></linearGradient>
+<linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2E3A"/><stop offset="1" stop-color="#17191F"/></linearGradient>
+<linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9EAF1"/></linearGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000000" flood-opacity=".38"/></filter>
+<symbol id="i1" viewBox="0 0 256 256" overflow="visible"><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#gV)"/><rect x="17" y="17" width="222" height="222" rx="51" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="2"/><path d="M40 50H77L92 65V116H40Z" fill="#FFFFFF"/><path d="M77 50V65H92Z" fill="#D6D3FF" stroke-linejoin="round"/><path d="M50 78h30" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><path d="M50 89h30" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><path d="M50 100h18" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><path d="M40 140H77L92 155V206H40Z" fill="#FFFFFF"/><path d="M77 140V155H92Z" fill="#D6D3FF" stroke-linejoin="round"/><path d="M50 168h30" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><path d="M50 179h30" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><path d="M50 190h18" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M102 83C124 83 116 128 134 128"/><path d="M102 173C124 173 116 128 134 128"/></g><path d="M144 66H199L220 87V190H144Z" fill="#FFFFFF" filter="url(#sh)"/><path d="M199 66V87H220Z" fill="#D6D3FF" stroke-linejoin="round"/><path d="M156 104h50" stroke="#B4AEFF" stroke-width="5" stroke-linecap="round"/><path d="M156 120h50" stroke="#B4AEFF" stroke-width="5" stroke-linecap="round"/><path d="M156 136h50" stroke="#B4AEFF" stroke-width="5" stroke-linecap="round"/><path d="M156 152h50" stroke="#B4AEFF" stroke-width="5" stroke-linecap="round"/><path d="M156 168h30" stroke="#B4AEFF" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="i2" viewBox="0 0 256 256" overflow="visible"><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#gD)" stroke="#353A48" stroke-width="2"/><g transform="rotate(-32 128 128)"><path d="M100 36H138L156 54V220H100Z" fill="url(#gPaper)" filter="url(#sh)"/><path d="M138 36V54H156Z" fill="#C9CCD8" stroke-linejoin="round"/><path d="M110 70h34" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M110 88h34" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M110 106h34" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M110 124h34" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M110 142h34" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M110 160h34" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M110 178h34" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M110 196h20" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/></g><g transform="rotate(32 128 128)"><path d="M100 36H138L156 54V220H100Z" fill="url(#gV)" stroke="#1E2129" stroke-width="6" stroke-linejoin="round"/><path d="M138 36V54H156Z" fill="#4A40C8" stroke-linejoin="round"/><path d="M110 70h34" stroke="#A9A3FF" stroke-width="4" stroke-linecap="round"/><path d="M110 88h34" stroke="#A9A3FF" stroke-width="4" stroke-linecap="round"/><path d="M110 106h34" stroke="#A9A3FF" stroke-width="4" stroke-linecap="round"/><path d="M110 124h34" stroke="#A9A3FF" stroke-width="4" stroke-linecap="round"/><path d="M110 142h34" stroke="#A9A3FF" stroke-width="4" stroke-linecap="round"/><path d="M110 160h34" stroke="#A9A3FF" stroke-width="4" stroke-linecap="round"/><path d="M110 178h34" stroke="#A9A3FF" stroke-width="4" stroke-linecap="round"/><path d="M110 196h20" stroke="#A9A3FF" stroke-width="4" stroke-linecap="round"/></g></symbol>
+<symbol id="i3" viewBox="0 0 256 256" overflow="visible"><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#gD)" stroke="#353A48" stroke-width="2"/><path d="M36 132H84L102 150V218H36Z" fill="url(#gPaper)"/><path d="M84 132V150H102Z" fill="#C9CCD8" stroke-linejoin="round"/><path d="M46 162h40" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M46 176h40" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M46 190h24" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M154 132H202L220 150V218H154Z" fill="url(#gPaper)"/><path d="M202 132V150H220Z" fill="#C9CCD8" stroke-linejoin="round"/><path d="M164 162h40" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M164 176h40" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M164 190h24" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><rect x="123" y="124" width="10" height="102" rx="5" fill="#7C74FF"/><g transform="rotate(-9 128 74)"><path d="M95 30H143L161 48V116H95Z" fill="url(#gPaper)" stroke="#7C74FF" stroke-width="5" stroke-linejoin="round" filter="url(#sh)"/><path d="M143 30V48H161Z" fill="#C9CCD8" stroke-linejoin="round"/><path d="M105 60h40" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M105 74h40" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/><path d="M105 88h24" stroke="#B9BDCB" stroke-width="4" stroke-linecap="round"/></g></symbol>
+<symbol id="i4" viewBox="0 0 256 256" overflow="visible"><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#gV)"/><rect x="17" y="17" width="222" height="222" rx="51" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="2"/><rect x="38" y="62" width="120" height="15" rx="5" transform="rotate(10 98 70)" fill="#FFFFFF" filter="url(#sh)"/><rect x="98" y="84" width="120" height="15" rx="5" transform="rotate(-10 158 92)" fill="#C9C4FF" filter="url(#sh)"/><rect x="38" y="106" width="120" height="15" rx="5" transform="rotate(10 98 114)" fill="#FFFFFF" filter="url(#sh)"/><rect x="98" y="128" width="120" height="15" rx="5" transform="rotate(-10 158 136)" fill="#C9C4FF" filter="url(#sh)"/><rect x="38" y="150" width="120" height="15" rx="5" transform="rotate(10 98 158)" fill="#FFFFFF" filter="url(#sh)"/><rect x="98" y="172" width="120" height="15" rx="5" transform="rotate(-10 158 180)" fill="#C9C4FF" filter="url(#sh)"/></symbol>
+<symbol id="i5" viewBox="0 0 256 256" overflow="visible"><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#gD)" stroke="#353A48" stroke-width="2"/><g transform="rotate(-13 110 110)" opacity=".7"><path d="M62 56H121L144 79V162H62Z" fill="url(#gPaper)"/><path d="M121 56V79H144Z" fill="#C9CCD8" stroke-linejoin="round"/></g><g transform="rotate(5 128 120)"><path d="M82 62H141L164 85V168H82Z" fill="url(#gPaper)" filter="url(#sh)"/><path d="M141 62V85H164Z" fill="#C9CCD8" stroke-linejoin="round"/><path d="M94 98h50" stroke="#B9BDCB" stroke-width="5" stroke-linecap="round"/><path d="M94 114h50" stroke="#B9BDCB" stroke-width="5" stroke-linecap="round"/><path d="M94 130h50" stroke="#B9BDCB" stroke-width="5" stroke-linecap="round"/><path d="M94 146h30" stroke="#B9BDCB" stroke-width="5" stroke-linecap="round"/></g><circle cx="170" cy="64" r="24" fill="#7C74FF" stroke="#16181E" stroke-width="5"/><text x="170" y="74" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="700" font-size="30" fill="#FFFFFF">3</text><path transform="translate(148 138)" d="M0 0V62L15 48L26 73L38 68L27 43H46Z" fill="#FFFFFF" stroke="#16181E" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="i6" viewBox="0 0 256 256" overflow="visible"><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#gV)"/><rect x="17" y="17" width="222" height="222" rx="51" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="2"/><path d="M46 86H94L112 104V174H46Z" fill="#FFFFFF"/><path d="M94 86V104H112Z" fill="#D6D3FF" stroke-linejoin="round"/><path d="M56 118h40" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><path d="M56 132h40" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><path d="M56 146h24" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><path d="M144 86H192L210 104V174H144Z" fill="#FFFFFF"/><path d="M192 86V104H210Z" fill="#D6D3FF" stroke-linejoin="round"/><path d="M154 118h40" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><path d="M154 132h40" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><path d="M154 146h24" stroke="#B4AEFF" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M79 72C79 34 177 34 177 70"/><path d="M164 58L177 72L190 58"/><path d="M177 188C177 226 79 226 79 190"/><path d="M66 202L79 188L92 202"/></g></symbol>
+<symbol id="i7" viewBox="0 0 256 256" overflow="visible"><path d="M40 18H138L178 58V204H40Z" fill="url(#gPaper)" filter="url(#sh)"/><path d="M138 18V58H178Z" fill="#C9CCD8" stroke-linejoin="round"/><path d="M60 74h90" stroke="#B9BDCB" stroke-width="8" stroke-linecap="round"/><path d="M60 96h90" stroke="#B9BDCB" stroke-width="8" stroke-linecap="round"/><path d="M60 118h90" stroke="#B9BDCB" stroke-width="8" stroke-linecap="round"/><path d="M60 140h90" stroke="#B9BDCB" stroke-width="8" stroke-linecap="round"/><path d="M60 162h54" stroke="#B9BDCB" stroke-width="8" stroke-linecap="round"/><g stroke-linecap="round" fill="none"><path d="M140 142L206 228M218 142L130 228" stroke="#0E1015" stroke-width="46"/><path d="M140 142L206 228M218 142L130 228" stroke="url(#gV)" stroke-width="30"/></g></symbol>
+<symbol id="i8" viewBox="0 0 256 256" overflow="visible"><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#gD)" stroke="#353A48" stroke-width="2"/><path d="M48 38H96L114 56V122H48Z" fill="url(#gPaper)"/><path d="M96 38V56H114Z" fill="#C9CCD8" stroke-linejoin="round"/><path d="M142 38H190L208 56V122H142Z" fill="url(#gPaper)"/><path d="M190 38V56H208Z" fill="#C9CCD8" stroke-linejoin="round"/><path d="M48 136H96L114 154V220H48Z" fill="url(#gPaper)"/><path d="M96 136V154H114Z" fill="#C9CCD8" stroke-linejoin="round"/><rect x="142" y="136" width="66" height="84" rx="6" fill="#26234D" stroke="#A29CFF" stroke-width="4" stroke-dasharray="10 7"/><g transform="rotate(-10 150 156)"><path d="M118 112H166L184 130V196H118Z" fill="url(#gV)" filter="url(#sh)"/><path d="M166 112V130H184Z" fill="#4A40C8" stroke-linejoin="round"/></g></symbol>
+<symbol id="i9" viewBox="0 0 256 256" overflow="visible"><path d="M128 140L212 180L128 220L44 180Z" fill="#C9CCD8" filter="url(#sh)"/><g transform="translate(26 0)"><path d="M128 96L212 136L128 176L44 136Z" fill="url(#gV)" filter="url(#sh)"/></g><path d="M128 52L212 92L128 132L44 92Z" fill="url(#gPaper)" filter="url(#sh)"/></symbol>
+<symbol id="i10" viewBox="0 0 256 256" overflow="visible"><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#gD)" stroke="#353A48" stroke-width="2"/><rect x="42" y="98" width="172" height="118" rx="20" fill="#26234D" stroke="#A29CFF" stroke-width="5" stroke-dasharray="14 9"/><g transform="rotate(-12 128 90)"><path d="M92 30H144L164 50V126H92Z" fill="url(#gPaper)" filter="url(#sh)"/><path d="M144 30V50H164Z" fill="#C9CCD8" stroke-linejoin="round"/><path d="M104 62h44" stroke="#B9BDCB" stroke-width="5" stroke-linecap="round"/><path d="M104 76h44" stroke="#B9BDCB" stroke-width="5" stroke-linecap="round"/><path d="M104 90h26" stroke="#B9BDCB" stroke-width="5" stroke-linecap="round"/></g><circle cx="182" cy="178" r="24" fill="#7C74FF"/><path d="M182 166v24M170 178h24" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/></symbol>
+</defs>
+<rect width="1730" height="756" fill="#0E1015"/>
+<text x="40" y="52" font-size="24" font-weight="600" fill="#E8EAF0">pdf-x · App icon proposals</text>
+<text x="40" y="78" font-size="13" fill="#8D95A8">Each at 128 px, and at 48 / 32 / 24 / 16 px on the dark and light workspace colours (taskbar, Alt+Tab, Explorer).</text>
+<g transform="translate(40 100)">
+<rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">1</tspan>  Converge</text>
+<use href="#i1" xlink:href="#i1" x="12" y="44" width="128" height="128"/>
+<use href="#i1" xlink:href="#i1" x="158" y="48" width="48" height="48"/>
+<use href="#i1" xlink:href="#i1" x="158" y="112" width="32" height="32"/>
+<use href="#i1" xlink:href="#i1" x="204" y="116" width="24" height="24"/>
+<use href="#i1" xlink:href="#i1" x="242" y="120" width="16" height="16"/>
+<rect x="148" y="154" width="148" height="56" rx="8" fill="#F3F5F9"/>
+<use href="#i1" xlink:href="#i1" x="158" y="162" width="40" height="40"/>
+<use href="#i1" xlink:href="#i1" x="208" y="166" width="32" height="32"/>
+<use href="#i1" xlink:href="#i1" x="254" y="174" width="16" height="16"/>
+<text x="16" y="238" font-size="12" fill="#8D95A8">Two documents flow into one. Says &quot;merge&quot;</text>
+<text x="16" y="256" font-size="12" fill="#8D95A8">literally; the classic reading.</text>
+</g>
+<g transform="translate(370 100)">
+<rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">2</tspan>  Crossed pages</text>
+<use href="#i2" xlink:href="#i2" x="12" y="44" width="128" height="128"/>
+<use href="#i2" xlink:href="#i2" x="158" y="48" width="48" height="48"/>
+<use href="#i2" xlink:href="#i2" x="158" y="112" width="32" height="32"/>
+<use href="#i2" xlink:href="#i2" x="204" y="116" width="24" height="24"/>
+<use href="#i2" xlink:href="#i2" x="242" y="120" width="16" height="16"/>
+<rect x="148" y="154" width="148" height="56" rx="8" fill="#F3F5F9"/>
+<use href="#i2" xlink:href="#i2" x="158" y="162" width="40" height="40"/>
+<use href="#i2" xlink:href="#i2" x="208" y="166" width="32" height="32"/>
+<use href="#i2" xlink:href="#i2" x="254" y="174" width="16" height="16"/>
+<text x="16" y="238" font-size="12" fill="#8D95A8">Two pages cross and form the x of pdf-x. A</text>
+<text x="16" y="256" font-size="12" fill="#8D95A8">white source and a violet output page.</text>
+</g>
+<g transform="translate(700 100)">
+<rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">3</tspan>  Insert</text>
+<use href="#i3" xlink:href="#i3" x="12" y="44" width="128" height="128"/>
+<use href="#i3" xlink:href="#i3" x="158" y="48" width="48" height="48"/>
+<use href="#i3" xlink:href="#i3" x="158" y="112" width="32" height="32"/>
+<use href="#i3" xlink:href="#i3" x="204" y="116" width="24" height="24"/>
+<use href="#i3" xlink:href="#i3" x="242" y="120" width="16" height="16"/>
+<rect x="148" y="154" width="148" height="56" rx="8" fill="#F3F5F9"/>
+<use href="#i3" xlink:href="#i3" x="158" y="162" width="40" height="40"/>
+<use href="#i3" xlink:href="#i3" x="208" y="166" width="32" height="32"/>
+<use href="#i3" xlink:href="#i3" x="254" y="174" width="16" height="16"/>
+<text x="16" y="238" font-size="12" fill="#8D95A8">A page drops into the gap marked by the</text>
+<text x="16" y="256" font-size="12" fill="#8D95A8">insertion bar, exactly as in the app.</text>
+</g>
+<g transform="translate(1030 100)">
+<rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">4</tspan>  Interleave</text>
+<use href="#i4" xlink:href="#i4" x="12" y="44" width="128" height="128"/>
+<use href="#i4" xlink:href="#i4" x="158" y="48" width="48" height="48"/>
+<use href="#i4" xlink:href="#i4" x="158" y="112" width="32" height="32"/>
+<use href="#i4" xlink:href="#i4" x="204" y="116" width="24" height="24"/>
+<use href="#i4" xlink:href="#i4" x="242" y="120" width="16" height="16"/>
+<rect x="148" y="154" width="148" height="56" rx="8" fill="#F3F5F9"/>
+<use href="#i4" xlink:href="#i4" x="158" y="162" width="40" height="40"/>
+<use href="#i4" xlink:href="#i4" x="208" y="166" width="32" height="32"/>
+<use href="#i4" xlink:href="#i4" x="254" y="174" width="16" height="16"/>
+<text x="16" y="238" font-size="12" fill="#8D95A8">Two documents (white, lavender)</text>
+<text x="16" y="256" font-size="12" fill="#8D95A8">riffle-shuffled into one stack, like a deck of</text>
+<text x="16" y="274" font-size="12" fill="#8D95A8">cards. Abstract, strong at 16 px.</text>
+</g>
+<g transform="translate(1360 100)">
+<rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">5</tspan>  Drag</text>
+<use href="#i5" xlink:href="#i5" x="12" y="44" width="128" height="128"/>
+<use href="#i5" xlink:href="#i5" x="158" y="48" width="48" height="48"/>
+<use href="#i5" xlink:href="#i5" x="158" y="112" width="32" height="32"/>
+<use href="#i5" xlink:href="#i5" x="204" y="116" width="24" height="24"/>
+<use href="#i5" xlink:href="#i5" x="242" y="120" width="16" height="16"/>
+<rect x="148" y="154" width="148" height="56" rx="8" fill="#F3F5F9"/>
+<use href="#i5" xlink:href="#i5" x="158" y="162" width="40" height="40"/>
+<use href="#i5" xlink:href="#i5" x="208" y="166" width="32" height="32"/>
+<use href="#i5" xlink:href="#i5" x="254" y="174" width="16" height="16"/>
+<text x="16" y="238" font-size="12" fill="#8D95A8">The app&#x27;s drag ghost: tilted pages, count</text>
+<text x="16" y="256" font-size="12" fill="#8D95A8">badge, pointer. Drag &amp; drop as the core</text>
+<text x="16" y="274" font-size="12" fill="#8D95A8">gesture.</text>
+</g>
+<g transform="translate(40 418)">
+<rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">6</tspan>  Swap</text>
+<use href="#i6" xlink:href="#i6" x="12" y="44" width="128" height="128"/>
+<use href="#i6" xlink:href="#i6" x="158" y="48" width="48" height="48"/>
+<use href="#i6" xlink:href="#i6" x="158" y="112" width="32" height="32"/>
+<use href="#i6" xlink:href="#i6" x="204" y="116" width="24" height="24"/>
+<use href="#i6" xlink:href="#i6" x="242" y="120" width="16" height="16"/>
+<rect x="148" y="154" width="148" height="56" rx="8" fill="#F3F5F9"/>
+<use href="#i6" xlink:href="#i6" x="158" y="162" width="40" height="40"/>
+<use href="#i6" xlink:href="#i6" x="208" y="166" width="32" height="32"/>
+<use href="#i6" xlink:href="#i6" x="254" y="174" width="16" height="16"/>
+<text x="16" y="238" font-size="12" fill="#8D95A8">Two pages trade places. Says &quot;rearrange&quot;; the</text>
+<text x="16" y="256" font-size="12" fill="#8D95A8">arrows also read as &quot;process / convert&quot;.</text>
+</g>
+<g transform="translate(370 418)">
+<rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">7</tspan>  Lettermark</text>
+<use href="#i7" xlink:href="#i7" x="12" y="44" width="128" height="128"/>
+<use href="#i7" xlink:href="#i7" x="158" y="48" width="48" height="48"/>
+<use href="#i7" xlink:href="#i7" x="158" y="112" width="32" height="32"/>
+<use href="#i7" xlink:href="#i7" x="204" y="116" width="24" height="24"/>
+<use href="#i7" xlink:href="#i7" x="242" y="120" width="16" height="16"/>
+<rect x="148" y="154" width="148" height="56" rx="8" fill="#F3F5F9"/>
+<use href="#i7" xlink:href="#i7" x="158" y="162" width="40" height="40"/>
+<use href="#i7" xlink:href="#i7" x="208" y="166" width="32" height="32"/>
+<use href="#i7" xlink:href="#i7" x="254" y="174" width="16" height="16"/>
+<text x="16" y="238" font-size="12" fill="#8D95A8">Free-form: a page with a bold violet x</text>
+<text x="16" y="256" font-size="12" fill="#8D95A8">breaking out of its corner. Name-led, very</text>
+<text x="16" y="274" font-size="12" fill="#8D95A8">brandable.</text>
+</g>
+<g transform="translate(700 418)">
+<rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">8</tspan>  Grid</text>
+<use href="#i8" xlink:href="#i8" x="12" y="44" width="128" height="128"/>
+<use href="#i8" xlink:href="#i8" x="158" y="48" width="48" height="48"/>
+<use href="#i8" xlink:href="#i8" x="158" y="112" width="32" height="32"/>
+<use href="#i8" xlink:href="#i8" x="204" y="116" width="24" height="24"/>
+<use href="#i8" xlink:href="#i8" x="242" y="120" width="16" height="16"/>
+<rect x="148" y="154" width="148" height="56" rx="8" fill="#F3F5F9"/>
+<use href="#i8" xlink:href="#i8" x="158" y="162" width="40" height="40"/>
+<use href="#i8" xlink:href="#i8" x="208" y="166" width="32" height="32"/>
+<use href="#i8" xlink:href="#i8" x="254" y="174" width="16" height="16"/>
+<text x="16" y="238" font-size="12" fill="#8D95A8">A violet page slides into the empty slot of a</text>
+<text x="16" y="256" font-size="12" fill="#8D95A8">page grid. Reorder, with a nod to the dashed</text>
+<text x="16" y="274" font-size="12" fill="#8D95A8">drop tile.</text>
+</g>
+<g transform="translate(1030 418)">
+<rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">9</tspan>  Layers</text>
+<use href="#i9" xlink:href="#i9" x="12" y="44" width="128" height="128"/>
+<use href="#i9" xlink:href="#i9" x="158" y="48" width="48" height="48"/>
+<use href="#i9" xlink:href="#i9" x="158" y="112" width="32" height="32"/>
+<use href="#i9" xlink:href="#i9" x="204" y="116" width="24" height="24"/>
+<use href="#i9" xlink:href="#i9" x="242" y="120" width="16" height="16"/>
+<rect x="148" y="154" width="148" height="56" rx="8" fill="#F3F5F9"/>
+<use href="#i9" xlink:href="#i9" x="158" y="162" width="40" height="40"/>
+<use href="#i9" xlink:href="#i9" x="208" y="166" width="32" height="32"/>
+<use href="#i9" xlink:href="#i9" x="254" y="174" width="16" height="16"/>
+<text x="16" y="238" font-size="12" fill="#8D95A8">Free-form isometric stack; the middle (violet)</text>
+<text x="16" y="256" font-size="12" fill="#8D95A8">sheet is pulled out to be placed elsewhere.</text>
+</g>
+<g transform="translate(1360 418)">
+<rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>
+<text x="16" y="30" font-size="15" font-weight="600" fill="#E8EAF0"><tspan fill="#A29CFF">10</tspan>  Drop zone</text>
+<use href="#i10" xlink:href="#i10" x="12" y="44" width="128" height="128"/>
+<use href="#i10" xlink:href="#i10" x="158" y="48" width="48" height="48"/>
+<use href="#i10" xlink:href="#i10" x="158" y="112" width="32" height="32"/>
+<use href="#i10" xlink:href="#i10" x="204" y="116" width="24" height="24"/>
+<use href="#i10" xlink:href="#i10" x="242" y="120" width="16" height="16"/>
+<rect x="148" y="154" width="148" height="56" rx="8" fill="#F3F5F9"/>
+<use href="#i10" xlink:href="#i10" x="158" y="162" width="40" height="40"/>
+<use href="#i10" xlink:href="#i10" x="208" y="166" width="32" height="32"/>
+<use href="#i10" xlink:href="#i10" x="254" y="174" width="16" height="16"/>
+<text x="16" y="238" font-size="12" fill="#8D95A8">A page lands in the app&#x27;s dashed drop tile,</text>
+<text x="16" y="256" font-size="12" fill="#8D95A8">with the violet +. Friendly, the first thing</text>
+<text x="16" y="274" font-size="12" fill="#8D95A8">users do.</text>
+</g>
+</svg>
