@@ -36,10 +36,15 @@ where they bring a substantial benefit; each such decision is written down here 
   `PdfSharpLicense.SetAgplLicense()` once before any PDFsharp use.
 - **Dependency pins.** `System.Security.Cryptography.Pkcs` is referenced explicitly in `PdfX.Core` because PDFsharp
   pulls in version 8.0.1, which has known vulnerabilities.
-- **Fallback for PDFsharp:** PDFsharp handles all test files, including password-protected and restricted PDFs (unit
-  tests). If it fails on unusual real-world files, fall back to **PdfPig** (read) or **QPDF** (merge/split CLI, very
-  robust) behind the same `IPdfComposer` interface. The loader already checks that PDFsharp can import a file when it
-  is added, so such a file is rejected with a message instead of failing on save.
+- **Fallback for PDFsharp: repair via PDFium (as built).** PDFsharp is strict about file structure; PDFium, like
+  Acrobat and SumatraPDF, repairs damaged files when opening them (it rebuilds the cross-reference data by scanning
+  the objects). When PDFsharp cannot open a file, or sees a different page count than PDFium, `PdfLoader` lets
+  PDFium copy all pages into a new document (`FPDF_CreateNewDocument` + `FPDF_ImportPages` + `FPDF_SaveAsCopy`) and
+  uses that clean, unencrypted copy as the source's content for thumbnails *and* saving, so both always show the same
+  pages. Only if PDFsharp also rejects the copy is the file refused with a message (at add time, not on save). The
+  card still shows the original file size. Example: a file that is two complete PDFs written one after the other
+  (the last `startxref` is relative to the second header; PDFsharp fails with "'PdfTrailer' must not be null").
+  A further fallback would be **QPDF** (very robust) behind the same `IPdfComposer` interface.
 
 ---
 
@@ -59,7 +64,7 @@ src/
 │   │   └── Session.cs         # All changes, and one undo/redo history for both
 │   ├── Services/              # IPdfLoader, IPdfComposer, IThumbnailRenderer (+ PageImage), ThumbnailTier
 │   └── Impl/
-│       ├── PdfLoader.cs       # Reads the file, measures pages with PDFium, checks PDFsharp can import it
+│       ├── PdfLoader.cs       # Reads the file, measures pages with PDFium, checks PDFsharp can import it (else repairs via PDFium)
 │       ├── PdfSharpComposer.cs, PdfSharpReader.cs   # Output PDF; PDFsharp licence
 │       ├── PdfiumThumbnailRenderer.cs
 │       └── Pdfium/            # PdfiumNative (P/Invoke), PdfiumWorker (the single PDFium thread)

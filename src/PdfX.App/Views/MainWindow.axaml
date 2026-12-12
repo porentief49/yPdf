@@ -122,8 +122,11 @@
                 <!-- The right margin is the 20 px gap between pages (the panel has no spacing). -->
                 <StackPanel Spacing="6" Width="{Binding ThumbWidth}" Margin="0,0,20,0">
                   <c:PageThumbnail />
-                  <TextBlock Classes="caption" Text="{Binding Origin}" HorizontalAlignment="Center"
-                             TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding OriginTooltip}" />
+                  <!-- Only the name is shortened; the source page number "(n)" is always shown. -->
+                  <DockPanel HorizontalAlignment="Center" ToolTip.Tip="{Binding OriginTooltip}" Background="Transparent">
+                    <TextBlock Classes="caption" DockPanel.Dock="Right" Margin="3,0,0,0" Text="{Binding OriginPage}" />
+                    <TextBlock Classes="caption" Text="{Binding OriginName}" TextTrimming="CharacterEllipsis" />
+                  </DockPanel>
                 </StackPanel>
               </DataTemplate>
               <DataTemplate DataType="vm:DropTileViewModel">

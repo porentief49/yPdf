@@ -5,7 +5,7 @@ namespace PdfX.Core.Model;
 /// <summary>A loaded PDF. Its bytes are kept in memory, so pdf-x never holds a lock on the file.</summary>
 public sealed class SourceDocument {
     public SourceDocument(string path, string displayName, string? folder, bool isTemporaryCopy, byte[] content,
-        string? password, IReadOnlyList<PageSize> pageSizes, Guid? id = null) {
+        string? password, IReadOnlyList<PageSize> pageSizes, Guid? id = null, byte[]? fileContent = null) {
         Id = id ?? Guid.NewGuid();
         Path = path;
         DisplayName = displayName;
@@ -14,7 +14,8 @@ public sealed class SourceDocument {
         Content = content;
         Password = password;
         PageSizes = pageSizes;
-        IdentityKey = CreateIdentityKey(path, isTemporaryCopy, content);
+        FileSize = (fileContent ?? content).LongLength;
+        IdentityKey = CreateIdentityKey(path, isTemporaryCopy, fileContent ?? content);
     }
 
     public Guid Id { get; }
@@ -30,6 +31,7 @@ public sealed class SourceDocument {
 
     public bool IsTemporaryCopy { get; }
 
+    /// <summary>The PDF bytes used for rendering and saving: the file, or PDFium's repaired rewrite of it.</summary>
     public byte[] Content { get; }
 
     public string? Password { get; }
@@ -38,7 +40,8 @@ public sealed class SourceDocument {
 
     public int PageCount => PageSizes.Count;
 
-    public long FileSize => Content.LongLength;
+    /// <summary>Size of the file as read from disk (not of a repaired rewrite).</summary>
+    public long FileSize { get; }
 
     /// <summary>Two documents with the same key are "the same file": same path, or same content for temporary copies.</summary>
     public string IdentityKey { get; }

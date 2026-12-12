@@ -163,7 +163,8 @@ starts at the same x position, so the first pages line up vertically across the 
   - **Output position** inside each page, bottom-right corner, exactly like the source page numbers (§2.3):
     Body size, `PageNumber.Text`, with the same hidden backing box.
   - **Origin** centred under each page: source file name and source page number in brackets, `Q3-Report (1)`
-    (Caption, `Text.Muted`).
+    (Caption, `Text.Muted`). If it does not fit the page width, only the file name is shortened with `…` at its end;
+    the page number is always shown: `Itinerary_Boston_X… (1)`. The tooltip shows the full path and page.
   - A dashed **drop tile** after the last page is always the last item in the row.
 
 ### 2.3 Sources (below)

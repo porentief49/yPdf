@@ -189,7 +189,9 @@ public sealed partial class OutputPageViewModel : PageViewModel {
 
     public override string NumberText => _position.ToString(System.Globalization.CultureInfo.CurrentCulture);
 
-    public string Origin => PageLabel;
+    public string OriginName => Document.ShortName;
+
+    public string OriginPage => $"({PageIndex + 1})";
 
     public string OriginTooltip => $"{Document.FullDisplayPath}, page {PageIndex + 1}";
 

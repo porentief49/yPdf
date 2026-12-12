@@ -64,4 +64,25 @@ internal static class PdfiumNative {
     [DllImport(_library, EntryPoint = "FPDF_RenderPageBitmap")]
     public static extern void RenderPageBitmap(IntPtr bitmap, IntPtr page, int startX, int startY, int sizeX, int sizeY,
         int rotate, int flags);
+
+    public const uint SaveNoIncremental = 1 << 1;
+
+    /// <summary>FPDF_FILEWRITE: PDFium calls <see cref="WriteBlock"/> for each block of the saved file.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct FileWrite {
+        public int Version;
+        public IntPtr WriteBlock;
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int WriteBlockCallback(IntPtr fileWrite, IntPtr data, uint size);
+
+    [DllImport(_library, EntryPoint = "FPDF_SaveAsCopy")]
+    public static extern int SaveAsCopy(IntPtr document, ref FileWrite fileWrite, uint flags);
+
+    [DllImport(_library, EntryPoint = "FPDF_CreateNewDocument")]
+    public static extern IntPtr CreateNewDocument();
+
+    [DllImport(_library, EntryPoint = "FPDF_ImportPages")]
+    public static extern int ImportPages(IntPtr destination, IntPtr source, [MarshalAs(UnmanagedType.LPStr)] string? pageRange, int index);
 }

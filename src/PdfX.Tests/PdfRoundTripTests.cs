@@ -57,6 +57,25 @@ public sealed class PdfRoundTripTests : IDisposable {
     }
 
     [Fact]
+    public async Task Load_ConcatenatedPdfs_IsRepairedAndComposes() {
+        // Two complete PDFs glued together: the last startxref is relative to the second header, which PDFsharp rejects.
+        string a = SamplePdf.Create(_folder.Path, "a.pdf", (300, 400));
+        string b = SamplePdf.Create(_folder.Path, "b.pdf", (500, 200), (200, 500));
+        string path = Path.Combine(_folder.Path, "joined.pdf");
+        byte[] joined = [.. File.ReadAllBytes(a), .. File.ReadAllBytes(b)];
+        await File.WriteAllBytesAsync(path, joined);
+        Assert.ThrowsAny<Exception>(() => PdfSharpReader.OpenForImport(joined, null).Dispose());
+
+        SourceDocument document = await Load(path);
+        string target = Path.Combine(_folder.Path, "output.pdf");
+        await new PdfSharpComposer().ComposeAsync(document.AllPages().ToList(), _ => document, target, null, CancellationToken.None);
+
+        using PdfDocument saved = PdfReader.Open(target, PdfDocumentOpenMode.Import);
+        Assert.Equal(document.PageSizes.Select(s => Math.Round(s.Width)), saved.Pages.Cast<PdfPage>().Select(p => Math.Round(p.MediaBox.Width)));
+        Assert.Equal(joined.LongLength, document.FileSize);
+    }
+
+    [Fact]
     public async Task Render_ProducesWhitePageAtTierSize() {
         string path = SamplePdf.Create(_folder.Path, "a.pdf", (300, 600));
         SourceDocument document = await Load(path);

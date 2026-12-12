@@ -136,6 +136,42 @@ internal sealed class PdfiumWorker {
         }
     }
 
+    /// <summary>
+    /// Copies all pages of a document, as PDFium understands them, into a new clean PDF (fresh objects and
+    /// cross-reference table, no document-level data, not encrypted). PDFium repairs damaged files when opening them,
+    /// so this turns a file other libraries reject into one they can read.
+    /// </summary>
+    public byte[] RewritePages(IntPtr document) {
+        IntPtr copy = PdfiumNative.CreateNewDocument();
+        if (copy == IntPtr.Zero) {
+            throw new PdfLoadException("The PDF could not be repaired.");
+        }
+
+        try {
+            if (PdfiumNative.ImportPages(copy, document, null, 0) == 0) {
+                throw new PdfLoadException("The PDF could not be repaired.");
+            }
+
+            using MemoryStream output = new();
+            PdfiumNative.WriteBlockCallback write = (_, data, size) => {
+                byte[] block = new byte[size];
+                Marshal.Copy(data, block, 0, (int)size);
+                output.Write(block);
+                return 1;
+            };
+            PdfiumNative.FileWrite fileWrite = new() { Version = 1, WriteBlock = Marshal.GetFunctionPointerForDelegate(write) };
+            int saved = PdfiumNative.SaveAsCopy(copy, ref fileWrite, PdfiumNative.SaveNoIncremental);
+            GC.KeepAlive(write);
+            if (saved == 0) {
+                throw new PdfLoadException("The PDF could not be repaired.");
+            }
+
+            return output.ToArray();
+        } finally {
+            PdfiumNative.CloseDocument(copy);
+        }
+    }
+
     public void Close(Guid id) {
         if (_open.Remove(id, out OpenDocument? open)) {
             PdfiumNative.CloseDocument(open.Handle);
