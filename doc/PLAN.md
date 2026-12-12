@@ -5,6 +5,7 @@ input documents into one output document, with a slick drag-and-drop UI.
 
 Status: **Draft v0.1** (2026-12-12). Planning is done and no code exists yet.
 The next step is **M0** (see §5 and the step-by-step guide in §8).
+The UI design (mockups, colours, typography) is in [DESIGN.md](DESIGN.md).
 
 > **For AI assistants (GitHub Copilot, Claude, …):** this file is the single source of truth.
 > Read it fully before writing code, work one milestone at a time, and tick the checkboxes
@@ -142,7 +143,8 @@ src/
 - [ ] Save / Save as
 
 ### M4: Polish
-- [ ] Visual design: Fluent theme, light/dark, smooth drag feedback
+- [ ] Visual design: Fluent theme, dark **and** light theme following the OS setting, smooth drag feedback.
+      Follow [DESIGN.md](DESIGN.md)
 - [ ] Larger page preview on double-click
 - [ ] Status bar (page count, sources), progress for large saves
 - [ ] Error handling: password-protected PDFs (prompt), broken files, missing files
