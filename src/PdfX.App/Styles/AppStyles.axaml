@@ -172,4 +172,27 @@
     <Setter Property="Margin" Value="8,0" />
     <Setter Property="Background" Value="{DynamicResource Divider}" />
   </Style>
+
+  <!-- Drop tile at the end of the output; ".target" while a drag would drop at the end (instead of the insertion bar). -->
+  <Style Selector="Panel.dropTile > Rectangle">
+    <Setter Property="Stroke" Value="{DynamicResource Drop.Border}" />
+    <Setter Property="StrokeThickness" Value="1" />
+  </Style>
+  <Style Selector="Panel.dropTile Border.plus">
+    <Setter Property="Background" Value="{DynamicResource Accent.Subtle}" />
+  </Style>
+  <Style Selector="Panel.dropTile Border.plus > PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Accent.Text}" />
+  </Style>
+  <Style Selector="Panel.dropTile.target > Rectangle">
+    <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+    <Setter Property="StrokeThickness" Value="1.5" />
+    <Setter Property="Fill" Value="{DynamicResource Accent.Selection}" />
+  </Style>
+  <Style Selector="Panel.dropTile.target Border.plus">
+    <Setter Property="Background" Value="{DynamicResource Accent}" />
+  </Style>
+  <Style Selector="Panel.dropTile.target Border.plus > PathIcon">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
 </Styles>

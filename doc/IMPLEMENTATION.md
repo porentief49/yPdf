@@ -313,7 +313,7 @@ Behaviour: [DESIGN.md §2.1](DESIGN.md#21-layout).
   caption buttons (46 × 48 px, Segoe Fluent Icons glyphs) and drops Avalonia's title text and full-screen button.
   Hit-testing comes from `WindowDecorationProperties.ElementRole`: the toolbar background is `TitleBar`, toolbar
   buttons are `User`, the caption buttons are `MinimizeButton` / `MaximizeButton` / `CloseButton`.
-- **Verified** by sending `WM_NCHITTEST` to the running window: empty toolbar space and the *Output* label →
+- **Verified** by sending `WM_NCHITTEST` to the running window: empty toolbar space and the *PdfX* label →
   `HTCAPTION`, toolbar buttons → `HTCLIENT`, caption buttons → `HTMINBUTTON` / `HTMAXBUTTON` / `HTCLOSE`
   (`HTMAXBUTTON` is what enables the snap layouts flyout).
 

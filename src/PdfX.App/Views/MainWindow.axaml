@@ -43,7 +43,7 @@
           <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10"
                       IsHitTestVisible="False">
             <Image Source="{StaticResource AppIcon}" Width="20" Height="20" />
-            <TextBlock Text="Output" FontWeight="SemiBold" />
+            <TextBlock Text="PdfX" FontWeight="SemiBold" />
             <TextBlock Classes="muted" Text="{Binding PageCountText}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -127,13 +127,12 @@
                 </StackPanel>
               </DataTemplate>
               <DataTemplate DataType="vm:DropTileViewModel">
-                <Panel Width="{Binding ThumbWidth}" Height="{Binding ThumbHeight}" VerticalAlignment="Top">
-                  <Rectangle Stroke="{DynamicResource Drop.Border}" StrokeThickness="1" StrokeDashArray="5,4"
-                             RadiusX="6" RadiusY="6" />
+                <Panel Classes="dropTile" Classes.target="{Binding IsDropTarget}"
+                       Width="{Binding ThumbWidth}" Height="{Binding ThumbHeight}" VerticalAlignment="Top">
+                  <Rectangle StrokeDashArray="5,4" RadiusX="6" RadiusY="6" />
                   <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
-                    <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource Accent.Subtle}"
-                            HorizontalAlignment="Center">
-                      <PathIcon Data="{StaticResource Icon.Add}" Width="14" Height="14" Foreground="{DynamicResource Accent.Text}" />
+                    <Border Classes="plus" Width="30" Height="30" CornerRadius="15" HorizontalAlignment="Center">
+                      <PathIcon Data="{StaticResource Icon.Add}" Width="14" Height="14" />
                     </Border>
                     <TextBlock Text="Drop pages here" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
                                MaxWidth="{Binding ThumbWidth}" />

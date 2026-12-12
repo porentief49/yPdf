@@ -94,7 +94,7 @@ From top to bottom:
 
 | Region | Height | Content |
 |--------|--------|---------|
-| Toolbar = title bar | 48 px | App icon, *Output* + page count on the left, all actions, then the Windows caption buttons on the right |
+| Toolbar = title bar | 48 px | App icon, app name *PdfX* + page count on the left, all actions, then the Windows caption buttons on the right |
 | Output row | ~195 px | The output pages, directly on the window background |
 | Divider | 1 px | Full-width line between the output and the sources |
 | Sources | fills the rest | One card per source PDF, scrolling vertically down to the bottom edge of the window |
@@ -110,11 +110,11 @@ individual source cards. A single full-width divider separates output and source
 - The Windows **caption buttons** (minimise, maximise/restore, close) sit at the top right, 46 × 48 px each, with
   standard Windows behaviour: hover background, red hover background on close, the snap layouts flyout when hovering
   maximise. The toolbar ends 12 px left of them.
-- **Empty toolbar space is the window's drag area**, including the space around *Output* and between the button
+- **Empty toolbar space is the window's drag area**, including the space around *PdfX* and between the button
   groups. Double-click maximises / restores; right-click opens the window's system menu.
 - The **app icon** (§4.6, 20 px) sits at the far left, 12 px from the window edge, vertically centred, 10 px before
-  *Output*. It is part of the drag area and has no click action. The app name is not shown in the window; taskbar and
-  Alt+Tab show the icon and `pdf-x`.
+  the app name *PdfX*. It is part of the drag area and has no click action. Taskbar and Alt+Tab show the icon and
+  `pdf-x`.
 - The toolbar background is the same `Surface.Workspace` as the output area, so the top of the window is one calm
   surface. It does not change colour when the window is inactive; only the caption button glyphs dim.
 
@@ -135,7 +135,7 @@ starts at the same x position, so the first pages line up vertically across the 
 
 ### 2.2 Output (top)
 
-- **Toolbar**, left: the app icon, then title *Output* followed by the page count as muted text (`8 pages`). No hint text: the UI
+- **Toolbar**, left: the app icon, then the app name *PdfX* followed by the output's page count as muted text (`8 pages`). No hint text: the UI
   explains itself through the drop tile and drag feedback.
 - **Toolbar**, right, in groups separated by thin dividers. All items are borderless icon + label, except *Save*:
   - *+ Add PDFs* (accent icon, semibold) and *Merge all*:
@@ -212,8 +212,8 @@ starts at the same x position, so the first pages line up vertically across the 
 | Selected page | Violet outline (1.5 px, 5 px outside the page) on a subtle violet background. The page number does not change |
 | Page used in output | Page number in violet bold italic: Q3-Report p1–5, Appendix p1–3. Unused: grey |
 | Drag in progress | A ghost of the dragged pages follows the cursor: up to 2 stacked, slightly tilted thumbnails with a violet count badge |
-| Insertion point | 4 px violet vertical bar with rounded ends, in the gap where the pages will land. When reordering source cards, the same bar is horizontal, in the gap between two cards |
-| Drop tile | Dashed border tile with a `+` circle and the text *Drop pages here* |
+| Insertion point | 4 px violet vertical bar with rounded ends, in the gap where the pages will land. Not shown at the end of the output: there the drop tile lights up instead (next row), because a bar after the last page would point at a gap to a page that does not exist. When reordering source cards, the same bar is horizontal, in the gap between two cards |
+| Drop tile | Dashed border tile with a `+` circle and the text *Drop pages here*. While a drag would drop at the end of the output (right of the last page's centre, or anywhere over an empty output), it lights up as the target: violet dashed border (`Accent`, 1.5 px) on `Accent.Selection`, and a filled `Accent` circle with a white `+` |
 | Overflowing row | Fade on the right edge, horizontal scroll bar under the row |
 
 ### 2.5 Zoom
@@ -296,7 +296,7 @@ colours; how they become resources is in [IMPLEMENTATION.md §2](IMPLEMENTATION.
 | `Text.Secondary` | `#C3C8D3` | `#4A5266` | Folder part of a source path |
 | `Text.Muted` | `#8D95A8` | `#6E778C` | Metadata: page count, `n pages · size`, origin under output pages, `Attachment` label |
 | `Icon` | `#9AA1B3` | `#6A7488` | Monochrome icons |
-| `Accent` | `#7C74FF` | `#5B51E5` | Selection outline, insertion bar, drag count badge |
+| `Accent` | `#7C74FF` | `#5B51E5` | Selection outline, insertion bar, drag count badge, lit drop tile (border and `+` circle) |
 | `Accent.Text` | `#A29CFF` | `#5146D8` | Violet text and icons (*+ Add PDFs* icon, drop tile `+`) |
 | `Accent.Subtle` | `#26234D` | `#EFEEFF` | Icon background in the drop tile |
 | `Accent.Selection` | `#1F1C3D` | `#EFEEFF` | Background behind a selected page |
@@ -321,7 +321,7 @@ colour (`Text.Primary` / `Text.Secondary` / `Text.Muted` / `Accent.Text`), not f
 
 | Role | Size | Weights | Purpose | Used for |
 |------|------|---------|---------|----------|
-| **Body** | 12 | Regular, Semibold; Bold italic only for "used" page numbers | Everything that controls the app or identifies a document | *Output* label (semibold), toolbar labels, *Save PDF…*, page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, page numbers inside the pages (output and sources) |
+| **Body** | 12 | Regular, Semibold; Bold italic only for "used" page numbers | Everything that controls the app or identifies a document | *PdfX* label (semibold), toolbar labels, *Save PDF…*, page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, page numbers inside the pages (output and sources) |
 | **Caption** | 10 | Regular; Bold for the drag badge | Small labels outside a page thumbnail | Origin under output pages `Q3-Report (1)`, count badge on the drag ghost |
 
 Rules:
@@ -329,7 +329,7 @@ Rules:
 - Semibold marks the important part of a line (button labels, file name). Bold is only used for
   the "used in output" page numbers and the drag badge.
 - Text does not scale with the zoom level, including page numbers inside the pages and captions; only thumbnails do.
-- There are no headings with a bigger size; *Output* is Body semibold, like other labels that matter.
+- There are no headings with a bigger size; *PdfX* is Body semibold, like other labels that matter.
 - The two sizes are tokens (`FontSize.Body`, `FontSize.Caption`); the UI never uses a literal font size.
 
 ### 3.3 Shape and spacing
@@ -377,7 +377,8 @@ The working defaults that are implemented, until each detail is designed:
   here* and *or use + Add PDFs (Ctrl+O)*, centred.
 - **4.2 Drag feedback:** as in the main window mockup for all drags. Card drags show the card's first two pages with
   the page count as badge. Reordering cards shows a horizontal violet bar between the cards. Files dragged in from
-  other apps show the insertion bar over the output row; elsewhere only the copy cursor.
+  other apps show the insertion bar over the output row (or light up the drop tile at the end); elsewhere only the
+  copy cursor.
 - **4.3 Page preview:** double-click opens the page over the window on a dark scrim, as large as fits, with its label
   below (`3 · Q3-Report (6)` for output pages). `←` / `→` show the previous / next page of the same row; `Esc` or a
   click closes it.

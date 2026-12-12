@@ -247,6 +247,12 @@ public sealed class DropTileViewModel : ViewModelBase {
 
     public double ThumbWidth => ThumbHeight / Math.Sqrt(2);
 
+    /// <summary>True while a drag would drop at the end of the output; the tile lights up instead of the insertion bar.</summary>
+    public bool IsDropTarget {
+        get;
+        set => SetProperty(ref field, value);
+    }
+
     internal void OnZoomChanged() {
         OnPropertyChanged(nameof(ThumbHeight));
         OnPropertyChanged(nameof(ThumbWidth));

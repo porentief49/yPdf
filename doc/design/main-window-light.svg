@@ -23,8 +23,8 @@
 </defs>
 <mask id="ai_mf0" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><path d="M39.6 120.4L148.7 177.3L254.0 120.4L145.2 74.2Z" fill="#000" stroke="#000" stroke-width="25.6" stroke-linejoin="round"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="#000" stroke="#000" stroke-width="25.6" stroke-linejoin="round"/></mask><path d="M10.3 174.6L112.2 235.5L217.7 174.6L115.5 124.9Z" fill="#C9CCD8" mask="url(#ai_mf0)"/><mask id="ai_mf1" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="#000" stroke="#000" stroke-width="25.6" stroke-linejoin="round"/></mask><path d="M39.6 120.4L148.7 177.3L254.0 120.4L145.2 74.2Z" fill="url(#ai_gV)" mask="url(#ai_mf1)"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="url(#ai_gPaper)"/>
 </g>
-<text x="86" y="86" font-size="12" font-weight="600" fill="#1F2633" >Output</text>
-<text x="136" y="86" font-size="12" fill="#6E778C" >8 pages</text>
+<text x="86" y="86" font-size="12" font-weight="600" fill="#1F2633" >PdfX</text>
+<text x="121.44" y="86" font-size="12" fill="#6E778C" >8 pages</text>
 <g transform="translate(-138 0)">
 <path d="M7 1.5V12.5 M1.5 7H12.5" stroke="#5146D8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(537.32 74)"/>
 <text x="557.32" y="85.5" font-size="12" font-weight="600" fill="#1F2633" >Add PDFs</text>

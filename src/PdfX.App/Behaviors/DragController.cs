@@ -285,6 +285,9 @@ internal sealed class DragController {
     public void HideMarkers() {
         _window.OutputMarkerBorder.IsVisible = false;
         _window.SourcesMarkerBorder.IsVisible = false;
+        if (_viewModel is MainViewModel vm) {
+            vm.DropTile.IsDropTarget = false;
+        }
     }
 
     private bool IsOver(Visual area, Point windowPoint) {
@@ -325,6 +328,12 @@ internal sealed class DragController {
     }
 
     private void ShowOutputMarker(int gap) {
+        if (_viewModel is MainViewModel vm && gap >= vm.OutputCount) {
+            // At the end there is no "between": the drop tile itself is the target.
+            vm.DropTile.IsDropTarget = true;
+            return;
+        }
+
         List<(OutputPageViewModel Page, Rect Bounds)> containers = OutputContainers();
         double x;
         double top;
