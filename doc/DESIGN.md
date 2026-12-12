@@ -1,8 +1,12 @@
 # pdf-x: UI Design
 
-Visual and interaction design for pdf-x. [IMPLEMENTATION.md](IMPLEMENTATION.md) covers how it is built,
-[PLAN.md](PLAN.md) the goals and milestones.
-This document defines **what the app looks like and how it behaves**.
+This document defines **what pdf-x is, what it looks like and how it behaves**: product scope, UI and interaction.
+
+| Document | Contents |
+|----------|----------|
+| **DESIGN.md** (this file) | What: product scope, UI, interaction |
+| [IMPLEMENTATION.md](IMPLEMENTATION.md) | How it is built: technology, architecture, strategies, code conventions |
+| [PLAN.md](PLAN.md) | How the work is done: working rules, phases, setup |
 
 Status: **Draft v0.1** (2026-12-12)
 
@@ -12,7 +16,41 @@ Status: **Draft v0.1** (2026-12-12)
 
 ---
 
-## 1. Design principles
+## 1. Product
+
+A small, fast desktop tool to **merge, remove and rearrange PDF pages** from several input documents into one
+output document, with a slick drag-and-drop UI.
+
+### 1.1 Goals
+
+| # | Goal |
+|---|------|
+| G1 | Load several PDF documents as sources (file dialog **and** drag & drop from Explorer) |
+| G2 | Show every page as a thumbnail |
+| G3 | Build an output document by freely arranging pages from any source: add, remove, reorder, duplicate, rotate |
+| G4 | Save the result as a new PDF |
+| G5 | Simple, clean UI that works mostly by drag & drop, with keyboard shortcuts for power use |
+
+**Non-goals (for now):** editing page *content* (text, annotations, forms, redaction); OCR, compression,
+encryption and signing; creating PDFs from other formats.
+
+**Ideas for later:** split one PDF into several outputs; insert blank pages; select page ranges by typing
+(e.g. `1-3, 7, 10-`); rubber-band selection; a command-line mode for scripted merges.
+
+### 1.2 User workflow
+
+1. **Add sources:** drop PDFs anywhere on the window, or use *+ Add PDFs*.
+2. **Compose the output:**
+   - Drag one or more selected pages (`Ctrl`/`Shift` click) from a source to a position in the output.
+   - Drag a whole source by its title bar into the output to insert all its pages there. Dropping it on an empty
+     output is the "remove / reorder pages of one PDF" workflow.
+   - *Merge all*: the output becomes all pages of all sources, in source order.
+   - Drag inside the output to reorder. An insertion marker shows where the pages land.
+   - `Del` removes the selected output pages; rotate and duplicate them from the toolbar. Source pages are never changed.
+   - Undo / redo (`Ctrl+Z` / `Ctrl+Y`) for every change.
+3. **Save:** *Save PDF…* / `Ctrl+S` always asks for a file name and writes the new PDF (see D6).
+
+### 1.3 Design principles
 
 | # | Principle |
 |---|-----------|
@@ -89,13 +127,12 @@ starts at the same x position, so the first pages line up vertically across the 
     - *Merge all* replaces the output with all pages of all sources, in source order (undoable).
   - *Rotate left*, *Rotate right*, *Duplicate*, *Delete*: apply to the selected output pages.
   - *Undo*, *Redo*.
-  - **Save PDF…** (the only primary button in the window) and the overflow menu `⋮`.
+  - **Save PDF…** (the only primary button in the window), at the right end. There is no overflow menu.
     - *Save PDF…* (`Ctrl+S`) **always** opens the save dialog; there is no "save to the current file".
       It is disabled while the output is empty. While saving, the button shows a spinner and `Saving… 42 %` for
       large outputs. After saving, a toast appears at the bottom centre of the window: `✓ Saved merged.pdf` with
       *Open* and *Show in folder* links. It hides after ~6 s or on click. The output stays as it is, so it can be
       saved again under another name. Errors use the same toast, with an error icon, and stay until dismissed.
-    - `⋮` holds the rare actions: *Clear output*, *Remove all sources*, *About*.
 - **Output row** (full width): larger thumbnails (104 px wide) than the sources, because this is where the result is built.
   - Under each page: the **output position** (bold, left) and the **origin** as source file name and source page number in brackets, `Q3-Report (1)` (muted, right).
     Nothing is drawn on top of the page, so the real page content stays fully visible.
@@ -108,8 +145,10 @@ starts at the same x position, so the first pages line up vertically across the 
   - **Title bar** (36 px, `Surface.CardHeader`, divider below), from left to right:
     - Drag handle `⠿`. The whole title bar is the drag area for the whole document. What a drop does depends on
       where it lands:
-      - **In the output:** inserts all pages of the document at the insertion marker (unlike *Add all*, which
-        appends at the end). The drag ghost shows the first pages stacked with the page count as badge (`24`).
+      - **In the output:** inserts all pages of the document at the insertion marker. The drag ghost shows the
+        first pages stacked with the page count as badge (`24`). Dropped on an empty output, this is the
+        "edit one PDF" workflow: the output becomes a copy of that PDF, ready to remove or reorder pages.
+        There is no *Add all* or *Use as base* button; dragging the card does it.
       - **Between source cards:** moves the card to that position in the sources list. A horizontal insertion
         bar between the cards shows where it lands; the list auto-scrolls near its top and bottom edges.
       - Both drops are undoable (`Ctrl+Z`).
@@ -117,10 +156,8 @@ starts at the same x position, so the first pages line up vertically across the 
       No file icon. If the path does not fit, the middle of the folder part is shortened with `…`; the file name
       is never shortened. The tooltip shows the full path.
     - `n pages · size` in `Text.Muted`, 14 px after the path.
-    - Right-aligned, so they are in the same place on every card: *+ Add all* (appends all pages to the output)
-      and *Remove* (✕, removes the source, not its pages in the output). Buttons are 24 px high.
-    - *Add all* on an empty output is the "edit one PDF" workflow: the output becomes a copy of that PDF, ready to
-      remove or reorder pages. There is no separate *Use as base* action.
+    - Right-aligned: *Remove* (✕, borderless icon button, 24 × 24 px hit area, `Icon` colour; subtle background on
+      hover). Removes the source, not its pages in the output.
   - **Page strip** below the title bar, full card width, with thumbnails (82 px wide) and the source page number under each page.
   - **"In output" marker:** the page number of a source page that is used at least once in the output is shown in
     ***violet bold italic*** (`Accent.Text`); unused pages keep the muted page number. No count, nothing drawn on the
@@ -148,7 +185,7 @@ There is no zoom control on screen. Zoom is done with the keyboard and mouse, li
 - While zooming, a small overlay shows the level (`125 %`) in the centre of the window and fades out after ~1 s.
 - The zoom level is remembered between sessions.
 - Thumbnails stay sharp at every zoom level; how they are rendered and cached is in
-  [IMPLEMENTATION.md §1](IMPLEMENTATION.md#1-thumbnail-rendering).
+  [IMPLEMENTATION.md §3](IMPLEMENTATION.md#3-thumbnail-rendering).
 
 ---
 
@@ -171,7 +208,6 @@ Implementation notes for Avalonia:
 | `Surface.Workspace` | `#0E1015` | `#F3F5F9` | Window content background (output area and behind the source cards) |
 | `Surface.Card` | `#1A1D24` / border `#272B35` | `#FFFFFF` / border `#E4E8EF` | Source cards |
 | `Surface.CardHeader` | `#1E2129` | `#F8F9FB` | Title bar of a source card |
-| `Surface.Control` | `#1F222A` / border `#2F3340` | `#FFFFFF` / border `#DCE1EA` | Bordered buttons (`⋮`, ✕) |
 | `Divider` | `#252832` | `#EAEDF2` | Output/sources divider, toolbar group separators, card title bar line |
 | `ScrollBar` | `#3A3F4D` | `#C9CFDA` | Scroll bar thumbs |
 | `Drop.Border` | `#3A3F4D` | `#CDD3DF` | Dashed border of the drop tile |
@@ -181,7 +217,7 @@ Implementation notes for Avalonia:
 | `Icon` | `#9AA1B3` | `#6A7488` | Monochrome icons |
 | `Accent` | `#7C74FF` | `#5B51E5` | Selection, insertion bar, slider |
 | `Accent.Text` | `#A29CFF` | `#5146D8` | Violet text and icons, page numbers of source pages used in the output |
-| `Accent.Subtle` | `#26234D` | `#EFEEFF` | *Add all* button, icon backgrounds |
+| `Accent.Subtle` | `#26234D` | `#EFEEFF` | Icon background in the drop tile |
 | `Accent.Selection` | `#1F1C3D` | `#EFEEFF` | Background behind a selected page |
 | `Accent.Primary` | `#6258EC → #5146D8` | same | *Save PDF* button, app icon (gradient) |
 | `Paper` | `#F2F3F6` | `#FFFFFF` | Page thumbnail background (placeholder before rendering) |
@@ -201,7 +237,7 @@ colour (`Text.Primary` / `Text.Secondary` / `Text.Muted` / `Accent.Text`), not f
 
 | Role | Size | Weights | Purpose | Used for |
 |------|------|---------|---------|----------|
-| **Body** | 12 | Regular, Semibold | Everything that controls the app or identifies a document | *Output* label (semibold), toolbar labels, buttons (*Save PDF…*, *Add all*), page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, title bar |
+| **Body** | 12 | Regular, Semibold | Everything that controls the app or identifies a document | *Output* label (semibold), toolbar labels, *Save PDF…*, page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, title bar |
 | **Caption** | 10 | Regular, Semibold, Bold | Everything that labels a page thumbnail | Source page numbers, output position and origin `Q3-Report (1)`, count badge on the drag ghost |
 
 Rules:
@@ -233,7 +269,7 @@ Rules:
 ### 3.4 Icons
 
 Thin, monochrome line icons (1.2–1.5 px stroke, round caps) in `Icon` colour. Save uses the modern "arrow down into a tray" glyph, not a floppy disk. The accent colour is used for icons only when they belong to a selected or primary element.
-For the implementation, use **Fluent System Icons** (MIT) to match this style.
+The icon set used is in [IMPLEMENTATION.md §1](IMPLEMENTATION.md#1-technology).
 
 ---
 
@@ -245,15 +281,24 @@ Detail designs are **dark only** (see D1).
 | # | Topic | File | Status |
 |---|-------|------|--------|
 | – | Main window (overview, see §2) | [`main-window-dark.svg`](design/main-window-dark.svg), [`main-window-light.svg`](design/main-window-light.svg) | Draft |
+| 4.1 | Empty state (first launch, no sources) | – | To design |
+| 4.2 | Drag feedback: pages, whole document, reordering source cards | – | To design |
+| 4.3 | Large page preview (double-click a page) | – | To design |
+| 4.4 | Errors: password-protected PDFs (prompt), broken or missing files, save errors | – | To design |
+| 4.5 | *Saved* toast and save progress | – | To design |
 
 <!-- Add a row per detail design, and a section 4.x below with the embedded SVG and its notes. -->
 
 ---
 
-## 5. Open design questions
+## 5. Open questions
 
 | # | Question | Working default |
 |---|----------|-----------------|
 | 1 | Output area height: fixed, or make the divider a splitter? | Fixed; the output row height follows the zoom level |
 | 2 | Which file name and folder does the save dialog suggest? | Folder of the last save (else the first source). Name: the first source's name for a single source (`Q3-Report-edited.pdf`), otherwise `merged.pdf` |
 | 3 | Zoom: one zoom level for all rows, or separate for output and sources? | One zoom level (see §2.5). Output thumbnails stay ~1.25× the source size |
+| 4 | Keep bookmarks / outlines and internal links of the sources? | Not in v1. Pages only |
+| 5 | One output per session, or several (e.g. tabs)? | One output in v1 |
+| 6 | Keep the working name *pdf-x*? | Yes. Code uses the `PdfX` prefix |
+| 7 | What is remembered between sessions? | Window size and position, zoom level, last folder of the file dialogs. Not the loaded sources or the output (see D6) |
