@@ -34,30 +34,33 @@ The UI design (mockups, colours, typography) is in [DESIGN.md](DESIGN.md).
 ## 2. User workflow
 
 ```
-┌──────────────── Inputs ────────────────┐   ┌──────────── Output ─────────────┐
-│ [+ Add PDFs]   (or drop files here)    │   │  Output.pdf          [Save ▼]   │
-│                                        │   │                                 │
-│ ▼ report.pdf (12 pages)        [x]     │   │ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐        │
-│   ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐        │──▶│ │1 │ │2 │ │3 │ │4 │ │5 │        │
-│   └──┘ └──┘ └──┘ └──┘ └──┘ └──┘        │   │ └──┘ └──┘ └──┘ └──┘ └──┘        │
-│ ▼ appendix.pdf (4 pages)       [x]     │   │ ┌──┐ ┌──┐ ┌──┐                  │
-│   ┌──┐ ┌──┐ ┌──┐ ┌──┐                  │   │ │6 │ │7 │ │8 │   (drop here)    │
-│   └──┘ └──┘ └──┘ └──┘                  │   │ └──┘ └──┘ └──┘                  │
-└────────────────────────────────────────┘   └─────────────────────────────────┘
-  [Zoom ─────●──]                                  8 pages · from 2 documents
+┌─ Output ───────────────────────── [⟲] [⟳] [Dup] [Del] [↶] [↷] [Save PDF…] [⋮] ┐
+│ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌╌╌┐                                  │
+│ │1 │ │2 │ │3 │ │4 │ │5 │ │6 │ │7 │ │8 │ ╎+ ╎  ◀─ one row,                     │
+│ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └╌╌┘     scrolls ▶                    │
+├─ Sources ───────────────────────────────────────── [Merge all] [+ Add PDFs] ▲─┤
+│ report.pdf   │ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌─ ▶  █ │
+│ 24 pages [x] │ │1 │ │2 │ │3 │ │4 │ │5 │ │6 │ │7 │ │8 │ │9 │ │10│ │11│ │1    █ │
+│ [Add all]    │ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └─    █ │
+│ appendix.pdf │ ┌──┐ ┌──┐ ┌──┐ ┌──┐                                          │ │
+│ 4 pages  [x] │ │1 │ │2 │ │3 │ │4 │      one row per source,                 │ │
+│ [Add all]    │ └──┘ └──┘ └──┘ └──┘      rows scroll vertically              ▼ │
+└──────────────────────────────────────────── 8 pages · 4 sources  [Zoom ──●─] ─┘
 ```
 
 1. **Add inputs**: drop PDFs anywhere on the window, or use *Add PDFs*.
 2. **Compose output**:
    - Drag one or more pages (multi-select) from the inputs to a position in the output.
-   - Drag a whole document header to add all its pages.
+   - Drag a whole document by its handle (or click *Add all*) to add all its pages.
    - Drag inside the output to reorder; an insertion marker shows where the pages land.
    - `Del` removes the selected output pages. Pages are never removed from the inputs.
-3. **Save**: `Ctrl+S` / *Save as…* writes the new PDF.
+3. **Save**: *Save PDF…* / `Ctrl+S` always asks for a file name and writes the new PDF.
+   The output is a one-off result: it has no name before saving and no "unsaved changes" state.
 
 ### Quick actions (shortcuts for the common cases)
 - **Merge all**: the output becomes all inputs, in order.
-- **Use as base**: the output starts as a copy of one input, for "remove / reorder pages of one PDF".
+- **Add all** (per source): appends all pages of one input. On an empty output this is the
+  "remove / reorder pages of one PDF" workflow, so no separate *Use as base* is needed.
 - Rotate selected output pages 90° left or right (cheap to add, often needed).
 - Undo / redo (`Ctrl+Z` / `Ctrl+Y`) for every change to the output.
 
@@ -139,8 +142,8 @@ src/
 - [ ] Drag pages / whole documents from inputs to output, with an insertion marker
 - [ ] Reorder within output by drag; multi-select (Ctrl/Shift click, rubber band later)
 - [ ] Delete, rotate, duplicate; undo/redo
-- [ ] Quick actions: *Merge all*, *Use as base*
-- [ ] Save / Save as
+- [ ] Quick actions: *Merge all*, *Add all* (per source)
+- [ ] Save PDF… (always asks for a file name)
 
 ### M4: Polish
 - [ ] Visual design: Fluent theme, dark **and** light theme following the OS setting, smooth drag feedback.
