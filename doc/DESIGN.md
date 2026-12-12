@@ -18,9 +18,9 @@ Status: **Draft v0.1** (2026-12-12)
 | D1 | **Dark and light, design in dark.** The app ships both themes and follows the OS setting (see §3.1). Design work is done in dark: the main window is shown in both themes (§2), all detail designs (§4) are dark only, and their light version is derived through the colour tokens. |
 | D2 | **Pages are the content.** Page thumbnails stay paper-coloured (slightly dimmed white) and are the brightest thing on screen. The chrome stays quiet. |
 | D3 | **Drag & drop first, buttons second.** Every action can be done by dragging. Buttons and shortcuts are for discoverability and speed. |
-| D4 | **Show the result.** The output panel always shows exactly what will be saved, in order. |
+| D4 | **Show the result.** The output row always shows exactly what will be saved, in order. |
 | D6 | **Produce once, not edit a document.** The output is a one-off result, not a document the user keeps working on. It has no name until it is saved, every save asks for a file, and there is no "unsaved changes" state or prompt. |
-| D5 | **One accent colour.** Violet means "selected", "drop here" or "primary action", and is not used for anything else. |
+| D5 | **One accent colour.** Violet means "selected", "drop here", "used in the output" or "primary action", and is not used for anything else. |
 
 ---
 
@@ -51,64 +51,91 @@ From top to bottom:
 | Region | Height | Content |
 |--------|--------|---------|
 | Title bar | 33 px | Native window title bar: app icon, `pdf-x`, window controls |
-| Output panel | fixed, ~244 px | Panel header with toolbar, then the output row |
-| Sources panel | fills the rest | Panel header, then one row per source PDF, scrolling vertically |
-| Status bar | 48 px | State, page/source count, contextual hint, zoom |
+| Output toolbar | 48 px | *Output* + page count on the left, all actions on the right |
+| Output row | ~195 px | The output pages, directly on the window background |
+| Divider | 1 px | Full-width line between the output and the sources |
+| Sources | fills the rest | One card per source PDF, scrolling vertically down to the bottom edge of the window |
 
-Work area: 20 px outer margin, 16 px gap between the two panels.
+**No containers around the two areas.** There is no panel around the output and no panel around the sources.
+The output toolbar and row sit directly on the window background (`Surface.Workspace`); the only cards are the
+individual source cards. A single full-width divider separates output and sources.
 
-**No app header or toolbar band.** Every action lives in the panel it belongs to: output actions (including *Save*)
-in the Output header, source actions (*Add PDFs*, *Merge all*) in the Sources header. This gives the page rows the full height.
+**One toolbar for the whole window.** The output toolbar is the only toolbar. It holds the source actions
+(*Add PDFs*, *Merge all*), the page actions and *Save PDF…*. There is no app header and no sources header.
 
-**Grid.** Every source row has two columns: a fixed **info column** (180 px) on the left and the **page strip** on the right.
-All source page strips start at the same x position, so their pages line up vertically.
-The output row has no info column and uses the full panel width (see D6).
+**Grid.** Horizontal margin is 24 px; content inside cards has 16 px padding. Every page strip (output and sources)
+starts at the same x position, so the first pages line up vertically across the output and all sources.
 
 **Scrolling. Nothing is ever truncated or summarised.** There is no `+ n pages` tile.
 - A page strip that is wider than the window scrolls **horizontally**, with its own scroll bar under the row.
   The right edge fades out (~30 px) to hint that there is more.
-- The sources list scrolls **vertically** when there are more rows than fit. A partly visible row at the bottom
-  is normal and hints that there is more.
-- The output row also scrolls horizontally when it gets long. The window never shows a scroll bar for its own content.
+- The sources list scrolls **vertically** below the divider when there are more cards than fit. A partly visible
+  card at the bottom is normal and hints that there is more. The output toolbar and row never scroll away.
+- The output row also scrolls horizontally when it gets long.
 - Scroll bars follow the Fluent style: thin, and only shown when the content overflows.
   During a drag, hovering near the left or right end of a strip auto-scrolls it.
 
-### 2.2 Output panel (top)
+### 2.2 Output (top)
 
-- **Header:** title *Output* followed by the page count as muted text (`8 pages`). No hint text: the UI explains itself through the drop tile and drag feedback. **Toolbar** on the right: *Rotate left*, *Rotate right*,
-  *Duplicate*, *Delete* | *Undo*, *Redo* | **Save PDF…** button (the only primary button in the window) and the
-  overflow menu `⋮`. The edit actions apply to the selected output pages.
-  - *Save PDF…* (`Ctrl+S`) **always** opens the save dialog; there is no "save to the current file".
-    It is disabled while the output is empty. After saving, the status bar shows `Saved <file name>` with
-    *Open* and *Show in folder* links. The output stays as it is, so it can be saved again under another name.
-  - `⋮` holds the rare actions: *Clear output*, *Remove all sources*, *About*.
-- **Output row** (starts at the left edge of the panel, no info column): larger thumbnails (104 px wide) than the sources, because this is where the result is built.
-  - Under each page: the **output position** (bold, left) and the **origin** `Q3-Report · p1` (muted, right).
+- **Toolbar**, left: title *Output* followed by the page count as muted text (`8 pages`). No hint text: the UI
+  explains itself through the drop tile and drag feedback.
+- **Toolbar**, right, in groups separated by thin dividers. All items are borderless icon + label, except *Save*:
+  - *+ Add PDFs* (accent icon, semibold) and *Merge all*:
+    - *+ Add PDFs* opens the file dialog. Dropping files anywhere on the window does the same.
+    - *Merge all* replaces the output with all pages of all sources, in source order (undoable).
+  - *Rotate left*, *Rotate right*, *Duplicate*, *Delete*: apply to the selected output pages.
+  - *Undo*, *Redo*.
+  - **Save PDF…** (the only primary button in the window) and the overflow menu `⋮`.
+    - *Save PDF…* (`Ctrl+S`) **always** opens the save dialog; there is no "save to the current file".
+      It is disabled while the output is empty. While saving, the button shows a spinner and `Saving… 42 %` for
+      large outputs. After saving, a toast appears at the bottom centre of the window: `✓ Saved merged.pdf` with
+      *Open* and *Show in folder* links. It hides after ~6 s or on click. The output stays as it is, so it can be
+      saved again under another name. Errors use the same toast, with an error icon, and stay until dismissed.
+    - `⋮` holds the rare actions: *Clear output*, *Remove all sources*, *About*.
+- **Output row** (full width): larger thumbnails (104 px wide) than the sources, because this is where the result is built.
+  - Under each page: the **output position** (bold, left) and the **origin** as source file name and source page number in brackets, `Q3-Report (1)` (muted, right).
     Nothing is drawn on top of the page, so the real page content stays fully visible.
   - A dashed **drop tile** after the last page is always the last item in the row.
 
-### 2.3 Sources panel (below)
+### 2.3 Sources (below)
 
-- **Header:** title *Sources* followed by the file count as muted text (`4 files`). On the right: *Merge all* and *+ Add PDFs*.
-  - *+ Add PDFs* opens the file dialog. Dropping files anywhere on the window does the same.
-  - *Merge all* replaces the output with all pages of all sources, in source order (undoable).
-- **One card per loaded PDF**, in the order they were added:
-  - Info column: drag handle `⠿` (drags the whole document), PDF icon, file name, `n pages · size`,
-    *Add all* (appends all pages to the output) and *Remove* (✕, removes the source, not its pages in the output).
-    *Add all* on an empty output is the "edit one PDF" workflow: the output becomes a copy of that PDF, ready to
-    remove or reorder pages. There is no separate *Use as base* action.
-  - Page strip with thumbnails (82 px wide) and the source page number under each page.
+- **One card per loaded PDF**, in the order they were added, stacked with a 12 px gap. No header above them.
+  - **Title bar** (36 px, `Surface.CardHeader`, divider below), from left to right:
+    - Drag handle `⠿`. The whole title bar is the drag area for adding the whole document.
+    - **Full path** of the file, 12 px: the folder in `Text.Secondary`, the file name in `Text.Primary` semibold.
+      No file icon. If the path does not fit, the middle of the folder part is shortened with `…`; the file name
+      is never shortened. The tooltip shows the full path.
+    - `n pages · size` in `Text.Muted`, 14 px after the path.
+    - Right-aligned, so they are in the same place on every card: *+ Add all* (appends all pages to the output)
+      and *Remove* (✕, removes the source, not its pages in the output). Buttons are 24 px high.
+    - *Add all* on an empty output is the "edit one PDF" workflow: the output becomes a copy of that PDF, ready to
+      remove or reorder pages. There is no separate *Use as base* action.
+  - **Page strip** below the title bar, full card width, with thumbnails (82 px wide) and the source page number under each page.
+  - **"In output" marker:** the page number of a source page that is used at least once in the output is shown in
+    ***violet bold italic*** (`Accent.Text`); unused pages keep the muted page number. No count, nothing drawn on the
+    page itself. It updates live as the output changes. Selection does not change the page number.
 - Source pages are never changed or removed, only copied to the output. A page can be added more than once.
 
 ### 2.4 States shown in the mockup
 
 | State | Look |
 |-------|------|
-| Selected page | Violet outline (1.5 px, 5 px outside the page) on a subtle violet background; page number turns violet and bold |
-| Drag in progress | A ghost of the dragged pages follows the cursor: up to 2 stacked, slightly tilted thumbnails with a violet count badge. The status bar says what will happen on release |
+| Selected page | Violet outline (1.5 px, 5 px outside the page) on a subtle violet background. The page number does not change |
+| Page used in output | Page number in violet bold italic: Q3-Report p1–5, Appendix p1–3. Unused: muted grey |
+| Drag in progress | A ghost of the dragged pages follows the cursor: up to 2 stacked, slightly tilted thumbnails with a violet count badge |
 | Insertion point | 4 px violet vertical bar with a dot on top, in the gap where the pages will land |
 | Drop tile | Dashed border tile with a `+` circle and the text *Drop pages here* |
 | Overflowing row | Fade on the right edge, horizontal scroll bar under the row |
+
+### 2.5 Zoom
+
+There is no zoom control on screen. Zoom is done with the keyboard and mouse, like in browsers and Office:
+
+- `Ctrl` + mouse wheel anywhere over the window zooms all thumbnails (output and sources together), centred on the
+  page under the cursor. `Ctrl` + `+` / `Ctrl` + `-` do the same in steps; `Ctrl` + `0` resets to 100 %.
+- Range 50–200 %, steps of 10 %. Output thumbnails always stay ~1.25× the size of the source thumbnails.
+- While zooming, a small overlay shows the level (`125 %`) in the centre of the window and fades out after ~1 s.
+- The zoom level is remembered between sessions.
 
 ---
 
@@ -126,13 +153,13 @@ Implementation notes for Avalonia:
 
 | Token | Dark | Light | Used for |
 |-------|------|-------|----------|
-| `Surface.Chrome` | `#111318` | `#FAFBFD` | Title bar, status bar |
-| `Surface.Window` | `#14161C` | `#FFFFFF` | Window background |
-| `Surface.Workspace` | `#0E1015` | `#F3F5F9` | Background behind the panels |
-| `Surface.Panel` | `#15171D` / border `#23262F` | `#FFFFFF` / border `#E1E5ED` | Source and output panels |
-| `Surface.Card` | `#1A1D24` / border `#272B35` | `#FFFFFF` / border `#E4E8EF` | Document cards, output toolbar |
-| `Surface.Control` | `#1F222A` / border `#2F3340` | `#FFFFFF` / border `#DCE1EA` | Buttons, drop-downs |
-| `Divider` | `#252832` | `#EAEDF2` | Lines inside panels and cards |
+| `Surface.Chrome` | `#111318` | `#FAFBFD` | Title bar |
+| `Surface.Window` | `#14161C` | `#FFFFFF` | Window frame |
+| `Surface.Workspace` | `#0E1015` | `#F3F5F9` | Window content background (output area and behind the source cards) |
+| `Surface.Card` | `#1A1D24` / border `#272B35` | `#FFFFFF` / border `#E4E8EF` | Source cards |
+| `Surface.CardHeader` | `#1E2129` | `#F8F9FB` | Title bar of a source card |
+| `Surface.Control` | `#1F222A` / border `#2F3340` | `#FFFFFF` / border `#DCE1EA` | Bordered buttons (`⋮`, ✕) |
+| `Divider` | `#252832` | `#EAEDF2` | Output/sources divider, toolbar group separators, card title bar line |
 | `ScrollBar` | `#3A3F4D` | `#C9CFDA` | Scroll bar thumbs |
 | `Drop.Border` | `#3A3F4D` | `#CDD3DF` | Dashed border of the drop tile |
 | `Text.Primary` | `#E8EAF0` | `#1F2633` | Titles, file names |
@@ -140,13 +167,13 @@ Implementation notes for Avalonia:
 | `Text.Muted` | `#8D95A8` | `#6E778C` | Hints, metadata, page numbers |
 | `Icon` | `#9AA1B3` | `#6A7488` | Monochrome icons |
 | `Accent` | `#7C74FF` | `#5B51E5` | Selection, insertion bar, slider |
-| `Accent.Text` | `#A29CFF` | `#5146D8` | Violet text and icons |
+| `Accent.Text` | `#A29CFF` | `#5146D8` | Violet text and icons, page numbers of source pages used in the output |
 | `Accent.Subtle` | `#26234D` | `#EFEEFF` | *Add all* button, icon backgrounds |
 | `Accent.Selection` | `#1F1C3D` | `#EFEEFF` | Background behind a selected page |
 | `Accent.Primary` | `#6258EC → #5146D8` | same | *Save PDF* button, app icon (gradient) |
 | `Paper` | `#F2F3F6` | `#FFFFFF` | Page thumbnail background (placeholder before rendering) |
 | `Pdf.Icon` | `#F27A75` on `#3B2024` | `#D9534F` on `#FFEDEC` | PDF file icon |
-| `Status.Ok` | `#4CC38A` | `#2F9E6A` | "Ready" dot |
+| `Status.Ok` | `#4CC38A` | `#2F9E6A` | Check icon in the *Saved* toast |
 | `Shadow` | `#000000` @ 40–55 % | `#1D2A43` @ 8–16 % | Card and page shadows |
 
 Rendered page thumbnails are shown as they are in both themes. In dark mode they are drawn at ~95 % brightness
@@ -156,20 +183,28 @@ Rendered page thumbnails are shown as they are in both themes. In dark mode they
 
 Font: **Segoe UI** (Windows). On other platforms, Inter, then the system default.
 
-| Use | Size | Weight |
-|-----|------|--------|
-| Panel title | 15 | Semibold |
-| File name | 13 | Semibold |
-| Buttons | 12 | Semibold / Regular |
-| Panel counts (`8 pages`), status bar | 12 | Regular |
-| Metadata, captions, page numbers, toolbar labels | 11 | Regular / Semibold |
+The app uses exactly **three font sizes**, each with one purpose. Hierarchy within a size comes from weight and
+colour (`Text.Primary` / `Text.Secondary` / `Text.Muted` / `Accent.Text`), not from more sizes.
+
+| Role | Size | Weights | Purpose | Used for |
+|------|------|---------|---------|----------|
+| **Title** | 14 | Semibold | The one heading in the window | *Output* |
+| **Body** | 12 | Regular, Semibold | Everything that controls the app or identifies a document | Toolbar labels, buttons (*Save PDF…*, *Add all*), page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, title bar |
+| **Caption** | 11 | Regular, Semibold, Bold | Everything that labels a page thumbnail | Source page numbers, output position and origin `Q3-Report (1)`, count badge on the drag ghost |
+
+Rules:
+- A new text element picks its role by purpose, never by "it needs to be a bit smaller/bigger".
+- Semibold marks the important part of a line (button labels, file name, output position). Bold is only used for
+  the "used in output" page numbers and the drag badge.
+- Captions do not scale with the zoom level; only thumbnails do.
+- In Avalonia, the three sizes are resources (`FontSize.Title`, `FontSize.Body`, `FontSize.Caption`); controls never
+  set a literal font size.
 
 ### 3.3 Shape and spacing
 
 | Element | Corner radius |
 |---------|---------------|
 | Window | 12 |
-| Panels | 10 |
 | Cards | 8 |
 | Buttons (28 px high), primary button | 7 |
 | Toolbar buttons, small icon buttons | 5–6 |
@@ -178,7 +213,7 @@ Font: **Segoe UI** (Windows). On other platforms, Inter, then the system default
 - Base spacing unit: 4 px. Common gaps are 8, 12, 16 and 20 px.
 - Page thumbnails at 100 % zoom (A4 portrait, 1 : 1.414): **82 × 116 px** in the sources (20 px gap) and **104 × 147 px** in the output (19 px gap).
   Rows have a fixed height per zoom level. Landscape or odd-sized pages keep their aspect ratio and the row height, so they are wider.
-- Info column: 180 px wide, separated from the page strip by a vertical divider. Source rows are 162 px high with a 10 px gap.
+- Source cards are 198 px high (36 px title bar + page strip) with a 12 px gap. Page strips have 16 px inner padding.
 - Shadows are soft. Pages have a small drop shadow (`0 2 2.5`, colour `Shadow`) so they lift off the surface.
 
 ### 3.4 Icons
@@ -205,7 +240,6 @@ Detail designs are **dark only** (see D1).
 
 | # | Question | Working default |
 |---|----------|-----------------|
-| 1 | Output panel height: fixed, or a splitter between output and sources? | Splitter, default height as in the mockup; the output row grows with the zoom level |
-| 2 | Should source pages that are already in the output be marked (e.g. a small badge with the count)? | No in v1. Worth trying in a detail design |
-| 3 | Which file name and folder does the save dialog suggest? | Folder of the last save (else the first source). Name: the first source's name for a single source (`Q3-Report-edited.pdf`), otherwise `merged.pdf` |
-| 4 | Zoom: one zoom level for all rows, or separate for output and sources? | One zoom level, in the status bar. Output thumbnails stay ~1.25× the source size |
+| 1 | Output area height: fixed, or make the divider a splitter? | Fixed; the output row height follows the zoom level |
+| 2 | Which file name and folder does the save dialog suggest? | Folder of the last save (else the first source). Name: the first source's name for a single source (`Q3-Report-edited.pdf`), otherwise `merged.pdf` |
+| 3 | Zoom: one zoom level for all rows, or separate for output and sources? | One zoom level (see §2.5). Output thumbnails stay ~1.25× the source size |

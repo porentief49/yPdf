@@ -34,18 +34,20 @@ The UI design (mockups, colours, typography) is in [DESIGN.md](DESIGN.md).
 ## 2. User workflow
 
 ```
-┌─ Output ───────────────────────── [⟲] [⟳] [Dup] [Del] [↶] [↷] [Save PDF…] [⋮] ┐
+┌───────────────────────────────────────────────────────────────────────────────┐
+│ Output 8 pages  [+ Add PDFs] [Merge] [⟲][⟳][Dup][Del] [↶][↷] [Save PDF…] [⋮]  │
 │ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌╌╌┐                                  │
-│ │1 │ │2 │ │3 │ │4 │ │5 │ │6 │ │7 │ │8 │ ╎+ ╎  ◀─ one row,                     │
-│ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └╌╌┘     scrolls ▶                    │
-├─ Sources ───────────────────────────────────────── [Merge all] [+ Add PDFs] ▲─┤
-│ report.pdf   │ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌─ ▶  █ │
-│ 24 pages [x] │ │1 │ │2 │ │3 │ │4 │ │5 │ │6 │ │7 │ │8 │ │9 │ │10│ │11│ │1    █ │
-│ [Add all]    │ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └─    █ │
-│ appendix.pdf │ ┌──┐ ┌──┐ ┌──┐ ┌──┐                                          │ │
-│ 4 pages  [x] │ │1 │ │2 │ │3 │ │4 │      one row per source,                 │ │
-│ [Add all]    │ └──┘ └──┘ └──┘ └──┘      rows scroll vertically              ▼ │
-└──────────────────────────────────────────── 8 pages · 4 sources  [Zoom ──●─] ─┘
+│ │1 │ │2 │ │3 │ │4 │ │5 │ │6 │ │7 │ │8 │ ╎+ ╎  ◀─ one row, scrolls ▶           │
+│ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └──┘ └╌╌┘                                  │
+├─────────────────────────────────────────────────────────────────────────────▲─┤
+│ ┌ ⠿ C:\Reports\2026\report.pdf  24 pages · 4.8 MB ─────── [+ Add all] [x] ┐ █ │
+│ │ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌─│ █ │
+│ │ │1 │ │2 │ │3 │ │4 │ │5 │ │6 │ │7 │ │8 │ │9 │ │10│ │11│ │12│ │13│ │14│ │1│ █ │
+│ └─────────────────────────────────────────────────────────────────────────┘ █ │
+│ ┌ ⠿ C:\Reports\2026\appendix.pdf  4 pages · 1.2 MB ────── [+ Add all] [x] ┐ │ │
+│ │ ┌──┐ ┌──┐ ┌──┐ ┌──┐    one card per source, cards scroll vertically     │ │ │
+│ │ │1 │ │2 │ │3 │ │4 │                                                     │ ▼ │
+└───────────────────────────────────────────────────────────────────────────────┘
 ```
 
 1. **Add inputs**: drop PDFs anywhere on the window, or use *Add PDFs*.
@@ -136,22 +138,23 @@ src/
 ### M2: Inputs and thumbnails
 - [ ] Add PDFs via dialog and via file drop on the window
 - [ ] Input panel: collapsible document groups with thumbnail grid
-- [ ] Async, cached thumbnail rendering; zoom slider
+- [ ] Async, cached thumbnail rendering; zoom with `Ctrl` + mouse wheel
 
 ### M3: Composing the output
 - [ ] Drag pages / whole documents from inputs to output, with an insertion marker
 - [ ] Reorder within output by drag; multi-select (Ctrl/Shift click, rubber band later)
 - [ ] Delete, rotate, duplicate; undo/redo
 - [ ] Quick actions: *Merge all*, *Add all* (per source)
+- [ ] "In output" check marker on source pages
 - [ ] Save PDF… (always asks for a file name)
 
 ### M4: Polish
 - [ ] Visual design: Fluent theme, dark **and** light theme following the OS setting, smooth drag feedback.
       Follow [DESIGN.md](DESIGN.md)
 - [ ] Larger page preview on double-click
-- [ ] Status bar (page count, sources), progress for large saves
+- [ ] Save feedback toast (*Open* / *Show in folder*), progress for large saves
 - [ ] Error handling: password-protected PDFs (prompt), broken files, missing files
-- [ ] Remember last folders and window size
+- [ ] Remember last folders, window size and zoom level
 
 ### M5: Distribution
 - [ ] Self-contained single-file publish for Windows (`win-x64`)
