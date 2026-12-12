@@ -12,6 +12,7 @@ Drop PDFs into the window, drag their pages (or whole documents) into the output
 Requires the .NET 10 SDK on Windows.
 
 ```powershell
+.\run.ps1                                    # Release build + start; optionally followed by PDF paths
 dotnet build src/PdfX.slnx
 dotnet run --project src/PdfX.App            # optionally followed by PDF paths to add as sources
 dotnet test src/PdfX.Tests

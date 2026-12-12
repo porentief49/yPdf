@@ -77,6 +77,7 @@ Prerequisites: .NET 10 SDK on Windows, VS Code with the **C# Dev Kit** extension
 The solution exists (`src/PdfX.slnx`). From the repository root, in PowerShell:
 
 ```powershell
+.\run.ps1                                    # Release build + start; optionally followed by PDF paths
 dotnet build src/PdfX.slnx
 dotnet run --project src/PdfX.App            # optionally followed by PDF paths to add as sources
 dotnet test src/PdfX.Tests

@@ -337,7 +337,9 @@ attachments, files inside ZIP folders in Explorer and some other apps drop **vir
    display name (shown as `Attachment  <name>` on the card).
 4. The session's temp folder is deleted when the app closes. Leftover folders from crashed sessions are deleted at
    the next start.
-5. If a drop contains both real and virtual files, both are added, in drop order. A drop onto the output row
+5. If a drop contains real file paths, only those are used: Explorer offers the same files as virtual files as
+   well, and reading both would add every file twice. Virtual files are read only from drops without paths
+   (Outlook, ZIP folders). A drop onto the output row
    also inserts the pages (DESIGN.md §2.6); that happens after loading, as one undo step together with adding the sources. Non-PDF files are ignored; if a
    drop contains no PDF at all, a toast says so.
 

@@ -216,7 +216,8 @@ public partial class MainWindow : Window, IMainView {
             }
         }
 
-        if (OperatingSystem.IsWindows()) {
+        // Explorer offers the same files as virtual files too; only Outlook-style drops without paths need that route.
+        if (OperatingSystem.IsWindows() && (items is null || items.Length == 0)) {
             files.AddRange(VirtualFileDropReader.ReadPdfs(e.DataTransfer));
         }
 
