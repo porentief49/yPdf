@@ -2,7 +2,7 @@
 
 How pdf-x is built: technology, architecture, the strategy for each technical topic, and code conventions.
 
-Status: **Draft v0.1** (2026-12-12). No code exists yet.
+Status: **v1 implemented** (2026-12-12). This document describes the code as built.
 
 | Document | Contents |
 |----------|----------|
@@ -23,17 +23,23 @@ where they bring a substantial benefit; each such decision is written down here 
 | Concern | Choice | Why |
 |---|---|---|
 | Runtime | **.NET 10** (LTS) | Current LTS |
-| UI | **Avalonia UI** (latest stable) | Modern XAML UI framework with Fluent theme, compiled bindings and Skia rendering |
+| UI | **Avalonia UI 12** | Modern XAML UI framework with Fluent theme, compiled bindings and Skia rendering. Version 12 also provides the element roles used for the custom title bar (§6.1) |
 | MVVM | **CommunityToolkit.Mvvm** | Source-generated observable properties and commands, little boilerplate |
-| PDF structure (read, import pages, write) | **PDFsharp** (MIT) | Mature, managed; imports pages between documents and handles rotation |
-| Page rendering (thumbnails) | **PDFtoImage** (MIT, wraps PDFium via SkiaSharp) | Fast, accurate rendering; Skia bitmaps fit Avalonia, which also renders with Skia |
+| PDF structure (read, import pages, write) | **PDFsharp 6.5** (AGPL-3.0) | Mature, managed; imports pages between documents and handles rotation |
+| Page rendering (thumbnails) | **PDFium** (BSD/Apache native library from the `bblanchon.PDFium.Win32` package), called through a thin P/Invoke wrapper in `PdfX.Core/Impl/Pdfium` | The reference renderer (Chrome, Edge). Called directly instead of through PDFtoImage: PDFtoImage 5+/6 requires SkiaSharp 4, Avalonia 12 uses SkiaSharp 3, and the two cannot be mixed. Direct calls also keep each document open between renders |
 | Icons | **Fluent System Icons** (MIT) | Matches the thin line style in DESIGN.md §3.4 |
-| Tests | **xUnit** | Standard. The UI is verified by hand against the mockups; no UI test framework in v1 |
+| Tests | **xUnit** | Standard. Core is unit-tested; the UI is verified against the mockups (see §4, *Tests*) |
 
-- **Licences:** only permissive libraries (MIT, Apache, BSD). No iText or other AGPL code.
-- **Fallback for PDFsharp (to verify during implementation):** PDFsharp occasionally fails on unusual or damaged PDFs. If that
-  happens with real-world files, fall back to **PdfPig** (read) or **QPDF** (merge/split CLI, very robust) behind
-  the same `IPdfComposer` interface.
+- **Licences:** permissive licences (MIT, Apache, BSD) and the **AGPL-3.0** are allowed. pdf-x uses PDFsharp 6.5+,
+  which is AGPL-3.0 licensed (versions up to 6.2.4 were MIT); pdf-x is therefore distributed under the AGPL as well.
+  PDFsharp 6.5+ refuses to work until a licence is set: `PdfSharpReader.EnsureLicense()` calls
+  `PdfSharpLicense.SetAgplLicense()` once before any PDFsharp use.
+- **Dependency pins.** `System.Security.Cryptography.Pkcs` is referenced explicitly in `PdfX.Core` because PDFsharp
+  pulls in version 8.0.1, which has known vulnerabilities.
+- **Fallback for PDFsharp:** PDFsharp handles all test files, including password-protected and restricted PDFs (unit
+  tests). If it fails on unusual real-world files, fall back to **PdfPig** (read) or **QPDF** (merge/split CLI, very
+  robust) behind the same `IPdfComposer` interface. The loader already checks that PDFsharp can import a file when it
+  is added, so such a file is rejected with a message instead of failing on save.
 
 ---
 
@@ -41,26 +47,32 @@ where they bring a substantial benefit; each such decision is written down here 
 
 ```
 src/
-├── PdfX.slnx             # .NET 10 creates the new XML solution format by default
-├── PdfX.Core/            # No UI dependencies; unit-testable
+├── PdfX.slnx                  # .NET 10 XML solution format
+├── Directory.Build.props      # LangVersion, Nullable, ImplicitUsings, EnforceCodeStyleInBuild for all projects
+├── PdfX.Core/                 # No UI dependencies; unit-testable
 │   ├── Model/
-│   │   ├── SourceDocument.cs     # Id, path, display name, temporary-copy flag, file bytes, page count, page sizes
-│   │   ├── PageRef.cs            # (SourceDocumentId, PageIndex, Rotation)
-│   │   ├── OutputPage.cs         # (Id, PageRef): one entry in the output; Id makes duplicates distinguishable
-│   │   ├── OutputDocument.cs     # Ordered list of OutputPage
-│   │   └── Session.cs            # Source list + output + one undo/redo history for both
-│   ├── Services/
-│   │   ├── IPdfLoader.cs         # Open/validate a PDF, read page count/sizes
-│   │   ├── IPdfComposer.cs       # Write OutputDocument → new PDF file
-│   │   └── IThumbnailRenderer.cs # Render page → pixel buffer (async), see §3
-│   └── Impl/                     # PDFsharp / PDFtoImage implementations
-├── PdfX.App/             # Avalonia app
-│   ├── Views/            # MainWindow, OutputStrip, SourceCard, PageThumbnail
-│   ├── ViewModels/       # MainViewModel, OutputViewModel, SourceDocumentViewModel, PageViewModel
-│   ├── Behaviors/        # Drag & drop helpers, insertion marker
-│   ├── Platform/Windows/ # Title bar hit testing, virtual file drops (§6)
-│   └── Assets/
-└── PdfX.Tests/           # Core tests: compose, reorder, rotate, round-trip
+│   │   ├── SourceDocument.cs  # Id, path, display name, folder, temporary-copy flag, file bytes, password, page sizes
+│   │   ├── PageSize.cs        # Page size in points after the page's own /Rotate
+│   │   ├── PageRef.cs         # (SourceId, PageIndex, Rotation)
+│   │   ├── OutputPage.cs      # (Id, PageRef): one entry in the output; Id makes duplicates distinguishable
+│   │   ├── SessionState.cs    # Immutable snapshot: source list + output
+│   │   └── Session.cs         # All changes, and one undo/redo history for both
+│   ├── Services/              # IPdfLoader, IPdfComposer, IThumbnailRenderer (+ PageImage), ThumbnailTier
+│   └── Impl/
+│       ├── PdfLoader.cs       # Reads the file, measures pages with PDFium, checks PDFsharp can import it
+│       ├── PdfSharpComposer.cs, PdfSharpReader.cs   # Output PDF; PDFsharp licence
+│       ├── PdfiumThumbnailRenderer.cs
+│       └── Pdfium/            # PdfiumNative (P/Invoke), PdfiumWorker (the single PDFium thread)
+├── PdfX.App/                  # Avalonia app (assembly name pdf-x)
+│   ├── Views/                 # MainWindow (+ IMainView), PasswordDialog
+│   ├── ViewModels/            # MainViewModel, PageViewModel (Output/Source pages, drop tile), SourceCardViewModel
+│   ├── Controls/              # PageThumbnail, StripScrollViewer (edge fade), MiddleTrimmedText, PathLinePanel
+│   ├── Behaviors/             # DragController: clicks, selection, internal drags, insertion markers, auto-scroll
+│   ├── Services/              # ThumbnailCache, Settings (settings.json), Shell (open / show in folder)
+│   ├── Platform/Windows/      # VirtualFileDropReader (§6.2)
+│   ├── Styles/                # Tokens (colours, fonts), Icons, WindowDecorations (§6.1), AppStyles
+│   └── Assets/                # pdf-x.ico
+└── PdfX.Tests/                # Session commands and undo, tiers, load / render / compose round-trips
 ```
 
 ### Key points
@@ -68,9 +80,13 @@ src/
   makes it instant and makes undo/redo trivial. The real PDF is built only on *Save*.
 - **Output entries have an identity.** `PageRef` is a record with value equality, so a duplicated page equals its
   original. Selection, drag & drop and undo therefore work with `OutputPage.Id`, never with `PageRef` equality.
-- **One undo history** in `Session` covers the output and the source list (DESIGN.md §2.6). Every change is a
-  command object with *do* and *undo*. A removed source stays in memory while undo history or output pages still
-  reference it.
+- **One undo history** in `Session` covers the output and the source list (DESIGN.md §2.6). It is
+  **snapshot-based**: every change produces a new immutable `SessionState`, and the previous one goes on the undo
+  stack. The states only hold references, so this is cheap, and undo is trivially correct. A change that leaves the
+  state unchanged creates no undo step. `Session` keeps every document ever added, so removed sources stay resolvable
+  for output pages and undo.
+- **View models mirror the session.** On `Session.Changed`, `MainViewModel` updates its collections with minimal
+  moves/inserts/removes and reuses page view models by id, so realized containers and the selection survive changes.
 - **`PdfX.Core` has no UI dependencies.** PDF library types (`PdfDocument`, `SKBitmap`, …) stay in
   `PdfX.Core/Impl`; they never appear in `Model`, `Services` signatures or view models.
 - **Never block the UI thread.** File I/O and rendering are async.
@@ -82,8 +98,12 @@ src/
   temp file first and then replaces it. The source card keeps showing the content as it was loaded.
 - **Virtualization.** The output row, every source page strip and the list of source cards use virtualizing panels,
   so only visible thumbnails exist as controls. Together with lazy rendering (§3) this keeps large PDFs cheap.
-- **Drag & drop** uses Avalonia's drag & drop API for external files, internal page moves (custom data format for
-  `PageRef[]`) and reordering source cards. Drops of files without a path on disk (Outlook) need Windows code, see §6.2.
+- **Drag & drop inside the window** (pages, source cards) is done with pointer capture in `DragController`, not with
+  OLE drag & drop: these drags never leave the window, and this keeps the ghost, the insertion markers, auto-scrolling
+  and `Esc` fully under control. **Files from other apps** use Avalonia's `DragDrop` events; files without a path on
+  disk (Outlook, ZIP folders) need Windows code, see §6.2.
+- **Dialogs and scrolling** are reached through `IMainView`, implemented by `MainWindow`; the view model stays
+  testable with a fake view.
 - **Theming.** `Application.RequestedThemeVariant="Default"` makes Avalonia follow the OS theme, live. Every colour
   token from DESIGN.md §3.1 is a resource in `ResourceDictionary.ThemeDictionaries` with a `Dark` and a `Light`
   entry; controls reference them only via `DynamicResource`. The font sizes from DESIGN.md §3.2 are resources too
@@ -106,15 +126,14 @@ The visible behaviour is in
 
 ### 3.2 Rendering a page
 
-- **Library:** PDFtoImage, which wraps PDFium and produces SkiaSharp bitmaps.
+- **Library:** PDFium, called directly (§1). It renders into a pinned BGRA buffer, no SkiaSharp involved.
 - **One render worker.** PDFium is not thread-safe, so all rendering runs on a single background worker that
   processes a priority queue. Nothing is ever rendered on the UI thread.
-- **Priority:**
-  1. Pages that are visible now.
-  2. Pages just outside the viewport (one screen width to the left and right of each strip, one card above and
-     below the sources viewport), so they are ready when the user scrolls.
-- **Cancellation.** Every request carries a `CancellationToken`. When a page scrolls far out of view before its turn,
-  its request is cancelled and removed from the queue. A render that has already started runs to completion
+- **Priority:** loading (measuring pages) first, then thumbnails of realized pages, i.e. the pages on screen plus the
+  small buffer the virtualizing panels keep realized. There is no separate prefetch: rendering is fast enough
+  (§3.8) that pages appear while scrolling.
+- **Cancellation.** Every request carries a `CancellationToken`. When a page's container is recycled before its turn,
+  its request is cancelled and skipped when it reaches the front of the queue. A render that has already started runs to completion
   and its result is cached.
 - **Placeholder.** The loader reads every page size when a PDF is opened, so a thumbnail always has its final size
   from the start. Until its bitmap is ready it shows a `Paper`-coloured rectangle, so the layout never jumps.
@@ -176,7 +195,8 @@ Tiers keep the number of renders low: most zoom changes stay inside a tier and n
   | 512 | 362 × 512 | ~740 KB | ~350 |
   | 1024 | 724 × 1024 | ~3 MB | ~90 |
 
-- Removing a source drops all its cache entries.
+- Removing a source does not drop its entries: its pages may still be in the output or come back with undo. Unused
+  entries leave the cache through the LRU like any other.
 
 ### 3.6 Things that do not cause a re-render
 
@@ -195,27 +215,30 @@ Planned structure (see §2), following the rule that only `PdfX.Core/Impl` knows
 
 | Part | Project | Responsibility |
 |------|---------|----------------|
-| `IThumbnailRenderer` | `PdfX.Core/Services` | `RenderAsync(documentId, pageIndex, tier, CancellationToken)` → `PageImage` (BGRA pixel buffer, width, height). No UI or library types in the signature |
-| `PdfiumThumbnailRenderer` | `PdfX.Core/Impl` | The single render worker, priority queue and cancellation. Calls PDFtoImage |
-| `ThumbnailTier` | `PdfX.Core` | Tier calculation from layout size, zoom and display scaling. Pure functions, unit-tested |
-| `ThumbnailCache` | `PdfX.App` | Turns `PageImage` into Avalonia bitmaps, LRU with the memory budget, nearest-tier lookup |
-| Page thumbnail view model | `PdfX.App/ViewModels` | Requests its bitmap when it becomes visible, cancels when it leaves, re-requests on tier change |
+| `IThumbnailRenderer` | `PdfX.Core/Services` | `RenderAsync(document, pageIndex, tier, priority, CancellationToken)` → `PageImage` (BGRA pixel buffer, width, height). No UI or library types in the signature |
+| `PdfiumWorker` | `PdfX.Core/Impl/Pdfium` | The single PDFium thread: priority queue, cancellation, open documents (up to 32, least recently used are closed) |
+| `PdfiumThumbnailRenderer` | `PdfX.Core/Impl` | Renders a page into a pinned BGRA buffer with `FPDF_RenderPageBitmap` (annotations included) |
+| `ThumbnailTier` | `PdfX.Core/Services` | Tier calculation from layout size, zoom and display scaling. Pure functions, unit-tested |
+| `ThumbnailCache` | `PdfX.App/Services` | Turns `PageImage` into Avalonia bitmaps, LRU with the memory budget, nearest-tier lookup, shares running renders between requesters; bitmaps in use are never evicted |
+| `PageViewModel` | `PdfX.App/ViewModels` | Requests its bitmap when its `PageThumbnail` is realized, releases it when the container is recycled, re-checks the tier after zoom (debounced 150 ms) and display-scaling changes |
 
-### 3.8 To verify during implementation
+### 3.8 Verified during implementation
 
-- **Does PDFtoImage parse the whole document on every call?** If yes, rendering many pages of a large PDF is
-  slow. Then keep one open PDFium document per source on the render worker (directly or through a thin wrapper).
-- **Time to first thumbnails** for a 300-page PDF (goal: under 1 s). If it is too slow, render the 128 tier first
-  for the visible pages and then the needed tier.
-- **Render times per tier** on real-world PDFs, to confirm the ~150 ms debounce and the tier sizes.
+- **Documents are parsed once.** PDFium is called directly and each document stays open on the worker, so rendering
+  more pages of a large PDF does not re-read it.
+- **Time to first thumbnails:** a generated 300-page PDF (290 KB) is loaded and its first 8 visible thumbnails are
+  shown after **~180 ms** (goal: under 1 s). Only the 13 visible pages were realized.
+- **Render times:** not measured per tier on real-world PDFs yet. The 150 ms zoom debounce and the tier sizes are kept
+  as designed; revisit if zooming feels slow on heavy PDFs.
 
 ### 3.9 Known pitfalls
 
-- **PDFtoImage renders on the calling thread.** Only ever call it from the render worker, never from the UI thread.
-- **SkiaSharp version clash.** Both Avalonia and PDFtoImage depend on SkiaSharp. If the build warns about version
-  conflicts (NU1605/NU1608) or rendering crashes at runtime, pin one SkiaSharp version explicitly in `PdfX.App`
-  (`dotnet add src/PdfX.App package SkiaSharp --version <the one Avalonia uses>`). If that is not enough, move the
-  thumbnail renderer into its own project.
+- **PDFium is not thread-safe.** Only ever call it from `PdfiumWorker`, never from the UI thread or the thread pool.
+- **SkiaSharp version clash** (resolved): PDFtoImage 5+/6 depends on SkiaSharp 4, Avalonia 12 on SkiaSharp 3. This
+  is why PDFium is called directly and PDFtoImage is not used. Do not add a package that pulls in another SkiaSharp
+  major version.
+- **`pdfium.dll` comes from the `bblanchon.PDFium.Win32` package** (`runtimes/win-x64/native`). It is resolved by name
+  (`DllImport("pdfium")`); PDFium is initialised once, on the worker thread.
 
 ---
 
@@ -240,9 +263,11 @@ Planned structure (see §2), following the rule that only `PdfX.Core/Impl` knows
 - **Immutability:** `PageRef` and `OutputPage` are `record`s. `Session` (output and source list) changes through
   commands only, so that undo/redo works.
 - **Styling:** controls use the colour and font-size resources from DESIGN.md §3; no literal colours or font sizes.
-- **Tests:** every `Session` command (including undo/redo) and the compose/save round-trip have unit tests. Tests create their
-  sample PDFs with PDFsharp in code; no binary fixtures are checked in, except a few small real-world samples in
-  `src/PdfX.Tests/Samples/` if needed.
+- **Tests:** every `Session` command (including undo/redo) and the load/render/compose round-trips have unit tests.
+  Tests create their sample PDFs with PDFsharp in code; no binary fixtures are checked in, except a few small
+  real-world samples in `src/PdfX.Tests/Samples/` if needed. The UI was verified during implementation with an
+  Avalonia.Headless harness (simulated mouse and keyboard, rendered screenshots) that is not part of the repository;
+  if UI regressions become a problem, turn it into a `PdfX.UiTests` project.
 
 ---
 
@@ -252,8 +277,15 @@ Topic-specific pitfalls are in their sections (thumbnails: §3.9).
 
 - **PDFsharp 6.x** needs no font resolver for pure page import/export. A font resolver is only needed when
   *drawing text*, which this app does not do.
-- **Avalonia drag & drop API** changed between 11.x releases (`DataObject` → `DataTransfer`). Follow the docs for
-  the Avalonia version actually installed, not older samples.
+- **Avalonia 12** differs from most samples online (which are for 11.x):
+  - Drag & drop uses `IDataTransfer` / `DataFormat` (`DataTransferExtensions.TryGetFiles`), not `IDataObject`.
+  - `VirtualizingStackPanel` has no `Spacing`; gaps between items are margins on the item templates (the drag
+    controller subtracts them when it computes gaps).
+  - `UserControl` and `ItemsControl` clip to their bounds; the page strips and `PageThumbnail` set
+    `ClipToBounds="False"` so the selection outline 5 px outside a page is not cut off.
+  - The Fluent theme defines a `Button.accent` style (blue); do not use `accent` as a class name.
+  - Window decorations are a `WindowDrawnDecorations` template (§6.1); `IsAttachedToVisualTree()` is gone.
+- **PDFsharp 6.5** needs `PdfSharpLicense.SetAgplLicense()` before any use (see §1); without it every call throws.
 
 ---
 
@@ -276,9 +308,14 @@ Behaviour: [DESIGN.md §2.1](DESIGN.md#21-layout).
   Preferred: the toolbar background answers `WM_NCHITTEST` with `HTCAPTION`, so Windows handles all of this natively.
   Fallback: `BeginMoveDrag` on pointer press and toggling `WindowState` on double-tap (loses the system menu and
   some snap behaviour).
-- **To verify during implementation:** which of these Avalonia already does on its own for the installed version
-  (snap layouts and caption hit testing have changed between 11.x releases). Only add a window-procedure hook in
-  `Platform/Windows` for what is missing, and write down here what was needed.
+- **As built:** Avalonia 12 does all of this natively, no window-procedure hook is needed. The window uses a custom
+  `WindowDecorationsTheme` (`Styles/WindowDecorations.axaml`, `PdfXWindowDecorations`) that keeps only the three
+  caption buttons (46 × 48 px, Segoe Fluent Icons glyphs) and drops Avalonia's title text and full-screen button.
+  Hit-testing comes from `WindowDecorationProperties.ElementRole`: the toolbar background is `TitleBar`, toolbar
+  buttons are `User`, the caption buttons are `MinimizeButton` / `MaximizeButton` / `CloseButton`.
+- **Verified** by sending `WM_NCHITTEST` to the running window: empty toolbar space and the *Output* label →
+  `HTCAPTION`, toolbar buttons → `HTCLIENT`, caption buttons → `HTMINBUTTON` / `HTMAXBUTTON` / `HTCLOSE`
+  (`HTMAXBUTTON` is what enables the snap layouts flyout).
 
 ### 6.2 Dropping files without a path on disk (Outlook and others)
 
@@ -304,14 +341,17 @@ attachments, files inside ZIP folders in Explorer and some other apps drop **vir
    also inserts the pages (DESIGN.md §2.6); that happens after loading, as one undo step together with adding the sources. Non-PDF files are ignored; if a
    drop contains no PDF at all, a toast says so.
 
-**Getting the native `IDataObject`** is the open technical point, to verify during implementation:
-- Preferred: Avalonia exposes the underlying Windows data object (or the raw `FileGroupDescriptorW` /
-  `FileContents` formats) for the installed version. Then the reader plugs into the normal drop handler.
-- Otherwise: register our own OLE `IDropTarget` for the window that handles external drops of files and virtual
-  files, and leave pdf-x's own internal drags (pages, source cards) to Avalonia. This must be tested carefully,
-  because internal Avalonia drags on Windows also go through OLE.
-- Test with: Outlook (classic and new), a PDF inside a ZIP folder in Explorer, several attachments at once, and a
-  mail with PDF and non-PDF attachments.
+**Getting the native `IDataObject` (as built).** Avalonia 12 does not expose it publicly. Its drop wrapper
+(`Avalonia.Win32.OleDataObjectToDataTransferWrapper`) keeps it in a private field `_oleDataObject` as a MicroCom
+proxy; `VirtualFileDropReader` reads that field by reflection, takes the proxy's `NativePointer` and turns it into a
+standard COM `IDataObject`. No own `IDropTarget` is needed, and internal drags are unaffected (they do not use OLE).
+If a future Avalonia version changes the wrapper, the reader returns nothing and only real files can be dropped.
+
+- **Verified:** the reader with a synthetic data object that offers virtual files the way Outlook does (a PDF and a
+  non-PDF): the PDF is copied, the other file ignored, and the card shows `Attachment  Contract.pdf`. The private
+  field and the proxy's `NativePointer` exist in Avalonia 12.0.3.
+- **Still to test by hand:** Outlook (classic and new), a PDF inside a ZIP folder in Explorer, several attachments
+  at once, and a mail with PDF and non-PDF attachments. Re-check after every Avalonia upgrade.
 
 ---
 

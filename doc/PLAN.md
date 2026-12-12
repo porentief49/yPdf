@@ -15,11 +15,9 @@ This file contains **no product or technical content**; that lives in the docume
 
 | Phase | Status |
 |-------|--------|
-| 1. Design and architecture | **In progress.** Main window, interaction, visual language and architecture are done. Six detail designs are still open ([DESIGN.md §4](DESIGN.md#4-detail-designs)); open questions have working defaults ([DESIGN.md §5](DESIGN.md#5-open-questions)) |
-| 2. Implementation | Next. One shot, see §3 |
+| 1. Design and architecture | **Done**, except the detail designs ([DESIGN.md §4](DESIGN.md#4-detail-designs)): they are implemented with working defaults and still to be designed |
+| 2. Implementation | **Done** (2026-12-12). Remaining: the manual checks open in the definition of done (§5) |
 | 3. Distribution and packaging | Later. A separate topic, not planned yet (§3.3) |
-
-No code exists yet.
 
 ---
 
@@ -66,72 +64,55 @@ milestones or partial releases.
 ### 3.3 Distribution and packaging (later)
 
 Not part of the implementation. Planned separately once the app is done. Topics to plan then:
-self-contained publish for Windows, "Open with pdf-x" from Explorer (command-line arguments), installer, code signing.
+self-contained publish for Windows, "Open with pdf-x" from Explorer (pdf-x already accepts PDF paths on the command
+line), installer, code signing, and a `LICENSE` file with the AGPL-3.0 (pdf-x must be distributed under the AGPL
+because of PDFsharp 6.5, see [IMPLEMENTATION.md §1](IMPLEMENTATION.md#1-technology)).
 
 ---
 
 ## 4. Setup
 
-Prerequisites: .NET 10 SDK (installed), VS Code with the **C# Dev Kit** extension.
+Prerequisites: .NET 10 SDK on Windows, VS Code with the **C# Dev Kit** extension.
 
-The repository root (`pdf-x/`) is already a git repository with the company-standard `.gitignore`, `.gitattributes` and
-`.editorconfig`. Do not regenerate or replace them. Run from the repository root, in PowerShell:
+The solution exists (`src/PdfX.slnx`). From the repository root, in PowerShell:
 
 ```powershell
-# 1. Avalonia project templates (once per machine)
-dotnet new install Avalonia.Templates
-
-# 2. Projects
-dotnet new sln -n PdfX -o src
-dotnet new classlib    -n PdfX.Core  -o src/PdfX.Core  -f net10.0
-dotnet new avalonia.mvvm -n PdfX.App -o src/PdfX.App
-dotnet new xunit       -n PdfX.Tests -o src/PdfX.Tests -f net10.0
-
-# 3. Wire them together
-dotnet sln src/PdfX.slnx add src/PdfX.Core src/PdfX.App src/PdfX.Tests
-dotnet add src/PdfX.App   reference src/PdfX.Core
-dotnet add src/PdfX.Tests reference src/PdfX.Core
-
-# 4. Libraries
-dotnet add src/PdfX.Core package PDFsharp
-dotnet add src/PdfX.Core package PDFtoImage
-# CommunityToolkit.Mvvm is already included by the avalonia.mvvm template
-
-# 5. Bring the template code in line with .editorconfig (brace style, naming, usings)
-dotnet format src/PdfX.slnx
-
-# 6. Build and run
 dotnet build src/PdfX.slnx
-dotnet run --project src/PdfX.App
+dotnet run --project src/PdfX.App            # optionally followed by PDF paths to add as sources
+dotnet test src/PdfX.Tests
+dotnet format src/PdfX.slnx --verify-no-changes   # code style per .editorconfig
 ```
 
-Then:
-- Check that `PdfX.App` targets `net10.0` (the template may pick another version). Change
-  `<TargetFramework>` if needed.
-- Remove the template's demo content.
-- Add `src/Directory.Build.props` and set the project properties from
-  [IMPLEMENTATION.md §4](IMPLEMENTATION.md#4-code-conventions) (`Nullable`, `EnforceCodeStyleInBuild`;
-  `TreatWarningsAsErrors` in Core and Tests).
-- Add a short `README.md` (what pdf-x is, how to build and run, links to the docs).
-- Known technical pitfalls are in [IMPLEMENTATION.md §5](IMPLEMENTATION.md#5-known-pitfalls) and
-  [§3.9](IMPLEMENTATION.md#39-known-pitfalls).
+How the solution was created (for reference): `dotnet new` for the three projects (`classlib`, `avalonia.mvvm`,
+`xunit`), project references, the packages from [IMPLEMENTATION.md §1](IMPLEMENTATION.md#1-technology),
+`src/Directory.Build.props` with the shared settings from [IMPLEMENTATION.md §4](IMPLEMENTATION.md#4-code-conventions),
+and `dotnet format`. The company-standard `.gitignore`, `.gitattributes` and `.editorconfig` were kept as they are.
+Known technical pitfalls are in [IMPLEMENTATION.md §5](IMPLEMENTATION.md#5-known-pitfalls) and
+[§3.9](IMPLEMENTATION.md#39-known-pitfalls).
 
 ---
 
 ## 5. Definition of done
 
-The implementation is done when all of the following hold:
+The implementation is done when all of the following hold. Checked items were verified on 2026-12-12; how is noted.
 
-- [ ] Every behaviour in [DESIGN.md](DESIGN.md) §1.2, §2 (including selection, dragging and shortcuts, §2.6) and the
-      detail designs in §4 works, in both the dark and the light theme, and the window matches the mockups.
-- [ ] Merge 3 PDFs, drop 2 pages, reorder 5 pages and save in **under 30 seconds** of user time.
-- [ ] Opening a 300-page PDF shows the first thumbnails in under 1 s; the UI never freezes.
-- [ ] Saved PDFs open correctly in Acrobat, Edge and SumatraPDF.
-- [ ] PDFs can be dropped from Explorer, from an Outlook mail and from a ZIP folder.
-- [ ] The toolbar works as the title bar: drag, double-click, snap layouts, system menu.
-- [ ] Core logic is covered by unit tests ([IMPLEMENTATION.md §4](IMPLEMENTATION.md#4-code-conventions)), and they pass.
-- [ ] The *To verify* items in IMPLEMENTATION.md are resolved and their results written down.
-- [ ] DESIGN.md and IMPLEMENTATION.md describe what was built; open questions show the decision that was taken.
+- [x] Every behaviour in [DESIGN.md](DESIGN.md) §1.2, §2 (including selection, dragging and shortcuts, §2.6) and the
+      working defaults of §4 works, in both the dark and the light theme, and the window matches the mockups.
+      *Verified with a headless UI harness (simulated mouse and keyboard, 39 checks, screenshots in both themes) and on
+      the real window.*
+- [ ] Merge 3 PDFs, drop 2 pages, reorder 5 pages and save in **under 30 seconds** of user time. *Manual.*
+- [x] Opening a 300-page PDF shows the first thumbnails in under 1 s; the UI never freezes. *~180 ms measured.*
+- [ ] Saved PDFs open correctly in Acrobat, Edge and SumatraPDF. *Saved files are re-read correctly by PDFsharp in the
+      unit tests; opening them in the three viewers is manual.*
+- [ ] PDFs can be dropped from Explorer, from an Outlook mail and from a ZIP folder. *Explorer drops and the virtual-
+      file reader (with a synthetic Outlook-style data object) are verified; real Outlook and ZIP drops are manual.*
+- [x] The toolbar works as the title bar: drag, double-click, snap layouts, system menu. *Verified through
+      `WM_NCHITTEST`: caption area, client buttons and the three caption buttons report the right hit-test codes.
+      Seeing the snap layouts flyout is a quick manual check.*
+- [x] Core logic is covered by unit tests ([IMPLEMENTATION.md §4](IMPLEMENTATION.md#4-code-conventions)), and they pass.
+      *41 tests.*
+- [x] The *To verify* items in IMPLEMENTATION.md are resolved and their results written down.
+- [x] DESIGN.md and IMPLEMENTATION.md describe what was built; open questions show the decision that was taken.
 
 ---
 

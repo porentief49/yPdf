@@ -1,0 +1,20 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PdfX.App.App"
+             RequestedThemeVariant="Default">
+  <!-- "Default" follows the OS theme, live (doc/DESIGN.md §3.1). -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Styles/Tokens.axaml" />
+        <ResourceInclude Source="/Styles/Icons.axaml" />
+        <ResourceInclude Source="/Styles/WindowDecorations.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="/Styles/AppStyles.axaml" />
+  </Application.Styles>
+</Application>

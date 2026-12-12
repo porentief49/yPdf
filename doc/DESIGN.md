@@ -8,7 +8,7 @@ This document defines **what pdf-x is, what it looks like and how it behaves**: 
 | [IMPLEMENTATION.md](IMPLEMENTATION.md) | How it is built: technology, architecture, strategies, code conventions |
 | [PLAN.md](PLAN.md) | How the work is done: working rules, phases, setup |
 
-Status: **Draft v0.1** (2026-12-12)
+Status: **v1** (2026-12-12). Implemented as described; detail designs §4.1–4.6 are implemented with working defaults and still to be designed.
 
 - Mockups live in [`design/`](design/) as SVG files. Each one is embedded in a section below with its context.
 - The SVGs are the visual reference for the Avalonia implementation. If the SVG and this text disagree, fix one of them.
@@ -36,6 +36,9 @@ encryption and signing; creating PDFs from other formats.
 
 **Ideas for later:** split one PDF into several outputs; insert blank pages; select page ranges by typing
 (e.g. `1-3, 7, 10-`); rubber-band selection; a command-line mode for scripted merges.
+
+PDF paths passed on the command line (`pdf-x a.pdf b.pdf`) are added as sources at start-up; registering pdf-x for
+"Open with" in Explorer is part of distribution (PLAN.md).
 
 ### 1.2 User workflow
 
@@ -282,6 +285,8 @@ colours; how they become resources is in [IMPLEMENTATION.md §2](IMPLEMENTATION.
 | `Surface.Workspace` | `#0E1015` | `#F3F5F9` | Window content background (output area and behind the source cards) |
 | `Surface.Card` | `#1A1D24` / border `#272B35` | `#FFFFFF` / border `#E4E8EF` | Source cards |
 | `Surface.CardHeader` | `#1E2129` | `#F8F9FB` | Title bar of a source card |
+| `Surface.Hover` | `#232731` | `#E8EBF1` | Hover background of toolbar items, ✕ and caption buttons |
+| `Surface.Pressed` | `#2A2E39` | `#DDE1E9` | Pressed background of the same |
 | `Divider` | `#252832` | `#EAEDF2` | Output/sources divider, toolbar group separators, card title bar line |
 | `ScrollBar` | `#3A3F4D` | `#C9CFDA` | Scroll bar thumbs |
 | `Drop.Border` | `#3A3F4D` | `#CDD3DF` | Dashed border of the drop tile |
@@ -298,6 +303,8 @@ colours; how they become resources is in [IMPLEMENTATION.md §2](IMPLEMENTATION.
 | `PageNumber.Text` | `#7A8194` | same | Position inside an output page, page number inside an unused source page (sits on paper in both themes) |
 | `PageNumber.Used` | `#5B51E5` | same | Page number inside a source page used in the output |
 | `Status.Ok` | `#4CC38A` | `#2F9E6A` | Check icon in the *Saved* toast |
+| `Status.Error` | `#F27A75` | `#D9534F` | Error icon in toasts, wrong-password message |
+| `Scrim` | `#080A0E` @ 85 % | `#1F2633` @ 80 % | Background behind the large page preview |
 | `Shadow` | `#000000` @ 40–55 % | `#1D2A43` @ 8–16 % | Card and page shadows |
 
 Rendered page thumbnails are not recoloured. In light mode they are shown unchanged; in dark mode they are drawn at
@@ -354,13 +361,29 @@ Detail designs are **dark only** (see D1).
 
 | # | Topic | File | Status |
 |---|-------|------|--------|
-| – | Main window (overview, see §2) | [`main-window-dark.svg`](design/main-window-dark.svg), [`main-window-light.svg`](design/main-window-light.svg) | Draft |
-| 4.1 | Empty state (first launch, no sources) | – | To design |
-| 4.2 | Drag feedback: pages, whole document, reordering source cards | – | To design |
-| 4.3 | Large page preview (double-click a page) | – | To design |
-| 4.4 | Errors: password-protected PDFs (prompt), broken or missing files, drops without any PDF, save errors | – | To design |
-| 4.5 | *Saved* toast and save progress | – | To design |
-| 4.6 | App icon (taskbar, Alt+Tab, Explorer) | – | To design |
+| – | Main window (overview, see §2) | [`main-window-dark.svg`](design/main-window-dark.svg), [`main-window-light.svg`](design/main-window-light.svg) | Done |
+| 4.1 | Empty state (first launch, no sources) | – | Working default, to design |
+| 4.2 | Drag feedback: pages, whole document, reordering source cards | – | Working default, to design |
+| 4.3 | Large page preview (double-click a page) | – | Working default, to design |
+| 4.4 | Errors: password-protected PDFs (prompt), broken or missing files, drops without any PDF, save errors | – | Working default, to design |
+| 4.5 | *Saved* toast and save progress | – | Working default, to design |
+| 4.6 | App icon (taskbar, Alt+Tab, Explorer) | – | Working default, to design |
+
+The working defaults that are implemented, until each detail is designed:
+
+- **4.1 Empty state:** the output shows only the drop tile; the sources area shows a document icon, *Drop PDF files
+  here* and *or use + Add PDFs (Ctrl+O)*, centred.
+- **4.2 Drag feedback:** as in the main window mockup for all drags. Card drags show the card's first two pages with
+  the page count as badge. Reordering cards shows a horizontal violet bar between the cards. Files dragged in from
+  other apps show the insertion bar over the output row; elsewhere only the copy cursor.
+- **4.3 Page preview:** double-click opens the page over the window on a dark scrim, as large as fits, with its label
+  below (`3 · Q3-Report (6)` for output pages). `←` / `→` show the previous / next page of the same row; `Esc` or a
+  click closes it.
+- **4.4 Errors:** a password prompt dialog (*Open* / *Cancel*, with "That password is not correct" after a wrong one);
+  Cancel adds nothing. Unreadable or missing files and save errors show an error toast that stays until dismissed.
+  A drop without any PDF shows an info toast.
+- **4.5 Toast and progress:** as described in §2.2.
+- **4.6 App icon:** the violet gradient rounded square with a white page outline, as on the mockups' window frame.
 
 <!-- Add a row per detail design, and a section 4.x below with the embedded SVG and its notes. -->
 
