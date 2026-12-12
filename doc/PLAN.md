@@ -126,6 +126,8 @@ The implementation is done when all of the following hold:
 - [ ] Merge 3 PDFs, drop 2 pages, reorder 5 pages and save in **under 30 seconds** of user time.
 - [ ] Opening a 300-page PDF shows the first thumbnails in under 1 s; the UI never freezes.
 - [ ] Saved PDFs open correctly in Acrobat, Edge and SumatraPDF.
+- [ ] PDFs can be dropped from Explorer, from an Outlook mail and from a ZIP folder.
+- [ ] The toolbar works as the title bar: drag, double-click, snap layouts, system menu.
 - [ ] Core logic is covered by unit tests ([IMPLEMENTATION.md §4](IMPLEMENTATION.md#4-code-conventions)), and they pass.
 - [ ] The *To verify* items in IMPLEMENTATION.md are resolved and their results written down.
 - [ ] DESIGN.md and IMPLEMENTATION.md describe what was built; open questions show the decision that was taken.

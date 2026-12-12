@@ -25,7 +25,7 @@ output document, with a slick drag-and-drop UI.
 
 | # | Goal |
 |---|------|
-| G1 | Load several PDF documents as sources (file dialog **and** drag & drop from Explorer) |
+| G1 | Load several PDF documents as sources: file dialog, and drag & drop from Explorer, **Outlook attachments** and other apps |
 | G2 | Show every page as a thumbnail |
 | G3 | Build an output document by freely arranging pages from any source: add, remove, reorder, duplicate, rotate |
 | G4 | Save the result as a new PDF |
@@ -39,7 +39,8 @@ encryption and signing; creating PDFs from other formats.
 
 ### 1.2 User workflow
 
-1. **Add sources:** drop PDFs anywhere on the window, or use *+ Add PDFs*.
+1. **Add sources:** drop PDFs anywhere on the window (from Explorer, straight from an Outlook mail, or from a ZIP
+   folder in Explorer), or use *+ Add PDFs*.
 2. **Compose the output:**
    - Drag one or more selected pages (`Ctrl`/`Shift` click) from a source to a position in the output.
    - Drag a whole source by its title bar into the output to insert all its pages there. Dropping it on an empty
@@ -89,8 +90,7 @@ From top to bottom:
 
 | Region | Height | Content |
 |--------|--------|---------|
-| Title bar | 33 px | Native window title bar: app icon, `pdf-x`, window controls |
-| Output toolbar | 48 px | *Output* + page count on the left, all actions on the right |
+| Toolbar = title bar | 48 px | *Output* + page count on the left, all actions, then the Windows caption buttons on the right |
 | Output row | ~195 px | The output pages, directly on the window background |
 | Divider | 1 px | Full-width line between the output and the sources |
 | Sources | fills the rest | One card per source PDF, scrolling vertically down to the bottom edge of the window |
@@ -101,6 +101,16 @@ individual source cards. A single full-width divider separates output and source
 
 **One toolbar for the whole window.** The output toolbar is the only toolbar. It holds the source actions
 (*Add PDFs*, *Merge all*), the page actions and *Save PDF…*. There is no app header and no sources header.
+
+**The toolbar is the title bar.** There is no separate native title bar; the toolbar takes its place (Windows 11 style):
+- The Windows **caption buttons** (minimise, maximise/restore, close) sit at the top right, 46 × 48 px each, with
+  standard Windows behaviour: hover background, red hover background on close, the snap layouts flyout when hovering
+  maximise. The toolbar ends 12 px left of them.
+- **Empty toolbar space is the window's drag area**, including the space around *Output* and between the button
+  groups. Double-click maximises / restores; right-click opens the window's system menu.
+- No app icon or name is shown in the window. Taskbar and Alt+Tab show the icon and `pdf-x`.
+- The toolbar background is the same `Surface.Workspace` as the output area, so the top of the window is one calm
+  surface. It does not change colour when the window is inactive; only the caption button glyphs dim.
 
 **Grid.** Space is for pages, not for margins: the window margin is 12 px on the left and right, and content inside
 cards has 12 px padding. Every page strip (output and sources)
@@ -129,13 +139,17 @@ starts at the same x position, so the first pages line up vertically across the 
   - *Undo*, *Redo*.
   - **Save PDF…** (the only primary button in the window), at the right end. There is no overflow menu.
     - *Save PDF…* (`Ctrl+S`) **always** opens the save dialog; there is no "save to the current file".
+      The dialog always starts in the user's **Desktop** folder with the file name **`output.pdf`**, every time
+      (nothing is remembered). If the file exists, the standard Windows overwrite confirmation appears.
       It is disabled while the output is empty. While saving, the button shows a spinner and `Saving… 42 %` for
-      large outputs. After saving, a toast appears at the bottom centre of the window: `✓ Saved merged.pdf` with
+      large outputs. After saving, a toast appears at the bottom centre of the window: `✓ Saved output.pdf` with
       *Open* and *Show in folder* links. It hides after ~6 s or on click. The output stays as it is, so it can be
       saved again under another name. Errors use the same toast, with an error icon, and stay until dismissed.
 - **Output row** (full width): larger thumbnails (104 px wide) than the sources, because this is where the result is built.
-  - Under each page: the **output position** (bold, left) and the **origin** as source file name and source page number in brackets, `Q3-Report (1)` (muted, right).
-    Nothing is drawn on top of the page, so the real page content stays fully visible.
+  - **Output position** inside each page, bottom-right corner, exactly like the source page numbers (§2.3):
+    Body size, `PageNumber.Text`, with the same hidden backing box.
+  - **Origin** centred under each page: source file name and source page number in brackets, `Q3-Report (1)`
+    (Caption, `Text.Muted`).
   - A dashed **drop tile** after the last page is always the last item in the row.
 
 ### 2.3 Sources (below)
@@ -156,12 +170,23 @@ starts at the same x position, so the first pages line up vertically across the 
       No file icon. If the path does not fit, the middle of the folder part is shortened with `…`; the file name
       is never shortened. The tooltip shows the full path.
     - `n pages · size` in `Text.Muted`, 14 px after the path.
+    - **Sources without a file on disk** (Outlook attachments, files from a ZIP folder): instead of the folder, a
+      muted label `Attachment` is shown before the file name, e.g. `Attachment  Q3-Report.pdf`. The tooltip says
+      that the file was dropped from another app and that pdf-x works on a temporary copy.
     - Right-aligned: *Remove* (✕, borderless icon button, 24 × 24 px hit area, `Icon` colour; subtle background on
       hover). Removes the source, not its pages in the output.
-  - **Page strip** below the title bar, full card width, with thumbnails (82 px wide) and the source page number under each page.
+  - **Page strip** below the title bar, full card width, with thumbnails (82 px wide). There is no label row under
+    the pages.
+  - **Page number** inside each page, right-aligned in the bottom-right corner (6 px from both edges), Body size (12),
+    with no visible box or frame. Its colours are the same in both themes, because the page underneath is always paper.
+    - **Hidden backing box:** behind the digits sits a box in exactly the page's paper colour, fully opaque, without
+      border (2 px padding, radius 2). On a normal page that corner is blank, so the box is invisible. When the PDF
+      has its own page number or other content there, the box covers it and our number stays readable.
+    - It is drawn **as part of the page**, i.e. below the dark-theme dimming (§3.1), so it always matches the
+      rendered page exactly: pure white in light, the same ~95 % white as the page in dark.
   - **"In output" marker:** the page number of a source page that is used at least once in the output is shown in
-    ***violet bold italic*** (`Accent.Text`); unused pages keep the muted page number. No count, nothing drawn on the
-    page itself. It updates live as the output changes. Selection does not change the page number.
+    ***violet bold italic*** (`PageNumber.Used`); unused pages show it in regular `PageNumber.Text`. No count. It
+    updates live as the output changes. Selection does not change the page number.
 - Source pages are never changed or removed, only copied to the output. A page can be added more than once.
 
 ### 2.4 States shown in the mockup
@@ -169,9 +194,9 @@ starts at the same x position, so the first pages line up vertically across the 
 | State | Look |
 |-------|------|
 | Selected page | Violet outline (1.5 px, 5 px outside the page) on a subtle violet background. The page number does not change |
-| Page used in output | Page number in violet bold italic: Q3-Report p1–5, Appendix p1–3. Unused: muted grey |
+| Page used in output | Page number in violet bold italic: Q3-Report p1–5, Appendix p1–3. Unused: grey |
 | Drag in progress | A ghost of the dragged pages follows the cursor: up to 2 stacked, slightly tilted thumbnails with a violet count badge |
-| Insertion point | 4 px violet vertical bar with a dot on top, in the gap where the pages will land. When reordering source cards, the same bar is horizontal, in the gap between two cards |
+| Insertion point | 4 px violet vertical bar with rounded ends, in the gap where the pages will land. When reordering source cards, the same bar is horizontal, in the gap between two cards |
 | Drop tile | Dashed border tile with a `+` circle and the text *Drop pages here* |
 | Overflowing row | Fade on the right edge, horizontal scroll bar under the row |
 
@@ -203,7 +228,6 @@ Implementation notes for Avalonia:
 
 | Token | Dark | Light | Used for |
 |-------|------|-------|----------|
-| `Surface.Chrome` | `#111318` | `#FAFBFD` | Title bar |
 | `Surface.Window` | `#14161C` | `#FFFFFF` | Window frame |
 | `Surface.Workspace` | `#0E1015` | `#F3F5F9` | Window content background (output area and behind the source cards) |
 | `Surface.Card` | `#1A1D24` / border `#272B35` | `#FFFFFF` / border `#E4E8EF` | Source cards |
@@ -212,7 +236,7 @@ Implementation notes for Avalonia:
 | `ScrollBar` | `#3A3F4D` | `#C9CFDA` | Scroll bar thumbs |
 | `Drop.Border` | `#3A3F4D` | `#CDD3DF` | Dashed border of the drop tile |
 | `Text.Primary` | `#E8EAF0` | `#1F2633` | Titles, file names |
-| `Text.Secondary` | `#C3C8D3` | `#4A5266` | Title bar text |
+| `Text.Secondary` | `#C3C8D3` | `#4A5266` | Folder part of a source path |
 | `Text.Muted` | `#8D95A8` | `#6E778C` | Hints, metadata, page numbers |
 | `Icon` | `#9AA1B3` | `#6A7488` | Monochrome icons |
 | `Accent` | `#7C74FF` | `#5B51E5` | Selection, insertion bar, slider |
@@ -220,7 +244,9 @@ Implementation notes for Avalonia:
 | `Accent.Subtle` | `#26234D` | `#EFEEFF` | Icon background in the drop tile |
 | `Accent.Selection` | `#1F1C3D` | `#EFEEFF` | Background behind a selected page |
 | `Accent.Primary` | `#6258EC → #5146D8` | same | *Save PDF* button, app icon (gradient) |
-| `Paper` | `#F2F3F6` | `#FFFFFF` | Page thumbnail background (placeholder before rendering) |
+| `Paper` | `#F2F2F2` | `#FFFFFF` | Page background: placeholder before rendering, backing box behind page numbers. In dark it equals white at the ~95 % page brightness, so placeholder and rendered page match |
+| `PageNumber.Text` | `#7A8194` | same | Position inside an output page, page number inside an unused source page (sits on paper in both themes) |
+| `PageNumber.Used` | `#5B51E5` | same | Page number inside a source page used in the output |
 | `Pdf.Icon` | `#F27A75` on `#3B2024` | `#D9534F` on `#FFEDEC` | PDF file icon |
 | `Status.Ok` | `#4CC38A` | `#2F9E6A` | Check icon in the *Saved* toast |
 | `Shadow` | `#000000` @ 40–55 % | `#1D2A43` @ 8–16 % | Card and page shadows |
@@ -230,19 +256,19 @@ Rendered page thumbnails are shown as they are in both themes. In dark mode they
 
 ### 3.2 Typography
 
-Font: **Segoe UI** (Windows). On other platforms, Inter, then the system default.
+Font: **Segoe UI** (the Windows system font).
 
 The app uses exactly **two font sizes**, each with one purpose. Hierarchy within a size comes from weight and
 colour (`Text.Primary` / `Text.Secondary` / `Text.Muted` / `Accent.Text`), not from more sizes.
 
 | Role | Size | Weights | Purpose | Used for |
 |------|------|---------|---------|----------|
-| **Body** | 12 | Regular, Semibold | Everything that controls the app or identifies a document | *Output* label (semibold), toolbar labels, *Save PDF…*, page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, title bar |
-| **Caption** | 10 | Regular, Semibold, Bold | Everything that labels a page thumbnail | Source page numbers, output position and origin `Q3-Report (1)`, count badge on the drag ghost |
+| **Body** | 12 | Regular, Semibold | Everything that controls the app or identifies a document | *Output* label (semibold), toolbar labels, *Save PDF…*, page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, page numbers inside the pages (output and sources) |
+| **Caption** | 10 | Regular, Semibold, Bold | Small labels outside a page thumbnail | Origin under output pages `Q3-Report (1)`, count badge on the drag ghost |
 
 Rules:
 - A new text element picks its role by purpose, never by "it needs to be a bit smaller/bigger".
-- Semibold marks the important part of a line (button labels, file name, output position). Bold is only used for
+- Semibold marks the important part of a line (button labels, file name). Bold is only used for
   the "used in output" page numbers and the drag badge.
 - Captions do not scale with the zoom level; only thumbnails do.
 - There are no headings with a bigger size; *Output* is Body semibold, like other labels that matter.
@@ -262,7 +288,7 @@ Rules:
 - Base spacing unit: 4 px. Common gaps are 8, 12, 16 and 20 px.
 - Page thumbnails at 100 % zoom (A4 portrait, 1 : 1.414): **82 × 116 px** in the sources (20 px gap) and **104 × 147 px** in the output (19 px gap).
   Rows have a fixed height per zoom level. Landscape or odd-sized pages keep their aspect ratio and the row height, so they are wider.
-- Window margin left/right: 12 px. Source cards are 198 px high (36 px title bar + page strip) with a 12 px gap.
+- Window margin left/right: 12 px. Source cards are 180 px high (36 px title bar + page strip) with a 12 px gap.
   Page strips have 12 px inner padding.
 - Shadows are soft. Pages have a small drop shadow (`0 2 2.5`, colour `Shadow`) so they lift off the surface.
 
@@ -296,9 +322,9 @@ Detail designs are **dark only** (see D1).
 | # | Question | Working default |
 |---|----------|-----------------|
 | 1 | Output area height: fixed, or make the divider a splitter? | Fixed; the output row height follows the zoom level |
-| 2 | Which file name and folder does the save dialog suggest? | Folder of the last save (else the first source). Name: the first source's name for a single source (`Q3-Report-edited.pdf`), otherwise `merged.pdf` |
-| 3 | Zoom: one zoom level for all rows, or separate for output and sources? | One zoom level (see §2.5). Output thumbnails stay ~1.25× the source size |
-| 4 | Keep bookmarks / outlines and internal links of the sources? | Not in v1. Pages only |
-| 5 | One output per session, or several (e.g. tabs)? | One output in v1 |
-| 6 | Keep the working name *pdf-x*? | Yes. Code uses the `PdfX` prefix |
-| 7 | What is remembered between sessions? | Window size and position, zoom level, last folder of the file dialogs. Not the loaded sources or the output (see D6) |
+| 2 | Zoom: one zoom level for all rows, or separate for output and sources? | One zoom level (see §2.5). Output thumbnails stay ~1.25× the source size |
+| 3 | Keep bookmarks / outlines and internal links of the sources? | Not in v1. Pages only |
+| 4 | One output per session, or several (e.g. tabs)? | One output in v1 |
+| 5 | Keep the working name *pdf-x*? | Yes. Code uses the `PdfX` prefix |
+| 6 | What is remembered between sessions? | Window size and position, zoom level, last folder of the *Add PDFs* dialog. Not the save location (always Desktop), the loaded sources or the output (see D6) |
+| 7 | Mica (the Windows 11 translucent material) as the window background? | No. Dark Mica is lighter than `Surface.Workspace`, so the source cards would be darker than the background around them and the calm look would get lost. Revisit if the palette changes |

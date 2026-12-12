@@ -16,12 +16,14 @@ When a technical decision changes, update this file in the same change.
 
 ## 1. Technology
 
-C# / .NET with Avalonia UI. Windows first, but no Windows-only APIs, so macOS and Linux stay possible.
+C# / .NET with Avalonia UI. **Windows only:** there are no plans for other platforms. Windows-only APIs are allowed
+where they bring a substantial benefit; each such decision is written down here with its reason
+(so far: the title bar and drops from Outlook, see §6).
 
 | Concern | Choice | Why |
 |---|---|---|
 | Runtime | **.NET 10** (LTS) | Current LTS |
-| UI | **Avalonia UI** (latest stable) | Cross-platform XAML |
+| UI | **Avalonia UI** (latest stable) | Modern XAML UI framework with Fluent theme, compiled bindings and Skia rendering |
 | MVVM | **CommunityToolkit.Mvvm** | Source-generated observable properties and commands, little boilerplate |
 | PDF structure (read, import pages, write) | **PDFsharp** (MIT) | Mature, managed; imports pages between documents and handles rotation |
 | Page rendering (thumbnails) | **PDFtoImage** (MIT, wraps PDFium via SkiaSharp) | Fast, accurate rendering; Skia bitmaps fit Avalonia, which also renders with Skia |
@@ -42,7 +44,7 @@ src/
 ├── PdfX.slnx             # .NET 10 creates the new XML solution format by default
 ├── PdfX.Core/            # No UI dependencies; unit-testable
 │   ├── Model/
-│   │   ├── SourceDocument.cs     # Id, path, page count, page sizes, password state
+│   │   ├── SourceDocument.cs     # Id, path, display name, temporary-copy flag, page count, page sizes, password state
 │   │   ├── PageRef.cs            # (SourceDocumentId, PageIndex, Rotation)
 │   │   └── OutputDocument.cs     # Ordered list of PageRef + undo/redo stack
 │   ├── Services/
@@ -54,6 +56,7 @@ src/
 │   ├── Views/            # MainWindow, OutputStrip, SourceCard, PageThumbnail
 │   ├── ViewModels/       # MainViewModel, OutputViewModel, SourceDocumentViewModel, PageViewModel
 │   ├── Behaviors/        # Drag & drop helpers, insertion marker
+│   ├── Platform/Windows/ # Title bar hit testing, virtual file drops (§6)
 │   └── Assets/
 └── PdfX.Tests/           # Core tests: compose, reorder, rotate, round-trip
 ```
@@ -67,7 +70,7 @@ src/
 - **Source files are never changed.** Saving to the path of a loaded source writes to a temp file first and then
   replaces it.
 - **Drag & drop** uses Avalonia's drag & drop API for external files, internal page moves (custom data format for
-  `PageRef[]`) and reordering source cards.
+  `PageRef[]`) and reordering source cards. Drops of files without a path on disk (Outlook) need Windows code, see §6.2.
 - **Theming** uses `ThemeDictionaries` with the colour tokens from DESIGN.md §3.1, so the OS theme switch needs no code.
 
 ---
@@ -165,6 +168,9 @@ Tiers keep the number of renders low: most zoom changes stay inside a tier and n
   stays the same, so the tier does not change.
 - **Theme.** Bitmaps are rendered unchanged. In the dark theme they are drawn at ~95 % brightness (DESIGN.md, D2),
   for example with 0.95 opacity over a black backing, so the cache does not depend on the theme.
+- **Page numbers on thumbnails** (DESIGN.md §2.2, §2.3) are an overlay, not part of the bitmap, so they cost no
+  re-render either. Their paper-coloured backing box is drawn inside the same container as the bitmap and
+  *below* the dark-theme dimming, so after dimming it has exactly the colour of the rendered page.
 - **Reordering, duplicating, moving pages** between output positions: the same cache entries are reused.
 
 ### 3.7 Where the code lives
@@ -234,8 +240,63 @@ Topic-specific pitfalls are in their sections (thumbnails: §3.9).
 
 ---
 
-## 6. Open questions
+## 6. Windows integration
 
-| # | Question | Working default |
-|---|----------|-----------------|
-| 1 | Platforms: Windows only, or macOS/Linux from day one? | Windows first. Avoid Windows-only APIs so other platforms stay possible |
+pdf-x is Windows only (§1). These are the places where it uses Windows-specific behaviour on purpose.
+The Windows-specific code lives in `PdfX.App/Platform/Windows/` and nowhere else.
+
+### 6.1 Toolbar as title bar
+
+Behaviour: [DESIGN.md §2.1](DESIGN.md#21-layout).
+
+- The window extends its client area into the title bar: `ExtendClientAreaToDecorationsHint="True"`,
+  `ExtendClientAreaTitleBarHeightHint="48"`. The toolbar is laid out in that 48 px band.
+- **Caption buttons:** use the ones Avalonia provides for an extended client area, sized to the 48 px band. They must
+  behave like native ones: hover colours, red close hover, and the **snap layouts** flyout on Windows 11 (which needs
+  `WM_NCHITTEST` to return `HTMAXBUTTON` over the maximise button).
+- **Drag area:** points in the toolbar that are not on an interactive control must act as the window caption:
+  move the window, double-click to maximise/restore, right-click for the system menu, Aero Snap when dragged to an edge.
+  Preferred: the toolbar background answers `WM_NCHITTEST` with `HTCAPTION`, so Windows handles all of this natively.
+  Fallback: `BeginMoveDrag` on pointer press and toggling `WindowState` on double-tap (loses the system menu and
+  some snap behaviour).
+- **To verify during implementation:** which of these Avalonia already does on its own for the installed version
+  (snap layouts and caption hit testing have changed between 11.x releases). Only add a window-procedure hook in
+  `Platform/Windows` for what is missing, and write down here what was needed.
+
+### 6.2 Dropping files without a path on disk (Outlook and others)
+
+Behaviour: [DESIGN.md §1.2](DESIGN.md#12-user-workflow) and §2.3.
+
+**Why it needs extra code.** Explorer drops real files (`CF_HDROP`), which Avalonia delivers as file paths. Outlook
+attachments, files inside ZIP folders in Explorer and some other apps drop **virtual files** instead: a
+`FileGroupDescriptorW` (names and sizes) plus one `FileContents` entry per file, selected by index, delivered as an
+`IStream` or memory block. Avalonia's drag & drop API does not expose `FileContents` by index.
+
+**Approach.**
+1. A `VirtualFileDropReader` in `Platform/Windows` reads virtual files from the native OLE `IDataObject` of a drop:
+   it reads the descriptors, keeps entries whose name ends in `.pdf`, and copies each one's `FileContents` stream
+   to `%TEMP%\pdf-x\<session id>\<file name>`.
+2. The copy is done inside the drop handler, because the data object is only valid during the drop. Reading from
+   Outlook is a local, in-memory operation, so this is fast; loading and rendering the copies then continue async as
+   for any other file.
+3. The copies are loaded as normal sources with `SourceDocument.IsTemporaryCopy = true` and the original file name as
+   display name (shown as `Attachment  <name>` on the card).
+4. The session's temp folder is deleted when the app closes. Leftover folders from crashed sessions are deleted at
+   the next start.
+5. If a drop contains both real and virtual files, both are added, in drop order. Non-PDF files are ignored; if a
+   drop contains no PDF at all, a toast says so.
+
+**Getting the native `IDataObject`** is the open technical point, to verify during implementation:
+- Preferred: Avalonia exposes the underlying Windows data object (or the raw `FileGroupDescriptorW` /
+  `FileContents` formats) for the installed version. Then the reader plugs into the normal drop handler.
+- Otherwise: register our own OLE `IDropTarget` for the window that handles external drops of files and virtual
+  files, and leave pdf-x's own internal drags (pages, source cards) to Avalonia. This must be tested carefully,
+  because internal Avalonia drags on Windows also go through OLE.
+- Test with: Outlook (classic and new), a PDF inside a ZIP folder in Explorer, several attachments at once, and a
+  mail with PDF and non-PDF attachments.
+
+---
+
+## 7. Open questions
+
+None at the moment.
