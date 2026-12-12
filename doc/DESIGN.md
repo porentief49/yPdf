@@ -40,7 +40,8 @@ encryption and signing; creating PDFs from other formats.
 ### 1.2 User workflow
 
 1. **Add sources:** drop PDFs anywhere on the window (from Explorer, straight from an Outlook mail, or from a ZIP
-   folder in Explorer), or use *+ Add PDFs*.
+   folder in Explorer), or use *+ Add PDFs*. Dropping them **onto the output row** also inserts all their pages at
+   the insertion marker, so a single drag both loads and places them.
 2. **Compose the output:**
    - Drag one or more selected pages (`Ctrl`/`Shift` click) from a source to a position in the output.
    - Drag a whole source by its title bar into the output to insert all its pages there. Dropping it on an empty
@@ -133,7 +134,8 @@ starts at the same x position, so the first pages line up vertically across the 
   explains itself through the drop tile and drag feedback.
 - **Toolbar**, right, in groups separated by thin dividers. All items are borderless icon + label, except *Save*:
   - *+ Add PDFs* (accent icon, semibold) and *Merge all*:
-    - *+ Add PDFs* opens the file dialog. Dropping files anywhere on the window does the same.
+    - *+ Add PDFs* opens the file dialog. Dropping files anywhere on the window does the same (see §2.6 for drops
+      onto the output row).
     - *Merge all* replaces the output with all pages of all sources, in source order (undoable).
   - *Rotate left*, *Rotate right*, *Duplicate*, *Delete*: apply to the selected output pages.
   - *Undo*, *Redo*.
@@ -235,6 +237,15 @@ There is no zoom control on screen. Zoom is done with the keyboard and mouse, li
 - Within the output: **moves** the pages. Holding `Ctrl` while dropping copies them instead (same as in Explorer).
 - Dropping anywhere other than the output (or, for source cards, between cards) does nothing. `Esc` cancels a drag.
   Pages are not removed by dragging them out of the output; use `Del`.
+
+**Dropping PDF files from outside** (Explorer, Outlook, ZIP folders)
+- **Anywhere except the output row:** the files are added as sources, at the end of the source list.
+- **Onto the output row:** the files are added as sources **and** all their pages are inserted into the output at
+  the insertion marker, in drop order. While dragging over the output row, the insertion marker shows where they
+  will land, exactly as for page drags.
+- Either way it is one step for undo: `Ctrl+Z` removes both the new sources and the inserted pages.
+- Non-PDF files in a drop are ignored. Files that are already loaded are not added again (§5, question 8); on the
+  output row their pages are still inserted, from the existing source.
 
 **Undo** covers every change to the output (add, move, remove, rotate, duplicate, *Merge all*) and to the source
 list (add, remove, reorder). Selection and zoom are not undoable. The history is cleared when the app closes.
@@ -366,7 +377,6 @@ Detail designs are **dark only** (see D1).
 | 5 | Keep the working name *pdf-x*? | Yes. Code uses the `PdfX` prefix |
 | 6 | What is remembered between sessions? | Window size and position, zoom level, last folder of the *Add PDFs* dialog. Not the save location (always Desktop), the loaded sources or the output (see D6) |
 | 7 | Mica (the Windows 11 translucent material) as the window background? | No. Dark Mica is lighter than `Surface.Workspace`, so the source cards would be darker than the background around them and the calm look would get lost. Revisit if the palette changes |
-| 8 | A PDF file dropped from outside **onto the output row**: only add it as a source, or also insert its pages there? | Only add it as a source (same as dropping anywhere else) |
-| 9 | The same file added twice? | Not added again: the existing card scrolls into view and briefly highlights |
-| 10 | Two sources with the same file name (different folders): the origin label `Q3-Report (1)` is ambiguous | Keep the short label; its tooltip shows the full path |
-| 11 | UI language? | English only in v1 |
+| 8 | The same file added twice? | Not added again: the existing card scrolls into view and briefly highlights |
+| 9 | Two sources with the same file name (different folders): the origin label `Q3-Report (1)` is ambiguous | Keep the short label; its tooltip shows the full path |
+| 10 | UI language? | English only in v1 |
