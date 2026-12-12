@@ -15,7 +15,7 @@ This file contains **no product or technical content**; that lives in the docume
 
 | Phase | Status |
 |-------|--------|
-| 1. Design and architecture | **In progress.** Main window, visual language and architecture are done. Detail designs are still open ([DESIGN.md §4](DESIGN.md#4-detail-designs)) |
+| 1. Design and architecture | **In progress.** Main window, interaction, visual language and architecture are done. Six detail designs are still open ([DESIGN.md §4](DESIGN.md#4-detail-designs)); open questions have working defaults ([DESIGN.md §5](DESIGN.md#5-open-questions)) |
 | 2. Implementation | Next. One shot, see §3 |
 | 3. Distribution and packaging | Later. A separate topic, not planned yet (§3.3) |
 
@@ -109,8 +109,9 @@ Then:
 - Check that `PdfX.App` targets `net10.0` (the template may pick another version). Change
   `<TargetFramework>` if needed.
 - Remove the template's demo content.
-- Set the project properties from [IMPLEMENTATION.md §4](IMPLEMENTATION.md#4-code-conventions)
-  (`Nullable`, `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`).
+- Add `src/Directory.Build.props` and set the project properties from
+  [IMPLEMENTATION.md §4](IMPLEMENTATION.md#4-code-conventions) (`Nullable`, `EnforceCodeStyleInBuild`;
+  `TreatWarningsAsErrors` in Core and Tests).
 - Add a short `README.md` (what pdf-x is, how to build and run, links to the docs).
 - Known technical pitfalls are in [IMPLEMENTATION.md §5](IMPLEMENTATION.md#5-known-pitfalls) and
   [§3.9](IMPLEMENTATION.md#39-known-pitfalls).
@@ -121,8 +122,8 @@ Then:
 
 The implementation is done when all of the following hold:
 
-- [ ] Every behaviour in [DESIGN.md](DESIGN.md) §1.2 and §2 works, in both the dark and the light theme, and the
-      window matches the mockups.
+- [ ] Every behaviour in [DESIGN.md](DESIGN.md) §1.2, §2 (including selection, dragging and shortcuts, §2.6) and the
+      detail designs in §4 works, in both the dark and the light theme, and the window matches the mockups.
 - [ ] Merge 3 PDFs, drop 2 pages, reorder 5 pages and save in **under 30 seconds** of user time.
 - [ ] Opening a 300-page PDF shows the first thumbnails in under 1 s; the UI never freezes.
 - [ ] Saved PDFs open correctly in Acrobat, Edge and SumatraPDF.

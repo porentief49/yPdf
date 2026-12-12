@@ -48,7 +48,7 @@ encryption and signing; creating PDFs from other formats.
    - *Merge all*: the output becomes all pages of all sources, in source order.
    - Drag inside the output to reorder. An insertion marker shows where the pages land.
    - `Del` removes the selected output pages; rotate and duplicate them from the toolbar. Source pages are never changed.
-   - Undo / redo (`Ctrl+Z` / `Ctrl+Y`) for every change.
+   - Undo / redo (`Ctrl+Z` / `Ctrl+Y`) for every change to the output and to the source list (see §2.6).
 3. **Save:** *Save PDF…* / `Ctrl+S` always asks for a file name and writes the new PDF (see D6).
 
 ### 1.3 Design principles
@@ -56,11 +56,11 @@ encryption and signing; creating PDFs from other formats.
 | # | Principle |
 |---|-----------|
 | D1 | **Dark and light, design in dark.** The app ships both themes and follows the OS setting (see §3.1). Design work is done in dark: the main window is shown in both themes (§2), all detail designs (§4) are dark only, and their light version is derived through the colour tokens. |
-| D2 | **Pages are the content.** Page thumbnails stay paper-coloured (slightly dimmed white) and are the brightest thing on screen. The chrome stays quiet. |
-| D3 | **Drag & drop first, buttons second.** Every action can be done by dragging. Buttons and shortcuts are for discoverability and speed. |
+| D2 | **Pages are the content.** Page thumbnails stay paper-coloured (white; slightly dimmed in dark) and are the brightest thing on screen. The chrome stays quiet. |
+| D3 | **Drag & drop first, buttons second.** Getting pages into the output and arranging them is done by dragging. Buttons and shortcuts cover the rest (rotate, duplicate, delete, undo, save) and make actions discoverable and fast. |
 | D4 | **Show the result.** The output row always shows exactly what will be saved, in order. |
+| D5 | **One accent colour.** Violet means "selected", "drop here", "used in the output" or "primary action" (*Save PDF…* and the *+ Add PDFs* icon), and is not used for anything else. |
 | D6 | **Produce once, not edit a document.** The output is a one-off result, not a document the user keeps working on. It has no name until it is saved, every save asks for a file, and there is no "unsaved changes" state or prompt. |
-| D5 | **One accent colour.** Violet means "selected", "drop here", "used in the output" or "primary action", and is not used for anything else. |
 
 ---
 
@@ -138,6 +138,13 @@ starts at the same x position, so the first pages line up vertically across the 
   - *Rotate left*, *Rotate right*, *Duplicate*, *Delete*: apply to the selected output pages.
   - *Undo*, *Redo*.
   - **Save PDF…** (the only primary button in the window), at the right end. There is no overflow menu.
+  - **Disabled items** are drawn at 40 % opacity: *Merge all* without sources; *Rotate*, *Duplicate*, *Delete*
+    without a selection in the output; *Undo* / *Redo* without history; *Save PDF…* with an empty output.
+    The mockups show all items enabled for readability (strictly, the shown state has no output selection).
+  - **Tooltips** on every toolbar item show its name and shortcut (§2.6).
+  - **Narrow windows:** when the labels no longer fit, all toolbar items except *Save PDF…* switch to icon only
+    (tooltips still show the name). Minimum window size is 800 × 500 px; the first start opens at 1280 × 800 px,
+    centred.
     - *Save PDF…* (`Ctrl+S`) **always** opens the save dialog; there is no "save to the current file".
       The dialog always starts in the user's **Desktop** folder with the file name **`output.pdf`**, every time
       (nothing is remembered). If the file exists, the standard Windows overwrite confirmation appears.
@@ -187,6 +194,8 @@ starts at the same x position, so the first pages line up vertically across the 
   - **"In output" marker:** the page number of a source page that is used at least once in the output is shown in
     ***violet bold italic*** (`PageNumber.Used`); unused pages show it in regular `PageNumber.Text`. No count. It
     updates live as the output changes. Selection does not change the page number.
+- **While a PDF is loading**, its card appears at once with `Loading…` instead of `n pages · size`; pages appear as
+  paper-coloured placeholders as soon as the page count is known.
 - Source pages are never changed or removed, only copied to the output. A page can be added more than once.
 
 ### 2.4 States shown in the mockup
@@ -212,6 +221,39 @@ There is no zoom control on screen. Zoom is done with the keyboard and mouse, li
 - Thumbnails stay sharp at every zoom level; how they are rendered and cached is in
   [IMPLEMENTATION.md §3](IMPLEMENTATION.md#3-thumbnail-rendering).
 
+### 2.6 Selection, dragging and keyboard
+
+**Selection**
+- Click selects a page. `Ctrl`+click adds or removes a page; `Shift`+click selects the range from the last clicked
+  page, within the same row.
+- A selection always lives in **one row** (the output or one source). Selecting in another row clears the previous
+  selection. Clicking empty space or pressing `Esc` clears it.
+
+**Dragging pages**
+- Dragging a selected page drags the whole selection; dragging an unselected page selects it and drags only that page.
+- From a source into the output: **copies** the pages (sources never change).
+- Within the output: **moves** the pages. Holding `Ctrl` while dropping copies them instead (same as in Explorer).
+- Dropping anywhere other than the output (or, for source cards, between cards) does nothing. `Esc` cancels a drag.
+  Pages are not removed by dragging them out of the output; use `Del`.
+
+**Undo** covers every change to the output (add, move, remove, rotate, duplicate, *Merge all*) and to the source
+list (add, remove, reorder). Selection and zoom are not undoable. The history is cleared when the app closes.
+
+**Keyboard shortcuts**
+
+| Keys | Action |
+|------|--------|
+| `Ctrl+O` | *+ Add PDFs* |
+| `Ctrl+M` | *Merge all* |
+| `Ctrl+A` | Select all pages in the row that has the selection (the output if none) |
+| `Del` | Remove the selected output pages |
+| `Ctrl+D` | Duplicate the selected output pages (copies are inserted right after them) |
+| `Ctrl+L` / `Ctrl+R` | Rotate the selected output pages left / right |
+| `Ctrl+Z` / `Ctrl+Y` (also `Ctrl+Shift+Z`) | Undo / redo |
+| `Ctrl+S` | *Save PDF…* |
+| `Ctrl` + wheel, `Ctrl` + `+` / `-` / `0` | Zoom (§2.5) |
+| `Esc` | Clear the selection, or cancel a drag |
+
 ---
 
 ## 3. Visual language
@@ -221,14 +263,11 @@ There is no zoom control on screen. Zoom is done with the keyboard and mouse, li
 The app follows the **OS theme** (Windows: *Settings → Personalization → Colors → Choose your mode*) and switches live when
 the OS setting changes. There is no in-app theme setting in v1.
 
-Implementation notes for Avalonia:
-- `Application.RequestedThemeVariant="Default"` makes Avalonia follow the OS.
-- Every colour below is a resource in a `ResourceDictionary.ThemeDictionaries` with a `Dark` and a `Light` entry.
-  Controls only reference tokens via `DynamicResource`, never hex values, so a theme switch needs no code.
+Every colour below is a named token with a dark and a light value. The UI only uses these tokens, never literal
+colours; how they become resources is in [IMPLEMENTATION.md §2](IMPLEMENTATION.md#2-architecture).
 
 | Token | Dark | Light | Used for |
 |-------|------|-------|----------|
-| `Surface.Window` | `#14161C` | `#FFFFFF` | Window frame |
 | `Surface.Workspace` | `#0E1015` | `#F3F5F9` | Window content background (output area and behind the source cards) |
 | `Surface.Card` | `#1A1D24` / border `#272B35` | `#FFFFFF` / border `#E4E8EF` | Source cards |
 | `Surface.CardHeader` | `#1E2129` | `#F8F9FB` | Title bar of a source card |
@@ -237,22 +276,21 @@ Implementation notes for Avalonia:
 | `Drop.Border` | `#3A3F4D` | `#CDD3DF` | Dashed border of the drop tile |
 | `Text.Primary` | `#E8EAF0` | `#1F2633` | Titles, file names |
 | `Text.Secondary` | `#C3C8D3` | `#4A5266` | Folder part of a source path |
-| `Text.Muted` | `#8D95A8` | `#6E778C` | Hints, metadata, page numbers |
+| `Text.Muted` | `#8D95A8` | `#6E778C` | Metadata: page count, `n pages · size`, origin under output pages, `Attachment` label |
 | `Icon` | `#9AA1B3` | `#6A7488` | Monochrome icons |
-| `Accent` | `#7C74FF` | `#5B51E5` | Selection, insertion bar, slider |
-| `Accent.Text` | `#A29CFF` | `#5146D8` | Violet text and icons, page numbers of source pages used in the output |
+| `Accent` | `#7C74FF` | `#5B51E5` | Selection outline, insertion bar, drag count badge |
+| `Accent.Text` | `#A29CFF` | `#5146D8` | Violet text and icons (*+ Add PDFs* icon, drop tile `+`) |
 | `Accent.Subtle` | `#26234D` | `#EFEEFF` | Icon background in the drop tile |
 | `Accent.Selection` | `#1F1C3D` | `#EFEEFF` | Background behind a selected page |
 | `Accent.Primary` | `#6258EC → #5146D8` | same | *Save PDF* button, app icon (gradient) |
 | `Paper` | `#F2F2F2` | `#FFFFFF` | Page background: placeholder before rendering, backing box behind page numbers. In dark it equals white at the ~95 % page brightness, so placeholder and rendered page match |
 | `PageNumber.Text` | `#7A8194` | same | Position inside an output page, page number inside an unused source page (sits on paper in both themes) |
 | `PageNumber.Used` | `#5B51E5` | same | Page number inside a source page used in the output |
-| `Pdf.Icon` | `#F27A75` on `#3B2024` | `#D9534F` on `#FFEDEC` | PDF file icon |
 | `Status.Ok` | `#4CC38A` | `#2F9E6A` | Check icon in the *Saved* toast |
 | `Shadow` | `#000000` @ 40–55 % | `#1D2A43` @ 8–16 % | Card and page shadows |
 
-Rendered page thumbnails are shown as they are in both themes. In dark mode they are drawn at ~95 % brightness
-(matching `Paper`), so white pages do not glare.
+Rendered page thumbnails are not recoloured. In light mode they are shown unchanged; in dark mode they are drawn at
+~95 % brightness (matching `Paper`), so white pages do not glare.
 
 ### 3.2 Typography
 
@@ -263,17 +301,16 @@ colour (`Text.Primary` / `Text.Secondary` / `Text.Muted` / `Accent.Text`), not f
 
 | Role | Size | Weights | Purpose | Used for |
 |------|------|---------|---------|----------|
-| **Body** | 12 | Regular, Semibold | Everything that controls the app or identifies a document | *Output* label (semibold), toolbar labels, *Save PDF…*, page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, page numbers inside the pages (output and sources) |
-| **Caption** | 10 | Regular, Semibold, Bold | Small labels outside a page thumbnail | Origin under output pages `Q3-Report (1)`, count badge on the drag ghost |
+| **Body** | 12 | Regular, Semibold; Bold italic only for "used" page numbers | Everything that controls the app or identifies a document | *Output* label (semibold), toolbar labels, *Save PDF…*, page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, page numbers inside the pages (output and sources) |
+| **Caption** | 10 | Regular; Bold for the drag badge | Small labels outside a page thumbnail | Origin under output pages `Q3-Report (1)`, count badge on the drag ghost |
 
 Rules:
 - A new text element picks its role by purpose, never by "it needs to be a bit smaller/bigger".
 - Semibold marks the important part of a line (button labels, file name). Bold is only used for
   the "used in output" page numbers and the drag badge.
-- Captions do not scale with the zoom level; only thumbnails do.
+- Text does not scale with the zoom level, including page numbers inside the pages and captions; only thumbnails do.
 - There are no headings with a bigger size; *Output* is Body semibold, like other labels that matter.
-- In Avalonia, the two sizes are resources (`FontSize.Body`, `FontSize.Caption`); controls never
-  set a literal font size.
+- The two sizes are tokens (`FontSize.Body`, `FontSize.Caption`); the UI never uses a literal font size.
 
 ### 3.3 Shape and spacing
 
@@ -281,12 +318,12 @@ Rules:
 |---------|---------------|
 | Window | 12 |
 | Cards | 8 |
-| Buttons (28 px high), primary button | 7 |
-| Toolbar buttons, small icon buttons | 5–6 |
-| Page thumbnails | 2–3 |
+| *Save PDF…* button (28 px high) | 7 |
+| Toolbar items and the ✕ button (hover background) | 6 |
+| Page thumbnails | 2 |
 
-- Base spacing unit: 4 px. Common gaps are 8, 12, 16 and 20 px.
-- Page thumbnails at 100 % zoom (A4 portrait, 1 : 1.414): **82 × 116 px** in the sources (20 px gap) and **104 × 147 px** in the output (19 px gap).
+- Base spacing unit: 4 px. All gaps and margins are multiples of 4 (12, 20 …).
+- Page thumbnails at 100 % zoom (A4 portrait, 1 : 1.414): **82 × 116 px** in the sources and **104 × 147 px** in the output, with a 20 px gap between pages in both.
   Rows have a fixed height per zoom level. Landscape or odd-sized pages keep their aspect ratio and the row height, so they are wider.
 - Window margin left/right: 12 px. Source cards are 180 px high (36 px title bar + page strip) with a 12 px gap.
   Page strips have 12 px inner padding.
@@ -310,8 +347,9 @@ Detail designs are **dark only** (see D1).
 | 4.1 | Empty state (first launch, no sources) | – | To design |
 | 4.2 | Drag feedback: pages, whole document, reordering source cards | – | To design |
 | 4.3 | Large page preview (double-click a page) | – | To design |
-| 4.4 | Errors: password-protected PDFs (prompt), broken or missing files, save errors | – | To design |
+| 4.4 | Errors: password-protected PDFs (prompt), broken or missing files, drops without any PDF, save errors | – | To design |
 | 4.5 | *Saved* toast and save progress | – | To design |
+| 4.6 | App icon (taskbar, Alt+Tab, Explorer) | – | To design |
 
 <!-- Add a row per detail design, and a section 4.x below with the embedded SVG and its notes. -->
 
@@ -328,3 +366,7 @@ Detail designs are **dark only** (see D1).
 | 5 | Keep the working name *pdf-x*? | Yes. Code uses the `PdfX` prefix |
 | 6 | What is remembered between sessions? | Window size and position, zoom level, last folder of the *Add PDFs* dialog. Not the save location (always Desktop), the loaded sources or the output (see D6) |
 | 7 | Mica (the Windows 11 translucent material) as the window background? | No. Dark Mica is lighter than `Surface.Workspace`, so the source cards would be darker than the background around them and the calm look would get lost. Revisit if the palette changes |
+| 8 | A PDF file dropped from outside **onto the output row**: only add it as a source, or also insert its pages there? | Only add it as a source (same as dropping anywhere else) |
+| 9 | The same file added twice? | Not added again: the existing card scrolls into view and briefly highlights |
+| 10 | Two sources with the same file name (different folders): the origin label `Q3-Report (1)` is ambiguous | Keep the short label; its tooltip shows the full path |
+| 11 | UI language? | English only in v1 |

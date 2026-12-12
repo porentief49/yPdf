@@ -28,7 +28,7 @@ where they bring a substantial benefit; each such decision is written down here 
 | PDF structure (read, import pages, write) | **PDFsharp** (MIT) | Mature, managed; imports pages between documents and handles rotation |
 | Page rendering (thumbnails) | **PDFtoImage** (MIT, wraps PDFium via SkiaSharp) | Fast, accurate rendering; Skia bitmaps fit Avalonia, which also renders with Skia |
 | Icons | **Fluent System Icons** (MIT) | Matches the thin line style in DESIGN.md §3.4 |
-| Tests | **xUnit** (+ Avalonia.Headless for UI later) | Standard |
+| Tests | **xUnit** | Standard. The UI is verified by hand against the mockups; no UI test framework in v1 |
 
 - **Licences:** only permissive libraries (MIT, Apache, BSD). No iText or other AGPL code.
 - **Fallback for PDFsharp (to verify during implementation):** PDFsharp occasionally fails on unusual or damaged PDFs. If that
@@ -44,9 +44,11 @@ src/
 ├── PdfX.slnx             # .NET 10 creates the new XML solution format by default
 ├── PdfX.Core/            # No UI dependencies; unit-testable
 │   ├── Model/
-│   │   ├── SourceDocument.cs     # Id, path, display name, temporary-copy flag, page count, page sizes, password state
+│   │   ├── SourceDocument.cs     # Id, path, display name, temporary-copy flag, file bytes, page count, page sizes
 │   │   ├── PageRef.cs            # (SourceDocumentId, PageIndex, Rotation)
-│   │   └── OutputDocument.cs     # Ordered list of PageRef + undo/redo stack
+│   │   ├── OutputPage.cs         # (Id, PageRef): one entry in the output; Id makes duplicates distinguishable
+│   │   ├── OutputDocument.cs     # Ordered list of OutputPage
+│   │   └── Session.cs            # Source list + output + one undo/redo history for both
 │   ├── Services/
 │   │   ├── IPdfLoader.cs         # Open/validate a PDF, read page count/sizes
 │   │   ├── IPdfComposer.cs       # Write OutputDocument → new PDF file
@@ -62,16 +64,30 @@ src/
 ```
 
 ### Key points
-- **The output is a list of references, not a PDF.** Editing only changes the `PageRef` list, which makes it
-  instant and makes undo/redo trivial. The real PDF is built only on *Save*.
+- **The output is a list of references, not a PDF.** Editing only changes the list of `OutputPage` entries, which
+  makes it instant and makes undo/redo trivial. The real PDF is built only on *Save*.
+- **Output entries have an identity.** `PageRef` is a record with value equality, so a duplicated page equals its
+  original. Selection, drag & drop and undo therefore work with `OutputPage.Id`, never with `PageRef` equality.
+- **One undo history** in `Session` covers the output and the source list (DESIGN.md §2.6). Every change is a
+  command object with *do* and *undo*. A removed source stays in memory while undo history or output pages still
+  reference it.
 - **`PdfX.Core` has no UI dependencies.** PDF library types (`PdfDocument`, `SKBitmap`, …) stay in
   `PdfX.Core/Impl`; they never appear in `Model`, `Services` signatures or view models.
 - **Never block the UI thread.** File I/O and rendering are async.
-- **Source files are never changed.** Saving to the path of a loaded source writes to a temp file first and then
-  replaces it.
+- **Sources are read into memory when they are loaded** (`SourceDocument` keeps the file bytes); PDFsharp and PDFium
+  work on in-memory streams. So pdf-x never holds a lock on a source file, a source that is moved or deleted on disk
+  keeps working, and temporary copies from Outlook drops (§6.2) behave like any other source. Typical PDFs are a few
+  MB; this is acceptable.
+- **Source files are never changed.** If the user saves over a file that is loaded as a source, pdf-x writes to a
+  temp file first and then replaces it. The source card keeps showing the content as it was loaded.
+- **Virtualization.** The output row, every source page strip and the list of source cards use virtualizing panels,
+  so only visible thumbnails exist as controls. Together with lazy rendering (§3) this keeps large PDFs cheap.
 - **Drag & drop** uses Avalonia's drag & drop API for external files, internal page moves (custom data format for
   `PageRef[]`) and reordering source cards. Drops of files without a path on disk (Outlook) need Windows code, see §6.2.
-- **Theming** uses `ThemeDictionaries` with the colour tokens from DESIGN.md §3.1, so the OS theme switch needs no code.
+- **Theming.** `Application.RequestedThemeVariant="Default"` makes Avalonia follow the OS theme, live. Every colour
+  token from DESIGN.md §3.1 is a resource in `ResourceDictionary.ThemeDictionaries` with a `Dark` and a `Light`
+  entry; controls reference them only via `DynamicResource`. The font sizes from DESIGN.md §3.2 are resources too
+  (`FontSize.Body`, `FontSize.Caption`). No literal colours or font sizes in views.
 
 ---
 
@@ -215,15 +231,16 @@ Planned structure (see §2), following the rule that only `PdfX.Core/Impl` knows
   - `using` directives outside the namespace, `System` first. No `this.` qualification. Lines up to 160 characters.
   - Template-generated code is reformatted with `dotnet format` before it is committed.
 - **Language and build:** C# latest, `<Nullable>enable</Nullable>`, `<ImplicitUsings>enable</ImplicitUsings>` and
-  `<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>` in all projects, so the `.editorconfig` rules are
-  checked at build time. `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` in Core and Tests, so naming
-  violations fail the build there.
+  `<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>` in all projects, set once in `src/Directory.Build.props`,
+  so the `.editorconfig` rules are checked at build time. `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` in
+  Core and Tests (in their project files), so naming violations fail the build there.
 - **MVVM:** CommunityToolkit.Mvvm source generators (`[ObservableProperty]`, `[RelayCommand]`).
   No logic in code-behind, except purely visual drag & drop plumbing in `Behaviors/`.
 - **Async:** file I/O and rendering are `async` and take a `CancellationToken`.
-- **Immutability:** `PageRef` is a `record`. `OutputDocument` changes through commands only, so that undo/redo works.
+- **Immutability:** `PageRef` and `OutputPage` are `record`s. `Session` (output and source list) changes through
+  commands only, so that undo/redo works.
 - **Styling:** controls use the colour and font-size resources from DESIGN.md §3; no literal colours or font sizes.
-- **Tests:** every `OutputDocument` operation and the compose/save round-trip have unit tests. Tests create their
+- **Tests:** every `Session` command (including undo/redo) and the compose/save round-trip have unit tests. Tests create their
   sample PDFs with PDFsharp in code; no binary fixtures are checked in, except a few small real-world samples in
   `src/PdfX.Tests/Samples/` if needed.
 
