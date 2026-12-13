@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:YPdf.App.ViewModels"
+             x:Class="YPdf.App.Controls.PageThumbnail"
+             x:DataType="vm:PageViewModel"
+             ClipToBounds="False">
+  <Panel Width="{Binding ThumbWidth}" Height="{Binding ThumbHeight}">
+    <!-- Selection: violet outline 5 px outside the page on a subtle violet background. -->
+    <Border Margin="-5" CornerRadius="6" BorderThickness="1.5"
+            Background="{DynamicResource Accent.Selection}" BorderBrush="{DynamicResource Accent}"
+            IsVisible="{Binding IsSelected}" />
+    <!-- The page. Everything inside the dimmed panel is part of the page (dark theme: ~95 % brightness). -->
+    <Border Background="Black" CornerRadius="2" BoxShadow="{DynamicResource Shadow.Page}">
+      <Panel Opacity="{DynamicResource Page.Opacity}">
+        <Border Background="White" CornerRadius="2" ClipToBounds="True">
+          <LayoutTransformControl HorizontalAlignment="Center" VerticalAlignment="Center">
+            <LayoutTransformControl.LayoutTransform>
+              <RotateTransform Angle="{Binding Rotation}" />
+            </LayoutTransformControl.LayoutTransform>
+            <Image Source="{Binding Thumbnail}" Width="{Binding ImageWidth}" Height="{Binding ImageHeight}"
+                   Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+          </LayoutTransformControl>
+        </Border>
+        <PathIcon Data="{StaticResource Icon.Warning}" Width="20" Height="20" Foreground="{StaticResource PageNumber.Text}"
+                  IsVisible="{Binding HasRenderError}" ToolTip.Tip="This page could not be rendered." />
+        <!-- Page number on a paper-coloured backing box: invisible on blank paper, covers PDF content below it. -->
+        <Border Background="White" CornerRadius="2" Padding="2,0"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4">
+          <TextBlock Classes="pageNumber" Classes.used="{Binding IsUsed}" Text="{Binding NumberText}" />
+        </Border>
+      </Panel>
+    </Border>
+    <!-- Hover-blend-in action buttons (output pages only). -->
+    <StackPanel Classes="pageActions" Orientation="Horizontal" Spacing="4"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0"
+                IsVisible="{Binding IsOutput}">
+      <Button Classes="pageAction" Command="{Binding RotateLeftCommand}" ToolTip.Tip="Rotate left">
+        <PathIcon Data="{StaticResource Icon.RotateLeft}" />
+      </Button>
+      <Button Classes="pageAction" Command="{Binding RotateRightCommand}" ToolTip.Tip="Rotate right">
+        <PathIcon Data="{StaticResource Icon.RotateRight}" />
+      </Button>
+      <Button Classes="pageAction" Command="{Binding DuplicateCommand}" ToolTip.Tip="Duplicate">
+        <PathIcon Data="{StaticResource Icon.Duplicate}" />
+      </Button>
+      <Button Classes="pageAction" Command="{Binding DeleteCommand}" ToolTip.Tip="Delete">
+        <PathIcon Data="{StaticResource Icon.Delete}" />
+      </Button>
+    </StackPanel>
+  </Panel>
+</UserControl>

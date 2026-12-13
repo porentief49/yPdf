@@ -17,74 +17,74 @@ Checklist for renaming the application consistently to **yPdf** across code, fil
 
 ## 2. Solution, projects, and build/run files
 
-- [ ] Rename `src/PdfX.slnx` → `src/YPdf.slnx` and update `<Project Path="..." />` entries
-- [ ] Rename project directories and `.csproj` files:
-  - [ ] `src/PdfX.Core/` → `src/YPdf.Core/` (`YPdf.Core.csproj`)
-  - [ ] `src/PdfX.App/` → `src/YPdf.App/` (`YPdf.App.csproj`)
-  - [ ] `src/PdfX.Tests/` → `src/YPdf.Tests/` (`YPdf.Tests.csproj`)
-- [ ] Update `src/YPdf.App/YPdf.App.csproj`:
-  - [ ] `<ApplicationIcon>Assets\yPdf.ico</ApplicationIcon>`
-  - [ ] `<AssemblyName>yPdf</AssemblyName>`
-  - [ ] `<Product>yPdf</Product>`
-  - [ ] `<ProjectReference Include="..\YPdf.Core\YPdf.Core.csproj" />`
-- [ ] Update `src/YPdf.Tests/YPdf.Tests.csproj`:
-  - [ ] `<ProjectReference Include="..\YPdf.Core\YPdf.Core.csproj" />`
-- [ ] Update `src/YPdf.App/app.manifest`:
-  - [ ] `<assemblyIdentity version="1.0.0.0" name="YPdf.App.Desktop"/>`
-- [ ] Update `run.ps1`:
-  - [ ] `.SYNOPSIS` comment (`Builds yPdf in Release and starts it.`)
-  - [ ] `$project` path (`src\YPdf.App\YPdf.App.csproj`)
-  - [ ] `$exe` path (`src\YPdf.App\bin\Release\net10.0\yPdf.exe`)
-- [ ] Delete old `bin/` and `obj/` folders under `src/PdfX.*` (or clean before renaming) so stale `pdf-x.exe` / `PdfX.*` build outputs do not remain
+- [x] Rename `src/PdfX.slnx` → `src/YPdf.slnx` and update `<Project Path="..." />` entries
+- [x] Rename project directories and `.csproj` files:
+  - [x] `src/PdfX.Core/` → `src/YPdf.Core/` (`YPdf.Core.csproj`)
+  - [x] `src/PdfX.App/` → `src/YPdf.App/` (`YPdf.App.csproj`)
+  - [x] `src/PdfX.Tests/` → `src/YPdf.Tests/` (`YPdf.Tests.csproj`)
+- [x] Update `src/YPdf.App/YPdf.App.csproj`:
+  - [x] `<ApplicationIcon>Assets\yPdf.ico</ApplicationIcon>`
+  - [x] `<AssemblyName>yPdf</AssemblyName>`
+  - [x] `<Product>yPdf</Product>`
+  - [x] `<ProjectReference Include="..\YPdf.Core\YPdf.Core.csproj" />`
+- [x] Update `src/YPdf.Tests/YPdf.Tests.csproj`:
+  - [x] `<ProjectReference Include="..\YPdf.Core\YPdf.Core.csproj" />`
+- [x] Update `src/YPdf.App/app.manifest`:
+  - [x] `<assemblyIdentity version="1.0.0.0" name="YPdf.App.Desktop"/>`
+- [x] Update `run.ps1`:
+  - [x] `.SYNOPSIS` comment (`Builds yPdf in Release and starts it.`)
+  - [x] `$project` path (`src\YPdf.App\YPdf.App.csproj`)
+  - [x] `$exe` path (`src\YPdf.App\bin\Release\net10.0\yPdf.exe`)
+- [x] Delete old `bin/` and `obj/` folders under `src/PdfX.*` (or clean before renaming) so stale `pdf-x.exe` / `PdfX.*` build outputs do not remain
 
 ---
 
 ## 3. Assets, XAML, and UI
 
-- [ ] Rename `src/YPdf.App/Assets/pdf-x.ico` → `src/YPdf.App/Assets/yPdf.ico`
-- [ ] Update `src/YPdf.App/Styles/WindowDecorations.axaml`:
-  - [ ] `x:Key="PdfXWindowDecorations"` → `x:Key="YPdfWindowDecorations"`
-- [ ] Update `src/YPdf.App/Views/MainWindow.axaml`:
-  - [ ] `Title="pdf-x"` → `Title="yPdf"`
-  - [ ] `Icon="/Assets/pdf-x.ico"` → `Icon="/Assets/yPdf.ico"`
-  - [ ] `WindowDecorationsTheme="{StaticResource PdfXWindowDecorations}"` → `YPdfWindowDecorations`
-  - [ ] Toolbar `<TextBlock Text="PdfX" FontWeight="SemiBold" />` → `Text="yPdf"`
+- [x] Rename `src/YPdf.App/Assets/pdf-x.ico` → `src/YPdf.App/Assets/yPdf.ico`
+- [x] Update `src/YPdf.App/Styles/WindowDecorations.axaml`:
+  - [x] `x:Key="PdfXWindowDecorations"` → `x:Key="YPdfWindowDecorations"`
+- [x] Update `src/YPdf.App/Views/MainWindow.axaml`:
+  - [x] `Title="pdf-x"` → `Title="yPdf"`
+  - [x] `Icon="/Assets/pdf-x.ico"` → `Icon="/Assets/yPdf.ico"`
+  - [x] `WindowDecorationsTheme="{StaticResource PdfXWindowDecorations}"` → `YPdfWindowDecorations`
+  - [x] Toolbar `<TextBlock Text="PdfX" FontWeight="SemiBold" />` → `Text="yPdf"`
 
 ---
 
 ## 4. C# namespaces and XAML bindings
 
-- [ ] Replace `namespace PdfX.*` and `using PdfX.*` across all `.cs` files in `YPdf.Core`, `YPdf.App`, and `YPdf.Tests`
-- [ ] Replace `x:Class="PdfX.App..."` and `xmlns:*="using:PdfX.App..."` across all `.axaml` files:
-  - [ ] `App.axaml`
-  - [ ] `Views/MainWindow.axaml`
-  - [ ] `Views/PasswordDialog.axaml`
-  - [ ] `Controls/PageThumbnail.axaml`
-  - [ ] `Styles/AppStyles.axaml`
+- [x] Replace `namespace PdfX.*` and `using PdfX.*` across all `.cs` files in `YPdf.Core`, `YPdf.App`, and `YPdf.Tests`
+- [x] Replace `x:Class="PdfX.App..."` and `xmlns:*="using:PdfX.App..."` across all `.axaml` files:
+  - [x] `App.axaml`
+  - [x] `Views/MainWindow.axaml`
+  - [x] `Views/PasswordDialog.axaml`
+  - [x] `Controls/PageThumbnail.axaml`
+  - [x] `Styles/AppStyles.axaml`
 
 ---
 
 ## 5. Runtime strings, paths, metadata, and comments
 
-- [ ] `src/YPdf.Core/Impl/PdfSharpComposer.cs`:
-  - [ ] Temp file prefix: `$"~yPdf-{Guid.NewGuid():N}.tmp"`
-  - [ ] PDF metadata: `output.Info.Creator = "yPdf";`
-- [ ] `src/YPdf.Core/Impl/PdfLoader.cs`:
-  - [ ] Error message: `"The PDF is damaged or uses features yPdf cannot copy: "`
-- [ ] `src/YPdf.App/Services/Settings.cs`:
-  - [ ] Settings folder: `Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "yPdf", "settings.json"` *(note: existing `%APPDATA%\pdf-x\settings.json` will not be read unless migrated)*
-  - [ ] XML doc comment (`%APPDATA%\yPdf\settings.json`)
-- [ ] `src/YPdf.App/Platform/Windows/VirtualFileDropReader.cs`:
-  - [ ] Temp root/session folder: `Path.Combine(Path.GetTempPath(), "yPdf")`
-  - [ ] `IsOwnerAlive` process name check: `process.ProcessName.StartsWith("yPdf", StringComparison.OrdinalIgnoreCase)` (covers both `yPdf` and `YPdf`)
-- [ ] `src/YPdf.App/ViewModels/SourceCardViewModel.cs`:
-  - [ ] Tooltip text: `"... yPdf works on a temporary copy."`
-- [ ] `src/YPdf.Tests/SamplePdf.cs`:
-  - [ ] Temp test directory: `"yPdf-tests"`
-- [ ] Update XML doc comments mentioning `pdf-x`:
-  - [ ] `src/YPdf.Core/Model/SourceDocument.cs`
-  - [ ] `src/YPdf.Core/Impl/PdfSharpReader.cs`
-  - [ ] `src/YPdf.Core/Impl/Pdfium/PdfiumNative.cs`
+- [x] `src/YPdf.Core/Impl/PdfSharpComposer.cs`:
+  - [x] Temp file prefix: `$"~yPdf-{Guid.NewGuid():N}.tmp"`
+  - [x] PDF metadata: `output.Info.Creator = "yPdf";`
+- [x] `src/YPdf.Core/Impl/PdfLoader.cs`:
+  - [x] Error message: `"The PDF is damaged or uses features yPdf cannot copy: "`
+- [x] `src/YPdf.App/Services/Settings.cs`:
+  - [x] Settings folder: `Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "yPdf", "settings.json"` *(note: existing `%APPDATA%\pdf-x\settings.json` will not be read unless migrated)*
+  - [x] XML doc comment (`%APPDATA%\yPdf\settings.json`)
+- [x] `src/YPdf.App/Platform/Windows/VirtualFileDropReader.cs`:
+  - [x] Temp root/session folder: `Path.Combine(Path.GetTempPath(), "yPdf")`
+  - [x] `IsOwnerAlive` process name check: `process.ProcessName.StartsWith("yPdf", StringComparison.OrdinalIgnoreCase)` (covers both `yPdf` and `YPdf`)
+- [x] `src/YPdf.App/ViewModels/SourceCardViewModel.cs`:
+  - [x] Tooltip text: `"... yPdf works on a temporary copy."`
+- [x] `src/YPdf.Tests/SamplePdf.cs`:
+  - [x] Temp test directory: `"yPdf-tests"`
+- [x] Update XML doc comments mentioning `pdf-x`:
+  - [x] `src/YPdf.Core/Model/SourceDocument.cs`
+  - [x] `src/YPdf.Core/Impl/PdfSharpReader.cs`
+  - [x] `src/YPdf.Core/Impl/Pdfium/PdfiumNative.cs`
 
 ---
 
@@ -111,7 +111,7 @@ Checklist for renaming the application consistently to **yPdf** across code, fil
 ## 8. Verification
 
 - [ ] Search the repo (`grep -i "pdf-\?x"`) to confirm no unintended references remain
-- [ ] `dotnet build src/YPdf.slnx` succeeds with zero warnings/errors
-- [ ] `dotnet test src/YPdf.Tests` passes all tests
-- [ ] `dotnet format src/YPdf.slnx --verify-no-changes` passes
+- [x] `dotnet build src/YPdf.slnx` succeeds with zero warnings/errors
+- [x] `dotnet test src/YPdf.Tests` passes all tests
+- [x] `dotnet format src/YPdf.slnx --verify-no-changes` passes
 - [ ] `.\run.ps1` launches `yPdf.exe`; verify window title, taskbar/Alt+Tab icon, toolbar `yPdf` label, `%APPDATA%\yPdf\settings.json`, and `%TEMP%\yPdf\`

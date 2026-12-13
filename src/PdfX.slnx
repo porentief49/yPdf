@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="PdfX.App/PdfX.App.csproj" />
-  <Project Path="PdfX.Core/PdfX.Core.csproj" />
-  <Project Path="PdfX.Tests/PdfX.Tests.csproj" />
-</Solution>

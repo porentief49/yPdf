@@ -1,0 +1,309 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:YPdf.App.ViewModels"
+        xmlns:c="using:YPdf.App.Controls"
+        x:Class="YPdf.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="yPdf"
+        Icon="/Assets/yPdf.ico"
+        Width="1280" Height="800" MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Surface.Workspace}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="48"
+        WindowDecorationsTheme="{StaticResource YPdfWindowDecorations}"
+        DragDrop.AllowDrop="True">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding AddPdfsCommand}" />
+    <KeyBinding Gesture="Ctrl+M" Command="{Binding MergeAllCommand}" />
+    <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectAllCommand}" />
+    <KeyBinding Gesture="Delete" Command="{Binding DeleteCommand}" />
+    <KeyBinding Gesture="Ctrl+D" Command="{Binding DuplicateCommand}" />
+    <KeyBinding Gesture="Ctrl+L" Command="{Binding RotateLeftCommand}" />
+    <KeyBinding Gesture="Ctrl+R" Command="{Binding RotateRightCommand}" />
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+Add" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding ResetZoomCommand}" />
+    <KeyBinding Gesture="Ctrl+NumPad0" Command="{Binding ResetZoomCommand}" />
+  </Window.KeyBindings>
+
+  <Panel>
+    <Grid RowDefinitions="48,Auto,1,*">
+
+      <!-- ===== Toolbar = title bar. Empty space drags the window; the caption buttons are drawn by the decorations theme. -->
+      <Border Grid.Row="0" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
+        <DockPanel Margin="12,0,150,0">
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10"
+                      IsHitTestVisible="False">
+            <Image Source="{StaticResource AppIcon}" Width="20" Height="20" />
+            <TextBlock Text="yPdf" FontWeight="SemiBold" />
+            <TextBlock Classes="muted" Text="{Binding PageCountText}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button Classes="tool add" Command="{Binding AddPdfsCommand}" ToolTip.Tip="Add PDFs (Ctrl+O)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource Icon.Add}" />
+                <TextBlock Text="Add PDFs" IsVisible="{Binding !IsCompactToolbar}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="tool" Command="{Binding MergeAllCommand}" ToolTip.Tip="Merge all (Ctrl+M)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource Icon.Merge}" />
+                <TextBlock Text="Merge all" IsVisible="{Binding !IsCompactToolbar}" />
+              </StackPanel>
+            </Button>
+            <Separator Classes="toolbar" />
+            <Button Classes="tool" Command="{Binding RotateLeftCommand}" ToolTip.Tip="Rotate left (Ctrl+L)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource Icon.RotateLeft}" />
+                <TextBlock Text="Rotate left" IsVisible="{Binding !IsCompactToolbar}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="tool" Command="{Binding RotateRightCommand}" ToolTip.Tip="Rotate right (Ctrl+R)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource Icon.RotateRight}" />
+                <TextBlock Text="Rotate right" IsVisible="{Binding !IsCompactToolbar}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="tool" Command="{Binding DuplicateCommand}" ToolTip.Tip="Duplicate (Ctrl+D)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource Icon.Duplicate}" />
+                <TextBlock Text="Duplicate" IsVisible="{Binding !IsCompactToolbar}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="tool" Command="{Binding DeleteCommand}" ToolTip.Tip="Delete (Del)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource Icon.Delete}" />
+                <TextBlock Text="Delete" IsVisible="{Binding !IsCompactToolbar}" />
+              </StackPanel>
+            </Button>
+            <Separator Classes="toolbar" />
+            <Button Classes="tool" Command="{Binding UndoCommand}" ToolTip.Tip="Undo (Ctrl+Z)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource Icon.Undo}" />
+                <TextBlock Text="Undo" IsVisible="{Binding !IsCompactToolbar}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="tool" Command="{Binding RedoCommand}" ToolTip.Tip="Redo (Ctrl+Y)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource Icon.Redo}" />
+                <TextBlock Text="Redo" IsVisible="{Binding !IsCompactToolbar}" />
+              </StackPanel>
+            </Button>
+            <Separator Classes="toolbar" />
+            <Button Classes="primary" Command="{Binding SaveCommand}" ToolTip.Tip="Save PDF (Ctrl+S)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource Icon.Save}" />
+                <TextBlock Text="{Binding SaveButtonText}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- ===== Output row ===== -->
+      <Panel Grid.Row="1" Name="OutputArea" Background="Transparent">
+        <c:StripScrollViewer Name="OutputScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <ItemsControl Name="OutputList" ItemsSource="{Binding OutputItems}" Margin="12,8,12,16" ClipToBounds="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.DataTemplates>
+              <DataTemplate DataType="vm:OutputPageViewModel">
+                <!-- The right margin is the 20 px gap between pages (the panel has no spacing). -->
+                <StackPanel Spacing="6" Width="{Binding ThumbWidth}" Margin="0,0,20,0">
+                  <c:PageThumbnail />
+                  <!-- Only the name is shortened; the source page number "(n)" is always shown. -->
+                  <DockPanel HorizontalAlignment="Center" ToolTip.Tip="{Binding OriginTooltip}" Background="Transparent">
+                    <TextBlock Classes="caption" DockPanel.Dock="Right" Margin="3,0,0,0" Text="{Binding OriginPage}" />
+                    <TextBlock Classes="caption" Text="{Binding OriginName}" TextTrimming="CharacterEllipsis" />
+                  </DockPanel>
+                </StackPanel>
+              </DataTemplate>
+              <DataTemplate DataType="vm:DropTileViewModel">
+                <Panel Classes="dropTile" Classes.target="{Binding IsDropTarget}"
+                       Width="{Binding ThumbWidth}" Height="{Binding ThumbHeight}" VerticalAlignment="Top">
+                  <Rectangle StrokeDashArray="5,4" RadiusX="6" RadiusY="6" />
+                  <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                    <Border Classes="plus" Width="30" Height="30" CornerRadius="15" HorizontalAlignment="Center">
+                      <PathIcon Data="{StaticResource Icon.Add}" Width="14" Height="14" />
+                    </Border>
+                    <TextBlock Text="Drop pages here" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
+                               MaxWidth="{Binding ThumbWidth}" />
+                  </StackPanel>
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.DataTemplates>
+          </ItemsControl>
+        </c:StripScrollViewer>
+        <Canvas Name="OutputOverlay" IsHitTestVisible="False">
+          <Border Name="OutputMarker" Width="4" CornerRadius="2" Background="{DynamicResource Accent}" IsVisible="False" />
+        </Canvas>
+      </Panel>
+
+      <Border Grid.Row="2" Background="{DynamicResource Divider}" />
+
+      <!-- ===== Sources ===== -->
+      <Panel Grid.Row="3" Name="SourcesArea" Background="Transparent">
+        <ScrollViewer Name="SourcesScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <ItemsControl Name="SourcesList" ItemsSource="{Binding Sources}" Margin="12" ClipToBounds="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel Orientation="Vertical" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:SourceCardViewModel">
+                <Border Classes="card" Classes.highlighted="{Binding IsHighlighted}" Margin="0,0,0,12">
+                  <Grid RowDefinitions="36,Auto">
+                    <Border Classes="cardTitle" Background="{DynamicResource Surface.CardHeader}" CornerRadius="7,7,0,0"
+                            BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1"
+                            ToolTip.Tip="{Binding Tooltip}" Cursor="SizeAll">
+                      <DockPanel Margin="10,0,6,0">
+                        <PathIcon DockPanel.Dock="Left" Data="{StaticResource Icon.Grip}" Width="14" Height="14"
+                                  Foreground="{DynamicResource Icon}" />
+                        <Button DockPanel.Dock="Right" Classes="icon" Cursor="Arrow" ToolTip.Tip="Remove from sources"
+                                Command="{Binding Owner.RemoveSourceCommand}" CommandParameter="{Binding}"
+                                IsVisible="{Binding !IsLoading}">
+                          <PathIcon Data="{StaticResource Icon.Dismiss}" />
+                        </Button>
+                        <c:PathLinePanel Margin="8,0,8,0" Spacing="14" VerticalAlignment="Center" ClipToBounds="True">
+                          <c:MiddleTrimmedText Classes="folder" Classes.attachment="{Binding IsAttachment}" Text="{Binding FolderText}"
+                                               FontSize="{StaticResource FontSize.Body}" FontFamily="{StaticResource Font.Ui}"
+                                               VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding NameText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          <TextBlock Classes="muted" Text="{Binding MetaText}" VerticalAlignment="Center" />
+                        </c:PathLinePanel>
+                      </DockPanel>
+                    </Border>
+                    <Panel Grid.Row="1" MinHeight="{Binding StripHeight}">
+                      <c:StripScrollViewer Name="Strip" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Pages}" Margin="12,12,12,16" ClipToBounds="False">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <VirtualizingStackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:SourcePageViewModel">
+                              <c:PageThumbnail Margin="0,0,20,0" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </c:StripScrollViewer>
+                      <!-- Edge fade: there is more to the right. -->
+                      <Border Width="48" HorizontalAlignment="Right" Margin="0,0,0,10" IsHitTestVisible="False"
+                              Background="{DynamicResource Surface.Card}"
+                              IsVisible="{Binding #Strip.CanScrollRight}">
+                        <Border.OpacityMask>
+                          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                            <GradientStop Offset="0" Color="Transparent" />
+                            <GradientStop Offset="0.6" Color="Black" />
+                            <GradientStop Offset="1" Color="Black" />
+                          </LinearGradientBrush>
+                        </Border.OpacityMask>
+                      </Border>
+                    </Panel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Empty state (detail design 4.1 pending; working default). -->
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" IsVisible="{Binding !HasSources}"
+                    IsHitTestVisible="False">
+          <PathIcon Data="{StaticResource Icon.Document}" Width="32" Height="32" Foreground="{DynamicResource Icon}" />
+          <TextBlock Text="Drop PDF files here" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted" Text="or use + Add PDFs (Ctrl+O)" HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <Canvas Name="SourcesOverlay" IsHitTestVisible="False">
+          <Border Name="SourcesMarker" Height="4" CornerRadius="2" Background="{DynamicResource Accent}" IsVisible="False" />
+        </Canvas>
+      </Panel>
+    </Grid>
+
+    <!-- ===== Drag ghost: up to 2 stacked, slightly tilted pages with a count badge. -->
+    <Canvas Name="DragLayer" IsHitTestVisible="False">
+      <Panel Name="Ghost" IsVisible="False" Opacity="0.94">
+        <Panel.RenderTransform>
+          <RotateTransform Angle="-4" />
+        </Panel.RenderTransform>
+        <Border Name="GhostBack" Margin="7,7,0,0" Background="White" CornerRadius="2" BoxShadow="0 8 16 0 #73000000">
+          <Image Name="GhostBackImage" Stretch="Fill" />
+        </Border>
+        <Border Name="GhostFront" Background="White" CornerRadius="2" BoxShadow="0 8 16 0 #73000000"
+                HorizontalAlignment="Left" VerticalAlignment="Top">
+          <Image Name="GhostFrontImage" Stretch="Fill" />
+        </Border>
+        <Border Name="GhostBadge" MinWidth="22" Height="22" CornerRadius="11" Padding="6,0"
+                Background="{DynamicResource Accent}" BorderBrush="{DynamicResource Surface.Workspace}" BorderThickness="2"
+                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-11,-11,0">
+          <TextBlock Name="GhostCount" Foreground="White" FontWeight="Bold" FontSize="{StaticResource FontSize.Caption}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+      </Panel>
+    </Canvas>
+
+    <!-- ===== Zoom level overlay ===== -->
+    <Border IsVisible="{Binding IsZoomOverlayVisible}" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Surface.CardBorder}" BorderThickness="1"
+            CornerRadius="8" Padding="16,8" BoxShadow="{DynamicResource Shadow.Card}" IsHitTestVisible="False">
+      <TextBlock Text="{Binding ZoomText}" FontWeight="SemiBold" />
+    </Border>
+
+    <!-- ===== Toast (detail design 4.5 pending; working default) ===== -->
+    <Border Name="ToastHost" IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24"
+            Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Surface.CardBorder}" BorderThickness="1"
+            CornerRadius="8" Padding="14,8" BoxShadow="{DynamicResource Shadow.Card}" MaxWidth="720">
+      <DockPanel>
+        <PathIcon DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,10,0" Data="{StaticResource Icon.Checkmark}"
+                  Foreground="{DynamicResource Status.Ok}" IsVisible="{Binding Toast.IsSuccess, FallbackValue=False}" />
+        <PathIcon DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,10,0" Data="{StaticResource Icon.Error}"
+                  Foreground="{DynamicResource Status.Error}" IsVisible="{Binding Toast.IsError, FallbackValue=False}" />
+        <Button DockPanel.Dock="Right" Classes="icon" Margin="8,0,0,0" Command="{Binding DismissToastCommand}"
+                ToolTip.Tip="Dismiss">
+          <PathIcon Data="{StaticResource Icon.Dismiss}" />
+        </Button>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" Spacing="2"
+                    IsVisible="{Binding Toast.HasActions, FallbackValue=False}">
+          <Button Classes="link" Content="Open" Command="{Binding OpenSavedCommand}" />
+          <Button Classes="link" Content="Show in folder" Command="{Binding ShowSavedInFolderCommand}" />
+        </StackPanel>
+        <TextBlock Text="{Binding Toast.Message, FallbackValue=''}" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </DockPanel>
+    </Border>
+
+    <!-- ===== Large page preview (detail design 4.3 pending; working default) ===== -->
+    <Border Name="PreviewHost" IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNotNull}}"
+            Background="{DynamicResource Scrim}">
+      <DockPanel Margin="48,56,48,24">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Preview.Caption, FallbackValue=''}" Foreground="White"
+                   HorizontalAlignment="Center" Margin="0,12,0,0" />
+        <Panel>
+          <LayoutTransformControl HorizontalAlignment="Center" VerticalAlignment="Center">
+            <LayoutTransformControl.LayoutTransform>
+              <RotateTransform Angle="{Binding Preview.Rotation, FallbackValue=0}" />
+            </LayoutTransformControl.LayoutTransform>
+            <Border Background="White" BoxShadow="0 8 32 0 #80000000">
+              <Image Source="{Binding Preview.Image, FallbackValue={x:Null}}" Stretch="Uniform"
+                     RenderOptions.BitmapInterpolationMode="HighQuality" />
+            </Border>
+          </LayoutTransformControl>
+        </Panel>
+      </DockPanel>
+    </Border>
+  </Panel>
+</Window>

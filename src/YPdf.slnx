@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="YPdf.App/YPdf.App.csproj" />
+  <Project Path="YPdf.Core/YPdf.Core.csproj" />
+  <Project Path="YPdf.Tests/YPdf.Tests.csproj" />
+</Solution>

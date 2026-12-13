@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds pdf-x in Release and starts it.
+    Builds yPdf in Release and starts it.
 .EXAMPLE
     .\run.ps1
     .\run.ps1 C:\docs\a.pdf C:\docs\b.pdf    # PDFs to add as sources at start-up
@@ -11,7 +11,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$project = Join-Path $PSScriptRoot 'src\PdfX.App\PdfX.App.csproj'
+$project = Join-Path $PSScriptRoot 'src\YPdf.App\YPdf.App.csproj'
 
 dotnet build $project -c Release --nologo -v q
 if ($LASTEXITCODE -ne 0) {
@@ -19,7 +19,7 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-$exe = Join-Path $PSScriptRoot 'src\PdfX.App\bin\Release\net10.0\pdf-x.exe'
+$exe = Join-Path $PSScriptRoot 'src\yPdf.App\bin\Release\net10.0\yPdf.exe'
 $arguments = @($Pdfs | Where-Object { $_ } | ForEach-Object { '"{0}"' -f (Resolve-Path $_).Path })
 if ($arguments.Count -gt 0) {
     Start-Process -FilePath $exe -ArgumentList $arguments
