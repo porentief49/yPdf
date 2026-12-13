@@ -21,9 +21,26 @@ function Fail([string]$message) {
     exit 1
 }
 
+function Resolve-Tool([string]$name, [string]$fallbackPath) {
+    $cmd = Get-Command $name -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    if (Test-Path $fallbackPath) { return $fallbackPath }
+    return $null
+}
+
 Push-Location $root
 try {
+    $ghExe = Resolve-Tool 'gh' (Join-Path $env:ProgramFiles 'GitHub CLI\gh.exe')
+    $vpkExe = Resolve-Tool 'vpk' (Join-Path $env:USERPROFILE '.dotnet\tools\vpk.exe')
+    if (-not $vpkExe) {
+        Fail 'Velopack CLI (vpk) is not installed. Run "dotnet tool install -g vpk" first.'
+    }
+
     if (-not $dryrun) {
+        if (-not $ghExe) {
+            Fail 'GitHub CLI (gh) is not installed. Run "winget install --id GitHub.cli" first.'
+        }
+
         $branch = (git rev-parse --abbrev-ref HEAD).Trim()
         if ($branch -ne 'main') {
             Fail "Releases must run from 'main' (currently on '$branch')."
@@ -34,7 +51,7 @@ try {
             Fail 'Working tree is not clean. Commit or stash your changes before releasing.'
         }
 
-        gh auth status *> $null
+        & $ghExe auth status *> $null
         if ($LASTEXITCODE -ne 0) {
             Fail 'GitHub CLI (gh) is not authenticated. Run "gh auth login" first.'
         }
@@ -65,11 +82,11 @@ try {
     Write-Host "Preparing release $tagName (version $assemblyVersion)..."
 
     $releaseRoot = Join-Path $env:TEMP 'yPdf-release'
-    $stageDir = Join-Path $releaseRoot $tagName
-    $zipPath = Join-Path $releaseRoot "yPdf-$tagName-win-x64.zip"
-    if (Test-Path $stageDir) { Remove-Item -Recurse -Force $stageDir }
-    if (Test-Path $zipPath) { Remove-Item -Force $zipPath }
-    New-Item -ItemType Directory -Force $stageDir | Out-Null
+    $stageDir = Join-Path $releaseRoot "$tagName-publish"
+    $vpkOutDir = Join-Path $releaseRoot "$tagName-vpk"
+    $zipPath = Join-Path $releaseRoot "yPdf-$tagName-win-x64-portable.zip"
+    if (Test-Path $releaseRoot) { Remove-Item -Recurse -Force $releaseRoot }
+    New-Item -ItemType Directory -Force $stageDir, $vpkOutDir | Out-Null
 
     Write-Host 'Publishing framework-dependent win-x64...'
     dotnet publish $appProject -c Release -r win-x64 --self-contained false -p:Version=$assemblyVersion -o $stageDir --nologo -v q
@@ -78,10 +95,35 @@ try {
     Copy-Item (Join-Path $root 'LICENSE') $stageDir
     Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.md') $stageDir
 
-    Write-Host "Creating $zipPath..."
+    Write-Host 'Creating Velopack installer...'
+    $iconPath = Join-Path $root 'src\YPdf.App\Assets\yPdf.ico'
+    & $vpkExe pack `
+        --packId yPdf `
+        --packVersion $assemblyVersion `
+        --packDir $stageDir `
+        --mainExe yPdf.exe `
+        --runtime win-x64 `
+        --packTitle yPdf `
+        --packAuthors 'rAiner Gruber' `
+        --icon $iconPath `
+        --framework 'net10-x64-desktop' `
+        --splashProgressColor '#7C74FF' `
+        --shortcuts 'Desktop,StartMenuRoot' `
+        --outputDir $vpkOutDir
+    if ($LASTEXITCODE -ne 0) { Fail 'vpk pack failed.' }
+
+    $setupExe = Join-Path $vpkOutDir "yPdf-$tagName-win-Setup.exe"
+    $rawSetupExe = Join-Path $vpkOutDir 'yPdf-win-Setup.exe'
+    if (-not (Test-Path $rawSetupExe)) { Fail "Expected installer not found at $rawSetupExe" }
+    Move-Item $rawSetupExe $setupExe
+
+    Write-Host "Creating portable zip $zipPath..."
     Compress-Archive -Path (Join-Path $stageDir '*') -DestinationPath $zipPath -CompressionLevel Optimal
-    $sizeMb = [Math]::Round((Get-Item $zipPath).Length / 1MB, 2)
-    Write-Host "Package ready: $zipPath ($sizeMb MB)"
+
+    $setupMb = [Math]::Round((Get-Item $setupExe).Length / 1MB, 2)
+    $zipMb = [Math]::Round((Get-Item $zipPath).Length / 1MB, 2)
+    Write-Host "Installer ready: $setupExe ($setupMb MB)"
+    Write-Host "Portable zip ready: $zipPath ($zipMb MB)"
 
     if ($dryrun) {
         Write-Host 'Dry run complete. Git and GitHub were not modified.'
@@ -93,7 +135,7 @@ try {
     if ($LASTEXITCODE -ne 0) { Fail 'git push origin main failed.' }
 
     Write-Host "Creating Draft GitHub Release $tagName..."
-    $releaseUrl = gh release create $tagName $zipPath --title "yPdf $tagName" --draft --generate-notes --target main
+    $releaseUrl = & $ghExe release create $tagName $setupExe $zipPath --title "yPdf $tagName" --draft --generate-notes --target main
     if ($LASTEXITCODE -ne 0) { Fail 'gh release create failed.' }
 
     Write-Host ''

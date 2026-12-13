@@ -60,8 +60,8 @@ Running `.\release.ps1` from PowerShell automates building, packaging, and uploa
 1. **Pre-flight checks:** verifies the working tree is clean, you are on `main`, `gh` is authenticated, and fetches tags (`git fetch --tags`).
 2. **Verify:** runs `dotnet test src/YPdf.slnx` and `dotnet format src/YPdf.slnx --verify-no-changes`.
 3. **Next version:** finds the highest `v<number>` tag (`git tag -l "v*"`) and sets `N = max + 1` (starting at `v1`).
-4. **Publish & package:** runs `dotnet publish src/YPdf.App/YPdf.App.csproj -c Release -r win-x64 --self-contained false -p:Version=$N.0.0`, copies `LICENSE` and `THIRD-PARTY-NOTICES.md` into the output folder, and creates `yPdf-v$N-win-x64.zip`.
-5. **Upload Draft release:** pushes `main` and creates a **Draft** GitHub Release (`gh release create "v$N" "yPdf-v$N-win-x64.zip" --title "yPdf v$N" --draft --generate-notes`) without pushing the `vN` tag yet, then prints the URL to review and publish (or delete) on GitHub.
+4. **Publish & package:** runs `dotnet publish src/YPdf.App/YPdf.App.csproj -c Release -r win-x64 --self-contained false -p:Version=$N.0.0`, copies `LICENSE` and `THIRD-PARTY-NOTICES.md` into the output folder, builds the Velopack installer (`yPdf-v$N-win-Setup.exe`, with Desktop & Start Menu shortcuts and `.NET 10 Desktop` prerequisite check), and also creates a portable zip (`yPdf-v$N-win-x64-portable.zip`).
+5. **Upload Draft release:** pushes `main` and creates a **Draft** GitHub Release (`gh release create "v$N" ... --draft --generate-notes`) with both the installer `.exe` and portable `.zip` attached, without pushing the `vN` tag yet, then prints the URL to review and publish (or delete) on GitHub.
 
 ---
 
@@ -69,7 +69,7 @@ Running `.\release.ps1` from PowerShell automates building, packaging, and uploa
 
 | # | Question | Options | Decision |
 |---|----------|---------|----------|
-| 1 | Distribution format | **Portable `.zip`** (zero hooks) / Velopack / MSIX | **Portable `.zip`** |
+| 1 | Distribution format | **Velopack installer** (`yPdf-vN-win-Setup.exe`) + portable `.zip` | **Velopack + portable `.zip`** |
 | 2 | .NET 10 runtime | **Framework-dependent** (~12–15 MB zip, one-time prompt if missing) / Self-contained (~40–50 MB zip) | **Framework-dependent** |
 | 3 | "Open with yPdf" in Explorer | Not needed | **No** |
 | 4 | Release mechanism | **Local `release.ps1` + `gh` CLI** (single-digit `vN` tags, no CI needed) | **Local `release.ps1` + `gh`** |
