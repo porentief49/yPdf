@@ -153,6 +153,7 @@ Every change to the output and source list is undoable (`Ctrl+Z` / `Ctrl+Y`); se
 | 4.4 | Errors (password prompt, broken/missing files, non-PDF drops, save errors) | – | Working default, to design |
 | 4.5 | *Saved* toast and save progress | – | Working default, to design |
 | 4.6 | App icon (taskbar, Alt+Tab, Explorer) | [`app-icon.svg`](media/app-icon.svg) | Done |
+| 4.7 | About window and toolbar button | [`about-window-dark.svg`](media/about-window-dark.svg) | Proposal |
 
 Working defaults currently implemented:
 - **4.1 Empty state:** output shows only the drop tile; sources area shows a document icon, *Drop PDF files here*, and *or use + Add PDFs (Ctrl+O)*.
@@ -174,6 +175,12 @@ Icon exploration and perspective correction studies:
 ![App icon proposals](media/app-icon-proposals.svg)
 
 ![App icon: Layers, perspective correction](media/app-icon-layers.svg)
+
+### 4.7 About window proposal
+
+![About window and toolbar button, dark theme](media/about-window-dark.svg)
+
+The proposed **?** button is the last toolbar action, before the window caption controls. The About window places the app icon on the left and a larger app name, brief description, installed version, and release date (`yyyy-MM-dd`) on the right, with labelled links to the GitHub repository and MIT license below. The larger app name is a proposed exception to the two-size typography rule. The title-bar **×** closes the window; there is no separate Close button. The version and date in the mockup are examples; this is a design proposal, not an implemented feature.
 
 ---
 
