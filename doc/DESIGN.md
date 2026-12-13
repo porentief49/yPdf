@@ -1,6 +1,6 @@
-# pdf-x: UI Design
+# yPdf: UI Design
 
-This document defines **what pdf-x is, what it looks like and how it behaves**: product scope, UI and interaction.
+This document defines **what yPdf is, what it looks like and how it behaves**: product scope, UI and interaction.
 
 | Document | Contents |
 |----------|----------|
@@ -37,7 +37,7 @@ encryption and signing; creating PDFs from other formats.
 **Ideas for later:** split one PDF into several outputs; insert blank pages; select page ranges by typing
 (e.g. `1-3, 7, 10-`); rubber-band selection; a command-line mode for scripted merges.
 
-PDF paths passed on the command line (`pdf-x a.pdf b.pdf`) are added as sources at start-up; registering pdf-x for
+PDF paths passed on the command line (`yPdf a.pdf b.pdf`) are added as sources at start-up; registering yPdf for
 "Open with" in Explorer is part of distribution (PLAN.md).
 
 ### 1.2 User workflow
@@ -94,7 +94,7 @@ From top to bottom:
 
 | Region | Height | Content |
 |--------|--------|---------|
-| Toolbar = title bar | 48 px | App icon, app name *PdfX* + page count on the left, all actions, then the Windows caption buttons on the right |
+| Toolbar = title bar | 48 px | App icon, app name *yPdf* + page count on the left, all actions, then the Windows caption buttons on the right |
 | Output row | ~195 px | The output pages, directly on the window background |
 | Divider | 1 px | Full-width line between the output and the sources |
 | Sources | fills the rest | One card per source PDF, scrolling vertically down to the bottom edge of the window |
@@ -110,11 +110,11 @@ individual source cards. A single full-width divider separates output and source
 - The Windows **caption buttons** (minimise, maximise/restore, close) sit at the top right, 46 × 48 px each, with
   standard Windows behaviour: hover background, red hover background on close, the snap layouts flyout when hovering
   maximise. The toolbar ends 12 px left of them.
-- **Empty toolbar space is the window's drag area**, including the space around *PdfX* and between the button
+- **Empty toolbar space is the window's drag area**, including the space around *yPdf* and between the button
   groups. Double-click maximises / restores; right-click opens the window's system menu.
 - The **app icon** (§4.6, 20 px) sits at the far left, 12 px from the window edge, vertically centred, 10 px before
-  the app name *PdfX*. It is part of the drag area and has no click action. Taskbar and Alt+Tab show the icon and
-  `pdf-x`.
+  the app name *yPdf*. It is part of the drag area and has no click action. Taskbar and Alt+Tab show the icon and
+  `yPdf`.
 - The toolbar background is the same `Surface.Workspace` as the output area, so the top of the window is one calm
   surface. It does not change colour when the window is inactive; only the caption button glyphs dim.
 
@@ -135,7 +135,7 @@ starts at the same x position, so the first pages line up vertically across the 
 
 ### 2.2 Output (top)
 
-- **Toolbar**, left: the app icon, then the app name *PdfX* followed by the output's page count as muted text (`8 pages`). No hint text: the UI
+- **Toolbar**, left: the app icon, then the app name *yPdf* followed by the output's page count as muted text (`8 pages`). No hint text: the UI
   explains itself through the drop tile and drag feedback.
 - **Toolbar**, right, in groups separated by thin dividers. All items are borderless icon + label, except *Save*:
   - *+ Add PDFs* (accent icon, semibold) and *Merge all*:
@@ -189,7 +189,7 @@ starts at the same x position, so the first pages line up vertically across the 
     - `n pages · size` in `Text.Muted`, 14 px after the path.
     - **Sources without a file on disk** (Outlook attachments, files from a ZIP folder): instead of the folder, a
       muted label `Attachment` is shown before the file name, e.g. `Attachment  Q3-Report.pdf`. The tooltip says
-      that the file was dropped from another app and that pdf-x works on a temporary copy.
+      that the file was dropped from another app and that yPdf works on a temporary copy.
     - Right-aligned: *Remove* (✕, borderless icon button, 24 × 24 px hit area, `Icon` colour; subtle background on
       hover). Removes the source, not its pages in the output.
   - **Page strip** below the title bar, full card width, with thumbnails (82 px wide). There is no label row under
@@ -325,7 +325,7 @@ colour (`Text.Primary` / `Text.Secondary` / `Text.Muted` / `Accent.Text`), not f
 
 | Role | Size | Weights | Purpose | Used for |
 |------|------|---------|---------|----------|
-| **Body** | 12 | Regular, Semibold; Bold italic only for "used" page numbers | Everything that controls the app or identifies a document | *PdfX* label (semibold), toolbar labels, *Save PDF…*, page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, page numbers inside the pages (output and sources) |
+| **Body** | 12 | Regular, Semibold; Bold italic only for "used" page numbers | Everything that controls the app or identifies a document | *yPdf* label (semibold), toolbar labels, *Save PDF…*, page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, page numbers inside the pages (output and sources) |
 | **Caption** | 10 | Regular; Bold for the drag badge | Small labels outside a page thumbnail | Origin under output pages `Q3-Report (1)`, count badge on the drag ghost |
 
 Rules:
@@ -333,7 +333,7 @@ Rules:
 - Semibold marks the important part of a line (button labels, file name). Bold is only used for
   the "used in output" page numbers and the drag badge.
 - Text does not scale with the zoom level, including page numbers inside the pages and captions; only thumbnails do.
-- There are no headings with a bigger size; *PdfX* is Body semibold, like other labels that matter.
+- There are no headings with a bigger size; *yPdf* is Body semibold, like other labels that matter.
 - The two sizes are tokens (`FontSize.Body`, `FontSize.Caption`); the UI never uses a literal font size.
 
 ### 3.3 Shape and spacing
@@ -402,7 +402,7 @@ gradient `#7C74FF → #5146D8`, top white `#FFFFFF → #E9EAF1`). The violet squ
 taken from one place and put into another. Drawn with a subtle real perspective (camera at 6 × the square size), so
 the far edges are slightly shorter. No shadows: each square stencils a transparent gap (7 of 256 units, at least 1 px
 at every size) into the squares below, so the layers stay apart on any background. The artwork fills the icon square
-edge to edge (252 of 256 wide), like other taskbar icons. `src/PdfX.App/Assets/pdf-x.ico` holds 16, 20, 24, 32, 40,
+edge to edge (252 of 256 wide), like other taskbar icons. `src/YPdf.App/Assets/yPdf.ico` holds 16, 20, 24, 32, 40,
 48, 64, 128 and 256 px, each rendered at its size. The toolbar shows the same icon as vector geometry
 (`Styles/AppIcon.axaml`, gap 1 px at 20 px).
 
@@ -426,7 +426,7 @@ look wider than the near ones; E is the result:
 | 2 | Zoom: one zoom level for all rows, or separate for output and sources? | One zoom level (see §2.5). Output thumbnails stay ~1.25× the source size |
 | 3 | Keep bookmarks / outlines and internal links of the sources? | Not in v1. Pages only |
 | 4 | One output per session, or several (e.g. tabs)? | One output in v1 |
-| 5 | Keep the working name *pdf-x*? | Yes. Code uses the `PdfX` prefix |
+| 5 | Keep the working name *pdf-x*? | Renamed to *yPdf*. Code uses the `YPdf` prefix |
 | 6 | What is remembered between sessions? | Window size and position, zoom level, last folder of the *Add PDFs* dialog. Not the save location (always Desktop), the loaded sources or the output (see D6) |
 | 7 | Mica (the Windows 11 translucent material) as the window background? | No. Dark Mica is lighter than `Surface.Workspace`, so the source cards would be darker than the background around them and the calm look would get lost. Revisit if the palette changes |
 | 8 | The same file added twice? | Not added again: the existing card scrolls into view and briefly highlights |

@@ -16,7 +16,7 @@
 <symbol id="i10" viewBox="0 0 256 256" overflow="visible"><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#gD)" stroke="#353A48" stroke-width="2"/><rect x="42" y="98" width="172" height="118" rx="20" fill="#26234D" stroke="#A29CFF" stroke-width="5" stroke-dasharray="14 9"/><g transform="rotate(-12 128 90)"><path d="M92 30H144L164 50V126H92Z" fill="url(#gPaper)" filter="url(#sh)"/><path d="M144 30V50H164Z" fill="#C9CCD8" stroke-linejoin="round"/><path d="M104 62h44" stroke="#B9BDCB" stroke-width="5" stroke-linecap="round"/><path d="M104 76h44" stroke="#B9BDCB" stroke-width="5" stroke-linecap="round"/><path d="M104 90h26" stroke="#B9BDCB" stroke-width="5" stroke-linecap="round"/></g><circle cx="182" cy="178" r="24" fill="#7C74FF"/><path d="M182 166v24M170 178h24" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/></symbol>
 </defs>
 <rect width="1730" height="756" fill="#0E1015"/>
-<text x="40" y="52" font-size="24" font-weight="600" fill="#E8EAF0">pdf-x · App icon proposals</text>
+<text x="40" y="52" font-size="24" font-weight="600" fill="#E8EAF0">yPdf · App icon proposals</text>
 <text x="40" y="78" font-size="13" fill="#8D95A8">Each at 128 px, and at 48 / 32 / 24 / 16 px on the dark and light workspace colours (taskbar, Alt+Tab, Explorer).</text>
 <g transform="translate(40 100)">
 <rect x="0" y="0" width="312" height="298" rx="10" fill="#1A1D24" stroke="#272B35"/>

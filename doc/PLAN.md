@@ -1,6 +1,6 @@
-# pdf-x: Plan
+# yPdf: Plan
 
-How the work on pdf-x is done: working rules, phases, setup and definition of done.
+How the work on yPdf is done: working rules, phases, setup and definition of done.
 This file contains **no product or technical content**; that lives in the documents below.
 
 | Document | Contents |
@@ -23,7 +23,7 @@ This file contains **no product or technical content**; that lives in the docume
 
 ## 2. Working rules
 
-These rules apply to everyone working on pdf-x, including AI assistants (GitHub Copilot, Claude, …).
+These rules apply to everyone working on yPdf, including AI assistants (GitHub Copilot, Claude, …).
 [`.github/copilot-instructions.md`](../.github/copilot-instructions.md) only points here.
 
 - **Read before changing anything:** this file, [DESIGN.md](DESIGN.md) for anything visible or interactive,
@@ -64,8 +64,8 @@ milestones or partial releases.
 ### 3.3 Distribution and packaging (later)
 
 Not part of the implementation. Planned separately once the app is done. Topics to plan then:
-self-contained publish for Windows, "Open with pdf-x" from Explorer (pdf-x already accepts PDF paths on the command
-line), installer, code signing, and a `LICENSE` file with the AGPL-3.0 (pdf-x must be distributed under the AGPL
+self-contained publish for Windows, "Open with yPdf" from Explorer (yPdf already accepts PDF paths on the command
+line), installer, code signing, and a `LICENSE` file with the AGPL-3.0 (yPdf must be distributed under the AGPL
 because of PDFsharp 6.5, see [IMPLEMENTATION.md §1](IMPLEMENTATION.md#1-technology)).
 
 ---
@@ -74,14 +74,14 @@ because of PDFsharp 6.5, see [IMPLEMENTATION.md §1](IMPLEMENTATION.md#1-technol
 
 Prerequisites: .NET 10 SDK on Windows, VS Code with the **C# Dev Kit** extension.
 
-The solution exists (`src/PdfX.slnx`). From the repository root, in PowerShell:
+The solution exists (`src/YPdf.slnx`). From the repository root, in PowerShell:
 
 ```powershell
 .\run.ps1                                    # Release build + start; optionally followed by PDF paths
-dotnet build src/PdfX.slnx
-dotnet run --project src/PdfX.App            # optionally followed by PDF paths to add as sources
-dotnet test src/PdfX.Tests
-dotnet format src/PdfX.slnx --verify-no-changes   # code style per .editorconfig
+dotnet build src/YPdf.slnx
+dotnet run --project src/YPdf.App            # optionally followed by PDF paths to add as sources
+dotnet test src/YPdf.Tests
+dotnet format src/YPdf.slnx --verify-no-changes   # code style per .editorconfig
 ```
 
 How the solution was created (for reference): `dotnet new` for the three projects (`classlib`, `avalonia.mvvm`,
@@ -120,4 +120,4 @@ The implementation is done when all of the following hold. Checked items were ve
 ## 6. Working with an AI assistant
 
 - **Design work:** *"Change X in the main window; update the SVGs and DESIGN.md."*
-- **Implementation:** *"Implement pdf-x following doc/PLAN.md §3.2. Work until the definition of done (§5) is met."*
+- **Implementation:** *"Implement yPdf following doc/PLAN.md §3.2. Work until the definition of done (§5) is met."*

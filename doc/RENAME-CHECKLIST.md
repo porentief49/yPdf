@@ -90,14 +90,14 @@ Checklist for renaming the application consistently to **yPdf** across code, fil
 
 ## 6. Documentation and mockups
 
-- [ ] `README.md` — title, description, build/run commands (`YPdf.slnx`, `YPdf.App`, `YPdf.Tests`), licence section
-- [ ] `THIRD-PARTY-NOTICES.md` — app name and path `src/YPdf.App/Styles/Icons.axaml`
-- [ ] `.github/copilot-instructions.md` — title and description
-- [ ] `doc/PLAN.md` — title, prose, setup commands (`src/YPdf.slnx`, `src/YPdf.App`, `src/YPdf.Tests`), §3.3 ("Open with yPdf")
-- [ ] `doc/DESIGN.md` — title, prose, `*yPdf*` toolbar label, `src/YPdf.App/Assets/yPdf.ico`, §5 decision #5 (update working name to *yPdf* and code prefix to `YPdf`)
-- [ ] `doc/IMPLEMENTATION.md` — title, prose, solution/folder tree, namespace/project references, `YPdfWindowDecorations`, `%TEMP%\yPdf\...`
-- [ ] `doc/design/main-window-light.svg` & `doc/design/main-window-dark.svg` — toolbar label `PdfX` → `yPdf` (and optionally the sample file path `\\fileserver\projects\pdf-x\`)
-- [ ] `doc/design/app-icon-proposals.svg` & `doc/design/app-icon-layers.svg` — update titles/descriptions to `yPdf` (or mark `pdf-x` as historical working name in `app-icon-proposals.svg`)
+- [x] `README.md` — title, description, build/run commands (`YPdf.slnx`, `YPdf.App`, `YPdf.Tests`), licence section
+- [x] `THIRD-PARTY-NOTICES.md` — app name and path `src/YPdf.App/Styles/Icons.axaml`
+- [x] `.github/copilot-instructions.md` — title and description
+- [x] `doc/PLAN.md` — title, prose, setup commands (`src/YPdf.slnx`, `src/YPdf.App`, `src/YPdf.Tests`), §3.3 ("Open with yPdf")
+- [x] `doc/DESIGN.md` — title, prose, `*yPdf*` toolbar label, `src/YPdf.App/Assets/yPdf.ico`, §5 decision #5 (update working name to *yPdf* and code prefix to `YPdf`)
+- [x] `doc/IMPLEMENTATION.md` — title, prose, solution/folder tree, namespace/project references, `YPdfWindowDecorations`, `%TEMP%\yPdf\...`
+- [x] `doc/design/main-window-light.svg` & `doc/design/main-window-dark.svg` — toolbar label `PdfX` → `yPdf` (and optionally the sample file path `\\fileserver\projects\pdf-x\`)
+- [x] `doc/design/app-icon-proposals.svg` & `doc/design/app-icon-layers.svg` — update titles/descriptions to `yPdf` (or mark `pdf-x` as historical working name in `app-icon-proposals.svg`)
 
 ---
 
@@ -110,7 +110,7 @@ Checklist for renaming the application consistently to **yPdf** across code, fil
 
 ## 8. Verification
 
-- [ ] Search the repo (`grep -i "pdf-\?x"`) to confirm no unintended references remain
+- [x] Search the repo (`grep -i "pdf-\?x"`) to confirm no unintended references remain
 - [x] `dotnet build src/YPdf.slnx` succeeds with zero warnings/errors
 - [x] `dotnet test src/YPdf.Tests` passes all tests
 - [x] `dotnet format src/YPdf.slnx --verify-no-changes` passes

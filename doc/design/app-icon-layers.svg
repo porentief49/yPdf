@@ -12,7 +12,7 @@
 <symbol id="L5" viewBox="0 0 256 256" overflow="visible"><mask id="m50" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><path d="M39.6 120.4L148.7 177.3L254.0 120.4L145.2 74.2Z" fill="#000" stroke="#000" stroke-width="14.0" stroke-linejoin="round"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="#000" stroke="#000" stroke-width="14.0" stroke-linejoin="round"/></mask><path d="M10.3 174.6L112.2 235.5L217.7 174.6L115.5 124.9Z" fill="#C9CCD8" mask="url(#m50)"/><mask id="m51" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="#000" stroke="#000" stroke-width="14.0" stroke-linejoin="round"/></mask><path d="M39.6 120.4L148.7 177.3L254.0 120.4L145.2 74.2Z" fill="url(#gV)" mask="url(#m51)"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="url(#gPaper)"/></symbol>
 </defs>
 <rect width="1580" height="450" fill="#0E1015"/>
-<text x="40" y="52" font-size="24" font-weight="600" fill="#E8EAF0">pdf-x · App icon: Layers, perspective correction</text>
+<text x="40" y="52" font-size="24" font-weight="600" fill="#E8EAF0">yPdf · App icon: Layers, perspective correction</text>
 <text x="40" y="78" font-size="13" fill="#8D95A8">Same three squares and colours; only the projection changes. Each at 128 px, and at 48 / 32 / 24 / 16 px on dark and light.</text>
 <g transform="translate(40 100)">
 <rect x="0" y="0" width="282" height="310" rx="10" fill="#1A1D24" stroke="#272B35"/>

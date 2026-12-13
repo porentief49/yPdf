@@ -1,6 +1,6 @@
-# pdf-x: Implementation
+# yPdf: Implementation
 
-How pdf-x is built: technology, architecture, the strategy for each technical topic, and code conventions.
+How yPdf is built: technology, architecture, the strategy for each technical topic, and code conventions.
 
 Status: **v1 implemented** (2026-12-12). This document describes the code as built.
 
@@ -26,15 +26,15 @@ where they bring a substantial benefit; each such decision is written down here 
 | UI | **Avalonia UI 12** | Modern XAML UI framework with Fluent theme, compiled bindings and Skia rendering. Version 12 also provides the element roles used for the custom title bar (§6.1) |
 | MVVM | **CommunityToolkit.Mvvm** | Source-generated observable properties and commands, little boilerplate |
 | PDF structure (read, import pages, write) | **PDFsharp 6.5** (AGPL-3.0) | Mature, managed; imports pages between documents and handles rotation |
-| Page rendering (thumbnails) | **PDFium** (BSD/Apache native library from the `bblanchon.PDFium.Win32` package), called through a thin P/Invoke wrapper in `PdfX.Core/Impl/Pdfium` | The reference renderer (Chrome, Edge). Called directly instead of through PDFtoImage: PDFtoImage 5+/6 requires SkiaSharp 4, Avalonia 12 uses SkiaSharp 3, and the two cannot be mixed. Direct calls also keep each document open between renders |
+| Page rendering (thumbnails) | **PDFium** (BSD/Apache native library from the `bblanchon.PDFium.Win32` package), called through a thin P/Invoke wrapper in `YPdf.Core/Impl/Pdfium` | The reference renderer (Chrome, Edge). Called directly instead of through PDFtoImage: PDFtoImage 5+/6 requires SkiaSharp 4, Avalonia 12 uses SkiaSharp 3, and the two cannot be mixed. Direct calls also keep each document open between renders |
 | Icons | **Fluent System Icons** (MIT) | Matches the thin line style in DESIGN.md §3.4 |
 | Tests | **xUnit** | Standard. Core is unit-tested; the UI is verified against the mockups (see §4, *Tests*) |
 
-- **Licences:** permissive licences (MIT, Apache, BSD) and the **AGPL-3.0** are allowed. pdf-x uses PDFsharp 6.5+,
-  which is AGPL-3.0 licensed (versions up to 6.2.4 were MIT); pdf-x is therefore distributed under the AGPL as well.
+- **Licences:** permissive licences (MIT, Apache, BSD) and the **AGPL-3.0** are allowed. yPdf uses PDFsharp 6.5+,
+  which is AGPL-3.0 licensed (versions up to 6.2.4 were MIT); yPdf is therefore distributed under the AGPL as well.
   PDFsharp 6.5+ refuses to work until a licence is set: `PdfSharpReader.EnsureLicense()` calls
   `PdfSharpLicense.SetAgplLicense()` once before any PDFsharp use.
-- **Dependency pins.** `System.Security.Cryptography.Pkcs` is referenced explicitly in `PdfX.Core` because PDFsharp
+- **Dependency pins.** `System.Security.Cryptography.Pkcs` is referenced explicitly in `YPdf.Core` because PDFsharp
   pulls in version 8.0.1, which has known vulnerabilities.
 - **Fallback for PDFsharp: repair via PDFium (as built).** PDFsharp is strict about file structure; PDFium, like
   Acrobat and SumatraPDF, repairs damaged files when opening them (it rebuilds the cross-reference data by scanning
@@ -52,9 +52,9 @@ where they bring a substantial benefit; each such decision is written down here 
 
 ```
 src/
-├── PdfX.slnx                  # .NET 10 XML solution format
+├── YPdf.slnx                  # .NET 10 XML solution format
 ├── Directory.Build.props      # LangVersion, Nullable, ImplicitUsings, EnforceCodeStyleInBuild for all projects
-├── PdfX.Core/                 # No UI dependencies; unit-testable
+├── YPdf.Core/                 # No UI dependencies; unit-testable
 │   ├── Model/
 │   │   ├── SourceDocument.cs  # Id, path, display name, folder, temporary-copy flag, file bytes, password, page sizes
 │   │   ├── PageSize.cs        # Page size in points after the page's own /Rotate
@@ -68,7 +68,7 @@ src/
 │       ├── PdfSharpComposer.cs, PdfSharpReader.cs   # Output PDF; PDFsharp licence
 │       ├── PdfiumThumbnailRenderer.cs
 │       └── Pdfium/            # PdfiumNative (P/Invoke), PdfiumWorker (the single PDFium thread)
-├── PdfX.App/                  # Avalonia app (assembly name pdf-x)
+├── YPdf.App/                  # Avalonia app (assembly name yPdf)
 │   ├── Views/                 # MainWindow (+ IMainView), PasswordDialog
 │   ├── ViewModels/            # MainViewModel, PageViewModel (Output/Source pages, drop tile), SourceCardViewModel
 │   ├── Controls/              # PageThumbnail, StripScrollViewer (edge fade), MiddleTrimmedText, PathLinePanel
@@ -76,8 +76,8 @@ src/
 │   ├── Services/              # ThumbnailCache, Settings (settings.json), Shell (open / show in folder)
 │   ├── Platform/Windows/      # VirtualFileDropReader (§6.2)
 │   ├── Styles/                # Tokens (colours, fonts), Icons, AppIcon (vector app icon), WindowDecorations (§6.1), AppStyles
-│   └── Assets/                # pdf-x.ico
-└── PdfX.Tests/                # Session commands and undo, tiers, load / render / compose round-trips
+│   └── Assets/                # yPdf.ico
+└── YPdf.Tests/                # Session commands and undo, tiers, load / render / compose round-trips
 ```
 
 ### Key points
@@ -92,14 +92,14 @@ src/
   for output pages and undo.
 - **View models mirror the session.** On `Session.Changed`, `MainViewModel` updates its collections with minimal
   moves/inserts/removes and reuses page view models by id, so realized containers and the selection survive changes.
-- **`PdfX.Core` has no UI dependencies.** PDF library types (`PdfDocument`, `SKBitmap`, …) stay in
-  `PdfX.Core/Impl`; they never appear in `Model`, `Services` signatures or view models.
+- **`YPdf.Core` has no UI dependencies.** PDF library types (`PdfDocument`, `SKBitmap`, …) stay in
+  `YPdf.Core/Impl`; they never appear in `Model`, `Services` signatures or view models.
 - **Never block the UI thread.** File I/O and rendering are async.
 - **Sources are read into memory when they are loaded** (`SourceDocument` keeps the file bytes); PDFsharp and PDFium
-  work on in-memory streams. So pdf-x never holds a lock on a source file, a source that is moved or deleted on disk
+  work on in-memory streams. So yPdf never holds a lock on a source file, a source that is moved or deleted on disk
   keeps working, and temporary copies from Outlook drops (§6.2) behave like any other source. Typical PDFs are a few
   MB; this is acceptable.
-- **Source files are never changed.** If the user saves over a file that is loaded as a source, pdf-x writes to a
+- **Source files are never changed.** If the user saves over a file that is loaded as a source, yPdf writes to a
   temp file first and then replaces it. The source card keeps showing the content as it was loaded.
 - **Virtualization.** The output row, every source page strip and the list of source cards use virtualizing panels,
   so only visible thumbnails exist as controls. Together with lazy rendering (§3) this keeps large PDFs cheap.
@@ -180,15 +180,15 @@ a soft phase.
 
 ### 3.7 Where the code lives
 
-Planned structure (see §2), following the rule that only `PdfX.Core/Impl` knows the PDF libraries:
+Planned structure (see §2), following the rule that only `YPdf.Core/Impl` knows the PDF libraries:
 
 | Part | Project | Responsibility |
 |------|---------|----------------|
-| `IThumbnailRenderer` | `PdfX.Core/Services` | `RenderAsync(document, pageIndex, longestEdge, priority, CancellationToken)` → `PageImage` (BGRA pixel buffer, width, height). No UI or library types in the signature |
-| `PdfiumWorker` | `PdfX.Core/Impl/Pdfium` | The single PDFium thread: priority queue, cancellation, open documents (up to 32, least recently used are closed) |
-| `PdfiumThumbnailRenderer` | `PdfX.Core/Impl` | Renders a page into a pinned BGRA buffer with `FPDF_RenderPageBitmap` (annotations included) |
-| `ThumbnailCache` | `PdfX.App/Services` | Turns `PageImage` into Avalonia bitmaps (512 px), LRU with the memory budget, shares running renders between requesters; bitmaps in use are never evicted |
-| `PageViewModel` | `PdfX.App/ViewModels` | Requests its bitmap when its `PageThumbnail` is realized, releases it when the container is recycled |
+| `IThumbnailRenderer` | `YPdf.Core/Services` | `RenderAsync(document, pageIndex, longestEdge, priority, CancellationToken)` → `PageImage` (BGRA pixel buffer, width, height). No UI or library types in the signature |
+| `PdfiumWorker` | `YPdf.Core/Impl/Pdfium` | The single PDFium thread: priority queue, cancellation, open documents (up to 32, least recently used are closed) |
+| `PdfiumThumbnailRenderer` | `YPdf.Core/Impl` | Renders a page into a pinned BGRA buffer with `FPDF_RenderPageBitmap` (annotations included) |
+| `ThumbnailCache` | `YPdf.App/Services` | Turns `PageImage` into Avalonia bitmaps (512 px), LRU with the memory budget, shares running renders between requesters; bitmaps in use are never evicted |
+| `PageViewModel` | `YPdf.App/ViewModels` | Requests its bitmap when its `PageThumbnail` is realized, releases it when the container is recycled |
 
 ### 3.8 Verified during implementation
 
@@ -233,9 +233,9 @@ Planned structure (see §2), following the rule that only `PdfX.Core/Impl` knows
 - **Styling:** controls use the colour and font-size resources from DESIGN.md §3; no literal colours or font sizes.
 - **Tests:** every `Session` command (including undo/redo) and the load/render/compose round-trips have unit tests.
   Tests create their sample PDFs with PDFsharp in code; no binary fixtures are checked in, except a few small
-  real-world samples in `src/PdfX.Tests/Samples/` if needed. The UI was verified during implementation with an
+  real-world samples in `src/YPdf.Tests/Samples/` if needed. The UI was verified during implementation with an
   Avalonia.Headless harness (simulated mouse and keyboard, rendered screenshots) that is not part of the repository;
-  if UI regressions become a problem, turn it into a `PdfX.UiTests` project.
+  if UI regressions become a problem, turn it into a `YPdf.UiTests` project.
 
 ---
 
@@ -259,8 +259,8 @@ Topic-specific pitfalls are in their sections (thumbnails: §3.9).
 
 ## 6. Windows integration
 
-pdf-x is Windows only (§1). These are the places where it uses Windows-specific behaviour on purpose.
-The Windows-specific code lives in `PdfX.App/Platform/Windows/` and nowhere else.
+yPdf is Windows only (§1). These are the places where it uses Windows-specific behaviour on purpose.
+The Windows-specific code lives in `YPdf.App/Platform/Windows/` and nowhere else.
 
 ### 6.1 Toolbar as title bar
 
@@ -277,11 +277,11 @@ Behaviour: [DESIGN.md §2.1](DESIGN.md#21-layout).
   Fallback: `BeginMoveDrag` on pointer press and toggling `WindowState` on double-tap (loses the system menu and
   some snap behaviour).
 - **As built:** Avalonia 12 does all of this natively, no window-procedure hook is needed. The window uses a custom
-  `WindowDecorationsTheme` (`Styles/WindowDecorations.axaml`, `PdfXWindowDecorations`) that keeps only the three
+  `WindowDecorationsTheme` (`Styles/WindowDecorations.axaml`, `YPdfWindowDecorations`) that keeps only the three
   caption buttons (46 × 48 px, Segoe Fluent Icons glyphs) and drops Avalonia's title text and full-screen button.
   Hit-testing comes from `WindowDecorationProperties.ElementRole`: the toolbar background is `TitleBar`, toolbar
   buttons are `User`, the caption buttons are `MinimizeButton` / `MaximizeButton` / `CloseButton`.
-- **Verified** by sending `WM_NCHITTEST` to the running window: empty toolbar space and the *PdfX* label →
+- **Verified** by sending `WM_NCHITTEST` to the running window: empty toolbar space and the *yPdf* label →
   `HTCAPTION`, toolbar buttons → `HTCLIENT`, caption buttons → `HTMINBUTTON` / `HTMAXBUTTON` / `HTCLOSE`
   (`HTMAXBUTTON` is what enables the snap layouts flyout).
 
@@ -297,7 +297,7 @@ attachments, files inside ZIP folders in Explorer and some other apps drop **vir
 **Approach.**
 1. A `VirtualFileDropReader` in `Platform/Windows` reads virtual files from the native OLE `IDataObject` of a drop:
    it reads the descriptors, keeps entries whose name ends in `.pdf`, and copies each one's `FileContents` stream
-   to `%TEMP%\pdf-x\<session id>\<file name>`.
+   to `%TEMP%\yPdf\<session id>\<file name>`.
 2. The copy is done inside the drop handler, because the data object is only valid during the drop. Reading from
    Outlook is a local, in-memory operation, so this is fast; loading and rendering the copies then continue async as
    for any other file.
