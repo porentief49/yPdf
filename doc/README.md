@@ -23,7 +23,7 @@ For end-user documentation, see the root [README.md](../README.md).
 |-------|--------|
 | 1. Design and architecture | **Done**, except the detail designs in [ui-design.md](ui-design.md#detail-designs) (implemented with working defaults) |
 | 2. Implementation | **Done** (2026-12-12); remaining: manual checks in the definition of done below |
-| 3. Distribution and packaging | Planned separately: self-contained Windows publish, "Open with yPdf" in Explorer, installer, code signing, and `LICENSE` (AGPL-3.0, required by PDFsharp 6.5) |
+| 3. Distribution and packaging | Planned in [releases-and-packaging.md](releases-and-packaging.md): portable framework-dependent `.zip`, local `release.ps1` + `gh` CLI, and `LICENSE` (MIT) |
 
 ---
 

@@ -81,5 +81,5 @@ dotnet test src/YPdf.Tests
 
 ## Licence
 
-yPdf uses PDFsharp 6.5 (AGPL-3.0) and is therefore distributed under the **AGPL-3.0** as well.
+yPdf is licensed under the **MIT Licence** (see [LICENSE](LICENSE)).
 Third-party components are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -1,5 +1,3 @@
-using PdfSharp.Pdf;
-using PdfSharp.Pdf.IO;
 using YPdf.Core.Impl;
 using YPdf.Core.Model;
 using YPdf.Core.Services;
@@ -45,7 +43,7 @@ public sealed class PdfRoundTripTests : IDisposable {
 
     [Fact]
     public async Task Load_PasswordProtected_RequiresCorrectPassword() {
-        string path = SamplePdf.Create(_folder.Path, "secret.pdf", "user", "owner", (300, 400));
+        string path = SamplePdf.CreateEncryptedUserOwner(_folder.Path, "secret.pdf");
 
         PdfPasswordRequiredException missing = await Assert.ThrowsAsync<PdfPasswordRequiredException>(() => Load(path));
         PdfPasswordRequiredException wrong = await Assert.ThrowsAsync<PdfPasswordRequiredException>(() => Load(path, "nope"));
@@ -57,21 +55,20 @@ public sealed class PdfRoundTripTests : IDisposable {
     }
 
     [Fact]
-    public async Task Load_ConcatenatedPdfs_IsRepairedAndComposes() {
-        // Two complete PDFs glued together: the last startxref is relative to the second header, which PDFsharp rejects.
+    public async Task Load_ConcatenatedPdfs_LoadsAndComposes() {
+        // Two complete PDFs glued together: PDFium repairs the cross-reference data on open.
         string a = SamplePdf.Create(_folder.Path, "a.pdf", (300, 400));
         string b = SamplePdf.Create(_folder.Path, "b.pdf", (500, 200), (200, 500));
         string path = Path.Combine(_folder.Path, "joined.pdf");
         byte[] joined = [.. File.ReadAllBytes(a), .. File.ReadAllBytes(b)];
         await File.WriteAllBytesAsync(path, joined);
-        Assert.ThrowsAny<Exception>(() => PdfSharpReader.OpenForImport(joined, null).Dispose());
 
         SourceDocument document = await Load(path);
         string target = Path.Combine(_folder.Path, "output.pdf");
-        await new PdfSharpComposer().ComposeAsync(document.AllPages().ToList(), _ => document, target, null, CancellationToken.None);
+        await new PdfiumComposer().ComposeAsync(document.AllPages().ToList(), _ => document, target, null, CancellationToken.None);
 
-        using PdfDocument saved = PdfReader.Open(target, PdfDocumentOpenMode.Import);
-        Assert.Equal(document.PageSizes.Select(s => Math.Round(s.Width)), saved.Pages.Cast<PdfPage>().Select(p => Math.Round(p.MediaBox.Width)));
+        SourceDocument saved = await Load(target);
+        Assert.Equal(document.PageSizes, saved.PageSizes);
         Assert.Equal(joined.LongLength, document.FileSize);
     }
 
@@ -108,12 +105,12 @@ public sealed class PdfRoundTripTests : IDisposable {
         string target = Path.Combine(_folder.Path, "output.pdf");
         List<double> progress = new();
 
-        await new PdfSharpComposer().ComposeAsync(pages, id => documents[id], target, new SyncProgress(progress), CancellationToken.None);
+        await new PdfiumComposer().ComposeAsync(pages, id => documents[id], target, new SyncProgress(progress), CancellationToken.None);
 
-        using PdfDocument saved = PdfReader.Open(target, PdfDocumentOpenMode.Import);
+        SourceDocument saved = await Load(target);
         Assert.Equal(4, saved.PageCount);
-        Assert.Equal([500.0, 310.0, 300.0, 310.0], saved.Pages.Cast<PdfPage>().Select(p => Math.Round(p.MediaBox.Width)));
-        Assert.Equal([0, 90, 0, 0], saved.Pages.Cast<PdfPage>().Select(p => p.Rotate));
+        // Page 2 (index 1 of a.pdf, 310x410) is rotated 90 degrees, so its measured size is 410x310.
+        Assert.Equal([new PageSize(500, 200), new PageSize(410, 310), new PageSize(300, 400), new PageSize(310, 410)], saved.PageSizes);
         Assert.Equal(1.0, progress[^1]);
         Assert.Single(Directory.GetFiles(_folder.Path, "*.tmp").Concat(Directory.GetFiles(_folder.Path, "output.pdf")));
     }
@@ -123,28 +120,28 @@ public sealed class PdfRoundTripTests : IDisposable {
         string path = SamplePdf.Create(_folder.Path, "a.pdf", (300, 400), (500, 200));
         SourceDocument a = await Load(path);
 
-        await new PdfSharpComposer().ComposeAsync([new PageRef(a.Id, 1)], _ => a, path, null, CancellationToken.None);
+        await new PdfiumComposer().ComposeAsync([new PageRef(a.Id, 1)], _ => a, path, null, CancellationToken.None);
 
-        using PdfDocument saved = PdfReader.Open(path, PdfDocumentOpenMode.Import);
-        Assert.Equal(1, saved.PageCount);
+        SourceDocument saved = await Load(path);
+        Assert.Equal([new PageSize(500, 200)], saved.PageSizes);
     }
 
     [Fact]
     public async Task Compose_PasswordProtectedSource_Works() {
-        SourceDocument a = await Load(SamplePdf.Create(_folder.Path, "secret.pdf", "user", "owner", (300, 400)), "owner");
+        SourceDocument a = await Load(SamplePdf.CreateEncryptedUserOwner(_folder.Path, "secret.pdf"), "owner");
         string target = Path.Combine(_folder.Path, "output.pdf");
 
-        await new PdfSharpComposer().ComposeAsync([new PageRef(a.Id, 0)], _ => a, target, null, CancellationToken.None);
+        await new PdfiumComposer().ComposeAsync([new PageRef(a.Id, 0)], _ => a, target, null, CancellationToken.None);
 
         Assert.True(File.Exists(target));
     }
 
     [Fact]
     public async Task LoadAndCompose_RestrictedPdfWithoutUserPassword_Works() {
-        SourceDocument a = await Load(SamplePdf.Create(_folder.Path, "restricted.pdf", null, "owner", (300, 400)));
+        SourceDocument a = await Load(SamplePdf.CreateEncryptedOwnerOnly(_folder.Path, "restricted.pdf"));
         string target = Path.Combine(_folder.Path, "output.pdf");
 
-        await new PdfSharpComposer().ComposeAsync([new PageRef(a.Id, 0)], _ => a, target, null, CancellationToken.None);
+        await new PdfiumComposer().ComposeAsync([new PageRef(a.Id, 0)], _ => a, target, null, CancellationToken.None);
 
         Assert.True(File.Exists(target));
     }

@@ -26,7 +26,7 @@ public partial class App : Application {
             }
 
             AppSettings settings = SettingsStore.Load();
-            MainViewModel viewModel = new(new PdfLoader(), new PdfSharpComposer(), new PdfiumThumbnailRenderer(), settings);
+            MainViewModel viewModel = new(new PdfLoader(), new PdfiumComposer(), new PdfiumThumbnailRenderer(), settings);
             MainWindow window = new(settings) { DataContext = viewModel };
             viewModel.View = window;
             desktop.MainWindow = window;

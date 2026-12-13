@@ -136,39 +136,67 @@ internal sealed class PdfiumWorker {
         }
     }
 
-    /// <summary>
-    /// Copies all pages of a document, as PDFium understands them, into a new clean PDF (fresh objects and
-    /// cross-reference table, no document-level data, not encrypted). PDFium repairs damaged files when opening them,
-    /// so this turns a file other libraries reject into one they can read.
-    /// </summary>
-    public byte[] RewritePages(IntPtr document) {
-        IntPtr copy = PdfiumNative.CreateNewDocument();
-        if (copy == IntPtr.Zero) {
-            throw new PdfLoadException("The PDF could not be repaired.");
+    public void Compose(IReadOnlyList<PageRef> pages, Func<Guid, SourceDocument> resolve, string targetPath,
+        IProgress<double>? progress, CancellationToken cancellationToken) {
+        if (pages.Count == 0) {
+            throw new InvalidOperationException("There are no pages to save.");
+        }
+
+        string fullTarget = Path.GetFullPath(targetPath);
+        string folder = Path.GetDirectoryName(fullTarget)!;
+        string temporary = Path.Combine(folder, $"~yPdf-{Guid.NewGuid():N}.tmp");
+        IntPtr output = PdfiumNative.CreateNewDocument();
+        if (output == IntPtr.Zero) {
+            throw new PdfLoadException("The output PDF could not be created.");
         }
 
         try {
-            if (PdfiumNative.ImportPages(copy, document, null, 0) == 0) {
-                throw new PdfLoadException("The PDF could not be repaired.");
+            for (int i = 0; i < pages.Count; i++) {
+                cancellationToken.ThrowIfCancellationRequested();
+                PageRef page = pages[i];
+                SourceDocument document = resolve(page.SourceId);
+                IntPtr source = GetDocument(document.Id, document.Content, document.Password);
+                if (PdfiumNative.ImportPages(output, source, (page.PageIndex + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), i) == 0) {
+                    throw new PdfLoadException($"Page {page.PageIndex + 1} of {document.DisplayName} could not be copied.");
+                }
+
+                if (page.Rotation != 0) {
+                    IntPtr destPage = PdfiumNative.LoadPage(output, i);
+                    if (destPage != IntPtr.Zero) {
+                        try {
+                            int current = PdfiumNative.GetPageRotation(destPage);
+                            PdfiumNative.SetPageRotation(destPage, (current + (page.Rotation / 90)) & 3);
+                        } finally {
+                            PdfiumNative.ClosePage(destPage);
+                        }
+                    }
+                }
+
+                progress?.Report((i + 1) / (double)(pages.Count + 1));
             }
 
-            using MemoryStream output = new();
-            PdfiumNative.WriteBlockCallback write = (_, data, size) => {
-                byte[] block = new byte[size];
-                Marshal.Copy(data, block, 0, (int)size);
-                output.Write(block);
-                return 1;
-            };
-            PdfiumNative.FileWrite fileWrite = new() { Version = 1, WriteBlock = Marshal.GetFunctionPointerForDelegate(write) };
-            int saved = PdfiumNative.SaveAsCopy(copy, ref fileWrite, PdfiumNative.SaveNoIncremental);
-            GC.KeepAlive(write);
-            if (saved == 0) {
-                throw new PdfLoadException("The PDF could not be repaired.");
+            using (FileStream stream = File.Create(temporary)) {
+                PdfiumNative.WriteBlockCallback write = (_, data, size) => {
+                    byte[] block = new byte[size];
+                    Marshal.Copy(data, block, 0, (int)size);
+                    stream.Write(block);
+                    return 1;
+                };
+                PdfiumNative.FileWrite fileWrite = new() { Version = 1, WriteBlock = Marshal.GetFunctionPointerForDelegate(write) };
+                int saved = PdfiumNative.SaveAsCopy(output, ref fileWrite, PdfiumNative.SaveNoIncremental);
+                GC.KeepAlive(write);
+                if (saved == 0) {
+                    throw new IOException("PDFium could not write the output PDF.");
+                }
             }
 
-            return output.ToArray();
+            File.Move(temporary, fullTarget, overwrite: true);
+            progress?.Report(1.0);
         } finally {
-            PdfiumNative.CloseDocument(copy);
+            PdfiumNative.CloseDocument(output);
+            if (File.Exists(temporary)) {
+                File.Delete(temporary);
+            }
         }
     }
 

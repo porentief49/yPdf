@@ -22,7 +22,7 @@ yPdf is intentionally minimal and **does not hook into Windows**:
 | **Self-contained** (`--self-contained true`) | ~100–120 MB *(includes .NET 10 runtime)* | ~40–50 MB | Runs immediately with zero prerequisites. |
 
 - **Native libraries (`pdfium.dll`, `libSkiaSharp.dll`, `libHarfBuzzSharp.dll`, `av_libglesv2.dll`):** keeping them alongside `yPdf.exe` in a folder (rather than `PublishSingleFile`) avoids extracting native DLLs into `%TEMP%\.net\` on startup and starts faster.
-- **Licence requirement:** because yPdf uses PDFsharp 6.5 (AGPL-3.0), a root `LICENSE` file (AGPL-3.0) and `THIRD-PARTY-NOTICES.md` must be included in the repository and in every release package.
+- **Licence requirement:** include a root `LICENSE` file (MIT) and `THIRD-PARTY-NOTICES.md` in the repository and in every release package.
 
 ---
 

@@ -17,14 +17,11 @@ C# / .NET with Avalonia UI. **Windows only:** Windows-specific APIs are used whe
 | Runtime | **.NET 10** (LTS) | Current LTS |
 | UI | **Avalonia UI 12** | Modern XAML UI framework with Fluent theme, compiled bindings, Skia rendering, and `WindowDrawnDecorations` element roles |
 | MVVM | **CommunityToolkit.Mvvm** | Source-generated observable properties and commands |
-| PDF structure (read, import, write) | **PDFsharp 6.5** (AGPL-3.0) | Mature, managed; imports pages between documents and handles rotation |
-| Page rendering (thumbnails) | **PDFium** via `bblanchon.PDFium.Win32` and a thin P/Invoke wrapper in `YPdf.Core/Impl/Pdfium` | Reference renderer (Chrome, Edge); avoids SkiaSharp 4 vs 3 conflict with PDFtoImage; keeps documents open between renders |
+| PDF structure & page rendering (read, import, rotate, write, thumbnails) | **PDFium** via `bblanchon.PDFium.Win32` and a thin P/Invoke wrapper in `YPdf.Core/Impl/Pdfium` | Reference renderer (Chrome, Edge); handles both thumbnail rendering and page import/rotation/save (`FPDF_ImportPages`, `FPDFPage_SetRotation`, `FPDF_SaveAsCopy`), repairs damaged PDFs on open, and avoids SkiaSharp 4 vs 3 conflicts with PDFtoImage |
 | Icons | **Fluent System Icons** (MIT) | Matches the thin line style in [visual-language.md](visual-language.md) |
 | Tests | **xUnit** | Unit tests for `Session`, undo/redo, and PDF round-trips |
 
-- **Licences:** permissive licences (MIT, Apache, BSD) and **AGPL-3.0** are allowed. Because PDFsharp 6.5+ is AGPL-3.0, yPdf is distributed under AGPL-3.0 as well. `PdfSharpReader.EnsureLicense()` calls `PdfSharpLicense.SetAgplLicense()` once before any PDFsharp use.
-- **Dependency pins:** `System.Security.Cryptography.Pkcs` is referenced explicitly in `YPdf.Core` because PDFsharp pulls in 8.0.1, which has known vulnerabilities.
-- **PDFsharp repair fallback:** PDFsharp is strict about PDF structure, while PDFium repairs damaged cross-reference tables on open. When PDFsharp cannot open a file or sees a different page count than PDFium, `PdfLoader` imports all pages through PDFium into a clean in-memory copy (`FPDF_CreateNewDocument` + `FPDF_ImportPages` + `FPDF_SaveAsCopy`) and uses that copy for both thumbnails and saving. Only if PDFsharp rejects the repaired copy is the file refused at add time.
+- **Licences:** permissive licences only (MIT, Apache-2.0, BSD-3-Clause); yPdf is MIT-licensed.
 
 ---
 
@@ -44,8 +41,8 @@ src/
 │   │   └── Session.cs         # All mutations + single undo/redo history
 │   ├── Services/              # IPdfLoader, IPdfComposer, IThumbnailRenderer (+ PageImage)
 │   └── Impl/
-│       ├── PdfLoader.cs       # Reads file, measures pages with PDFium, checks/repairs via PDFsharp
-│       ├── PdfSharpComposer.cs, PdfSharpReader.cs
+│       ├── PdfLoader.cs       # Reads file and measures pages with PDFium
+│       ├── PdfiumComposer.cs  # Composes, rotates, and saves the output PDF via PDFium
 │       ├── PdfiumThumbnailRenderer.cs
 │       └── Pdfium/            # PdfiumNative (P/Invoke), PdfiumWorker (single PDFium thread)
 ├── YPdf.App/                  # Avalonia app (assembly & product name: yPdf)
@@ -86,14 +83,12 @@ src/
   - `using` directives outside the namespace (`System` first); no `this.` qualification.
   - Format with `dotnet format src/YPdf.slnx` before committing.
 - **MVVM & Async:** use CommunityToolkit.Mvvm source generators (`[ObservableProperty]`, `[RelayCommand]`); keep code-behind free of business logic; pass `CancellationToken` to async I/O and rendering.
-- **Tests:** every `Session` command (including undo/redo) and load/render/compose round-trips have unit tests using in-memory PDFs generated with PDFsharp.
+- **Tests:** every `Session` command (including undo/redo) and load/render/compose round-trips have unit tests using in-memory PDFs.
 
 ---
 
 ## Known pitfalls
 
-- **PDFsharp 6.x** needs no font resolver for pure page import/export (only needed if drawing text).
-- **PDFsharp 6.5** throws if `PdfSharpLicense.SetAgplLicense()` has not been called.
 - **Avalonia 12** differences from Avalonia 11 samples:
   - Drag & drop uses `IDataTransfer` / `DataFormat` (`DataTransferExtensions.TryGetFiles`), not `IDataObject`.
   - `VirtualizingStackPanel` has no `Spacing`; item templates use margins, which `DragController` accounts for.

@@ -85,4 +85,10 @@ internal static class PdfiumNative {
 
     [DllImport(_library, EntryPoint = "FPDF_ImportPages")]
     public static extern int ImportPages(IntPtr destination, IntPtr source, [MarshalAs(UnmanagedType.LPStr)] string? pageRange, int index);
+
+    [DllImport(_library, EntryPoint = "FPDFPage_GetRotation")]
+    public static extern int GetPageRotation(IntPtr page);
+
+    [DllImport(_library, EntryPoint = "FPDFPage_SetRotation")]
+    public static extern void SetPageRotation(IntPtr page, int rotate);
 }
