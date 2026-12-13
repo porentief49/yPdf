@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!--
-    The toolbar is the title bar (doc/DESIGN.md §2.1). Avalonia draws the window decorations; this theme keeps only
+    The toolbar is the title bar (doc/ui-design.md §2). Avalonia draws the window decorations; this theme keeps only
     the three caption buttons (no title text, no full-screen button). The element roles make Windows treat them as the
     real caption buttons, so hover on maximise opens the snap layouts flyout.
   -->

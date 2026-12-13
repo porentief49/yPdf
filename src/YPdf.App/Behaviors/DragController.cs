@@ -12,7 +12,7 @@ using YPdf.App.Views;
 namespace YPdf.App.Behaviors;
 
 /// <summary>
-/// Clicks, selection and dragging of pages and source cards inside the window (doc/DESIGN.md §2.6). Internal drags use
+/// Clicks, selection and dragging of pages and source cards inside the window (doc/ui-design.md §3). Internal drags use
 /// pointer capture, not OLE drag and drop: they never leave the window, and this keeps the ghost, the insertion markers,
 /// auto-scrolling and Esc fully under control. Files dragged in from other apps use Avalonia's DragDrop (see MainWindow).
 /// </summary>

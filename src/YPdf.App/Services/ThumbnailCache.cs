@@ -9,7 +9,7 @@ namespace YPdf.App.Services;
 
 /// <summary>
 /// Rendered thumbnails at a single fixed size (512 px longest edge), keyed by (document, page), shared by the output
-/// and the sources (doc/IMPLEMENTATION.md §3.3). Bitmaps in use are never evicted; unused ones are evicted least
+/// and the sources (doc/thumbnails.md). Bitmaps in use are never evicted; unused ones are evicted least
 /// recently used first once the budget is exceeded. Only used from the UI thread.
 /// </summary>
 public sealed class ThumbnailCache {

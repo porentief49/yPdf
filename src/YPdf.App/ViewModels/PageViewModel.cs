@@ -8,7 +8,7 @@ namespace YPdf.App.ViewModels;
 
 /// <summary>
 /// A page thumbnail in the output or in a source card. Requests its bitmap while it is realized (on screen) and releases
-/// it when its container is recycled (doc/IMPLEMENTATION.md §3).
+/// it when its container is recycled (doc/thumbnails.md).
 /// </summary>
 public abstract partial class PageViewModel : ViewModelBase {
     private readonly double _baseHeight;

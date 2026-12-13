@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<defs>
-<linearGradient id="gV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C74FF"/><stop offset="1" stop-color="#5146D8"/></linearGradient>
-<linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9EAF1"/></linearGradient>
-</defs>
-<mask id="mf0" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><path d="M39.6 120.4L148.7 177.3L254.0 120.4L145.2 74.2Z" fill="#000" stroke="#000" stroke-width="14.0" stroke-linejoin="round"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="#000" stroke="#000" stroke-width="14.0" stroke-linejoin="round"/></mask><path d="M10.3 174.6L112.2 235.5L217.7 174.6L115.5 124.9Z" fill="#C9CCD8" mask="url(#mf0)"/><mask id="mf1" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="#000" stroke="#000" stroke-width="14.0" stroke-linejoin="round"/></mask><path d="M39.6 120.4L148.7 177.3L254.0 120.4L145.2 74.2Z" fill="url(#gV)" mask="url(#mf1)"/><path d="M2.0 62.5L110.8 114.6L223.8 62.5L114.6 20.5Z" fill="url(#gPaper)"/>
-</svg>

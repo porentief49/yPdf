@@ -11,7 +11,7 @@ namespace YPdf.App.Platform.Windows;
 /// <summary>
 /// Reads PDFs that are dropped as "virtual files" (Outlook attachments, files inside ZIP folders in Explorer): a
 /// FileGroupDescriptorW plus one FileContents entry per file, which Avalonia does not expose
-/// (doc/IMPLEMENTATION.md §6.2). Each PDF is copied to a temporary folder of this session while the drop is running.
+/// (doc/windows-integration.md). Each PDF is copied to a temporary folder of this session while the drop is running.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static class VirtualFileDropReader {

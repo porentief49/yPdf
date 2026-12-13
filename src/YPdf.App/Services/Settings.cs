@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace YPdf.App.Services;
 
-/// <summary>What is remembered between sessions (doc/DESIGN.md §5, question 6).</summary>
+/// <summary>What is remembered between sessions (doc/ui-design.md §5, item 6).</summary>
 public sealed class AppSettings {
     public double? WindowX { get; set; }
 
