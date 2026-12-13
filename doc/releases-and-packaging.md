@@ -18,7 +18,7 @@ yPdf is intentionally minimal and **does not hook into Windows**:
 
 | Mode | Unpacked size | Zipped size | User experience on a fresh PC |
 |------|---------------|-------------|-------------------------------|
-| **Framework-dependent** (`--self-contained false`) | ~30–40 MB *(app + Avalonia + SkiaSharp + PDFsharp + `pdfium.dll`)* | ~12–15 MB | If **.NET 10 Desktop Runtime** is missing, launching `yPdf.exe` shows Windows/.NET's built-in prompt (*"Would you like to download it now?"*) linking straight to Microsoft's one-time installer. |
+| **Framework-dependent** (`--self-contained false`) | ~30–40 MB *(app + Avalonia + SkiaSharp + `pdfium.dll`)* | ~12–15 MB | If **.NET 10 Desktop Runtime** is missing, launching `yPdf.exe` shows Windows/.NET's built-in prompt (*"Would you like to download it now?"*) linking straight to Microsoft's one-time installer. |
 | **Self-contained** (`--self-contained true`) | ~100–120 MB *(includes .NET 10 runtime)* | ~40–50 MB | Runs immediately with zero prerequisites. |
 
 - **Native libraries (`pdfium.dll`, `libSkiaSharp.dll`, `libHarfBuzzSharp.dll`, `av_libglesv2.dll`):** keeping them alongside `yPdf.exe` in a folder (rather than `PublishSingleFile`) avoids extracting native DLLs into `%TEMP%\.net\` on startup and starts faster.
@@ -30,7 +30,7 @@ yPdf is intentionally minimal and **does not hook into Windows**:
 
 | Option | UX & system footprint | Updates | Code signing | Tradeoffs |
 |--------|-----------------------|---------|--------------|-----------|
-| **Portable `.zip`** *(recommended)* | **Zero hooks, zero installer:** extract anywhere and run `yPdf.exe`. No registry, no Start Menu, no uninstaller needed. | Manual (download new zip) | Works unsigned (SmartScreen *Run anyway* on first launch) or signed | Simplest, cleanest, smallest download (~12?15 MB framework-dependent). |
+| **Portable `.zip`** *(recommended)* | **Zero hooks, zero installer:** extract anywhere and run `yPdf.exe`. No registry, no Start Menu, no uninstaller needed. | Manual (download new zip) | Works unsigned (SmartScreen *Run anyway* on first launch) or signed | Simplest, cleanest, smallest download (~12–15 MB framework-dependent). |
 | **Velopack** *(modern Squirrel successor)* | **Modern & instant:** borderless splash/progress, zero Win95 wizard, installs to `%LocalAppData%\yPdf` (no UAC). | Built-in automatic background updates from GitHub Releases | Works unsigned or signed | Only worth adding if you want Start Menu shortcuts and automatic in-app updates. |
 | **MSIX** *(Windows 10/11 native)* | Native Windows 11 single-click modal; sandboxed install & uninstall. | Automatic via `.appinstaller` or Store | **Strictly required** (Windows blocks unsigned MSIX) | Impractical without a paid code-signing cert or Microsoft Store account. |
 
