@@ -8,6 +8,7 @@ For end-user documentation, see the root [README.md](../README.md).
 | Document | Contents |
 |----------|----------|
 | **[ui-design.md](ui-design.md)** | Product scope, user workflow, main window layout & mockups, selection/drag/keyboard behaviour, detail designs, and design decisions |
+| **[page-editor.md](page-editor.md)** | *(Draft sketch)* Separate-window page markup editor (text notes, shapes, freehand, PDF annotations) |
 | **[visual-language.md](visual-language.md)** | Dark/light colour tokens, typography, shape & spacing, and icon style |
 | **[architecture.md](architecture.md)** | Technology stack, licences, solution/project structure, key architectural invariants, code conventions, and known pitfalls |
 | **[thumbnails.md](thumbnails.md)** | PDFium render worker, 512 px fixed resolution, 256 MB LRU cache, and measured performance |

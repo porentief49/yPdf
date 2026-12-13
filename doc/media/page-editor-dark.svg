@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" fill="none">
+  <defs>
+    <linearGradient id="canvas" x1="0" y1="0" x2="1440" y2="960" gradientUnits="userSpaceOnUse"><stop stop-color="#08090C"/><stop offset="1" stop-color="#101219"/></linearGradient>
+    <linearGradient id="save" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6258EC"/><stop offset="1" stop-color="#5146D8"/></linearGradient>
+    <linearGradient id="ai_gV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C74FF"/><stop offset="1" stop-color="#5146D8"/></linearGradient>
+    <linearGradient id="ai_gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9EAF1"/></linearGradient>
+    <filter id="windowShadow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="pageShadow" x="-20%" y="-10%" width="140%" height="125%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity=".55"/></filter>
+    <style>text { font-family: "Segoe UI", "Inter", Arial, sans-serif; }</style>
+  </defs>
+
+  <!-- Desktop backdrop + window shadow + tight aspect-ratio window frame -->
+  <!-- Page is 580 x 820 (A4 portrait), plus 12 px padding left/right/bottom and 48 px toolbar = 604 x 880, centered at x=418, y=40 -->
+  <rect x="0" y="0" width="1440" height="960" fill="url(#canvas)"/>
+  <rect x="414" y="41" width="612" height="880" rx="15" fill="#000000" opacity=".55" filter="url(#windowShadow)"/>
+  <rect x="418" y="40" width="604" height="880" rx="12" fill="#0E1015" stroke="#2A2E38"/>
+
+  <!-- ===== Toolbar = drag bar (48 px: y = 40..88; no label, no caption buttons) ===== -->
+  <!-- Tool group: Select (active), Text, Line, Arrow, Box, Ellipse, Freehand -->
+  <rect x="430" y="50" width="28" height="28" rx="6" fill="#26234D"/>
+  <path d="M440 57L440 69L443.5 66L446 71L447.8 70.2L445.3 65.2L449 65.2Z" stroke="#A29CFF" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+
+  <!-- Text tool -->
+  <path d="M469 58.5H479 M474 58.5V69.5 M471.5 69.5H476.5" stroke="#9AA1B3" stroke-width="1.3" stroke-linecap="round"/>
+  <!-- Line -->
+  <path d="M495 69L506 58" stroke="#9AA1B3" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- Arrow -->
+  <path d="M521 69L532 58 M526 58H532V64" stroke="#9AA1B3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Box -->
+  <rect x="548" y="58" width="12" height="11" rx="1.5" stroke="#9AA1B3" stroke-width="1.3"/>
+  <!-- Ellipse -->
+  <ellipse cx="580" cy="63.5" rx="6.5" ry="5.5" stroke="#9AA1B3" stroke-width="1.3"/>
+  <!-- Freehand -->
+  <path d="M600 68C602 60 605 59 607 64C609 69 612 65 613 59" stroke="#9AA1B3" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+
+  <path d="M627 54V74" stroke="#252832"/>
+
+  <!-- Style group: Ink (Black), Fill (Transparent), Stroke (2 pt), Font (Segoe UI 14) -->
+  <text x="635" y="68.5" font-size="12" fill="#8D95A8">Ink</text>
+  <rect x="656" y="56" width="16" height="16" rx="4" fill="#000000" stroke="#4A5266" stroke-width="1.2"/>
+
+  <text x="681" y="68.5" font-size="12" fill="#8D95A8">Fill</text>
+  <rect x="701" y="56" width="16" height="16" rx="4" fill="#1A1D24" stroke="#4A5266" stroke-width="1.2"/>
+  <path d="M703 70L715 58" stroke="#F27A75" stroke-width="1.3" stroke-linecap="round"/>
+
+  <rect x="726" y="52" width="46" height="24" rx="5" fill="#1A1D24" stroke="#272B35"/>
+  <path d="M733 64H747" stroke="#E8EAF0" stroke-width="2" stroke-linecap="round"/>
+  <text x="752" y="68" font-size="12" fill="#E8EAF0">2</text>
+
+  <rect x="779" y="52" width="92" height="24" rx="5" fill="#1A1D24" stroke="#272B35"/>
+  <text x="788" y="68" font-size="12" fill="#E8EAF0">Segoe UI · 14</text>
+
+  <!-- Done primary button -->
+  <rect x="926" y="50" width="84" height="28" rx="7" fill="url(#save)"/>
+  <path d="M941 64.5L945 68.5L953 60.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="960" y="68.5" font-size="12" font-weight="600" fill="#FFFFFF">Done</text>
+
+  <!-- Divider under toolbar -->
+  <path d="M418 88H1022" stroke="#252832"/>
+
+  <!-- ===== Page Canvas (580 x 820, framed tightly by window) ===== -->
+  <g transform="translate(430 88)" filter="url(#pageShadow)">
+    <rect width="580" height="820" rx="3" fill="#F2F2F2" stroke="#D9DCE3"/>
+
+    <!-- Underlying PDF page content (Q3-Report p3 bar chart) -->
+    <rect x="64" y="68" width="340" height="18" rx="4" fill="#303B53"/>
+    <rect x="64" y="114" width="440" height="10" rx="3" fill="#E0E4EB"/>
+    <rect x="64" y="138" width="390" height="10" rx="3" fill="#E0E4EB"/>
+
+    <rect x="64" y="196" width="452" height="295" rx="8" fill="#E8F4F1"/>
+    <rect x="112" y="395" width="54" height="68" rx="3" fill="#92C9B6"/>
+    <rect x="198" y="330" width="54" height="133" rx="3" fill="#62B49A"/>
+    <rect x="284" y="250" width="54" height="213" rx="3" fill="#4B9D86"/>
+    <rect x="370" y="302" width="54" height="161" rx="3" fill="#74BDA7"/>
+
+    <rect x="64" y="540" width="445" height="10" rx="3" fill="#E0E4EB"/>
+    <rect x="64" y="566" width="340" height="10" rx="3" fill="#E0E4EB"/>
+    <rect x="64" y="618" width="420" height="10" rx="3" fill="#E0E4EB"/>
+    <rect x="64" y="644" width="370" height="10" rx="3" fill="#E0E4EB"/>
+    <rect x="64" y="716" width="160" height="10" rx="3" fill="#D5DAE4"/>
+
+    <!-- ===== Markup items (PDF annotations) ===== -->
+    <!-- 1. Box around chart -->
+    <rect x="52" y="184" width="476" height="319" rx="4" fill="none" stroke="#5B51E5" stroke-width="2.5"/>
+
+    <!-- 2. Arrow from text note to bar 3 -->
+    <path d="M352 158L318 242" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M314 231L317.5 243.5L327 235.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- 3. Selected Text Note (black text, transparent fill, violet selection handles) -->
+    <rect x="276" y="114" width="210" height="38" rx="2" fill="none" stroke="#7C74FF" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="286" y="139" font-size="18" font-weight="600" fill="#000000">Verify Q3 EMEA total</text>
+    <rect x="272" y="110" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#7C74FF" stroke-width="1.5"/>
+    <rect x="482" y="110" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#7C74FF" stroke-width="1.5"/>
+    <rect x="272" y="148" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#7C74FF" stroke-width="1.5"/>
+    <rect x="482" y="148" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#7C74FF" stroke-width="1.5"/>
+
+    <!-- 4. Ellipse around metric text -->
+    <ellipse cx="284" cy="558" rx="236" ry="30" fill="none" stroke="#D9534F" stroke-width="2.2"/>
+
+    <!-- 5. Freehand stroke -->
+    <path d="M64 668C140 662 210 664 285 660C340 658 395 662 435 658" stroke="#000000" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

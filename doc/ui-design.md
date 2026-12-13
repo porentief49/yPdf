@@ -149,7 +149,7 @@ Every change to the output and source list is undoable (`Ctrl+Z` / `Ctrl+Y`); se
 | – | Main window overview | [`main-window-dark.svg`](media/main-window-dark.svg), [`main-window-light.svg`](media/main-window-light.svg) | Done |
 | 4.1 | Empty state (first launch, no sources) | – | Working default, to design |
 | 4.2 | Drag feedback (pages, cards, external drops) | – | Working default, to design |
-| 4.3 | Large page preview (double-click a page) | – | Working default, to design |
+| 4.3 | Large page preview / editor (double-click a page) | [`page-editor.md`](page-editor.md) | Working default (read-only preview); editor sketched |
 | 4.4 | Errors (password prompt, broken/missing files, non-PDF drops, save errors) | – | Working default, to design |
 | 4.5 | *Saved* toast and save progress | – | Working default, to design |
 | 4.6 | App icon (taskbar, Alt+Tab, Explorer) | [`app-icon.svg`](media/app-icon.svg) | Done |
