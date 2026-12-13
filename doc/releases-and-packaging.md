@@ -4,37 +4,40 @@ Part of [yPdf Design & Architecture](README.md). Discussion page for how yPdf is
 
 ---
 
-## 1. Publishing the .NET 10 / Avalonia app
+## 1. System footprint & hooks
 
-Before any installer wraps it, the app is published as a self-contained Windows x64 binary so users do not need the .NET 10 runtime installed:
-
-```powershell
-dotnet publish src/YPdf.App/YPdf.App.csproj -c Release -r win-x64 --self-contained
-```
-
-- **Native dependency (`pdfium.dll`):** comes from `bblanchon.PDFium.Win32` (`runtimes/win-x64/native/pdfium.dll`). If `PublishSingleFile=true` is used, `IncludeNativeLibrariesForSelfExtract=true` is needed (or keep a clean app folder inside the installer, which starts faster and avoids temp-folder extraction).
-- **Licence requirement:** because yPdf uses PDFsharp 6.5 (AGPL-3.0), a root `LICENSE` file (AGPL-3.0) and `THIRD-PARTY-NOTICES.md` must be included in the repository and packaged output.
+yPdf is intentionally minimal and **does not hook into Windows**:
+- **No registry writes, no shell extensions, no "Open with yPdf" integration, no background services, no scheduled tasks.**
+- The only disk locations yPdf writes to at runtime are:
+  1. `%APPDATA%\yPdf\settings.json` — window position/size, zoom level, and last *Add PDFs* folder.
+  2. `%TEMP%\yPdf\<pid>\` — temporary copies when dropping virtual files from Outlook or ZIP folders (deleted on exit).
 
 ---
 
-## 2. Modern installer options (no Win95 wizards)
+## 2. Framework-dependent vs. self-contained
 
-Goal: a clean, modern, one-click / minimal-UI Windows install experience, with Start Menu shortcut, clean uninstall, and **"Open with yPdf"** in Explorer's context menu for `.pdf` files (without hijacking the user's default PDF viewer).
+| Mode | Unpacked size | Zipped size | User experience on a fresh PC |
+|------|---------------|-------------|-------------------------------|
+| **Framework-dependent** (`--self-contained false`) | ~30–40 MB *(app + Avalonia + SkiaSharp + PDFsharp + `pdfium.dll`)* | ~12–15 MB | If **.NET 10 Desktop Runtime** is missing, launching `yPdf.exe` shows Windows/.NET's built-in prompt (*"Would you like to download it now?"*) linking straight to Microsoft's one-time installer. |
+| **Self-contained** (`--self-contained true`) | ~100–120 MB *(includes .NET 10 runtime)* | ~40–50 MB | Runs immediately with zero prerequisites. |
 
-| Option | Install UX | Updates | "Open with yPdf" | Code signing | Tradeoffs |
-|--------|------------|---------|-------------------|--------------|-----------|
-| **Velopack** *(modern Squirrel successor)* | **Modern & instant:** borderless splash / progress (or silent), zero Next→Next→Finish wizard | Built-in automatic background updates from GitHub Releases | Supported via install/uninstall hooks (writes `HKCU` `OpenWithProgids`, no admin needed) | Works unsigned (SmartScreen warning until trusted) or signed | Best fit for GitHub Releases + .NET desktop apps; per-user install (`%LocalAppData%\yPdf`) requires no UAC prompt |
-| **MSIX** *(Windows 10/11 native)* | **Native Windows 11 modal:** single *Install* button, clean sandboxed install & uninstall | Automatic via `.appinstaller` file or Microsoft Store | Declarative in `Package.appxmanifest` (`uap:FileTypeAssociation`) | **Strictly required:** Windows refuses to install unsigned MSIX (users would have to manually trust a self-signed cert) | Cleanest OS integration, but practically unusable for outside users without a paid code-signing cert or Microsoft Store account |
-| **WiX v5** *(MSI / Burn)* | Standard MSI has dated UI unless suppressed (`/qn`) or wrapped in a custom Avalonia/WPF Burn bootstrapper | Manual or custom | Declarative registry entries in WiX XML | Works unsigned (SmartScreen) or signed | Industry standard for enterprise/per-machine (`Program Files`), but much more boilerplate for a modern UI |
-| **Portable `.zip`** *(complement)* | No installer; extract and run `yPdf.exe` | Manual | None (user can still drop files onto `yPdf.exe`) | Same as `.exe` | Great as a secondary download alongside an installer |
-
-### Recommendation
-- **Primary installer:** **Velopack** (plus an optional portable `.zip` on the same GitHub Release). It gives a fast, modern one-click experience, per-user install without UAC, easy `HKCU` "Open with yPdf" registration, and seamless GitHub Releases auto-updates later if desired.
-- **If you have / get a code-signing cert or Store account:** **MSIX** becomes very attractive because Windows 11's native installer UI and file-association handling are first-class.
+- **Native libraries (`pdfium.dll`, `libSkiaSharp.dll`, `libHarfBuzzSharp.dll`, `av_libglesv2.dll`):** keeping them alongside `yPdf.exe` in a folder (rather than `PublishSingleFile`) avoids extracting native DLLs into `%TEMP%\.net\` on startup and starts faster.
+- **Licence requirement:** because yPdf uses PDFsharp 6.5 (AGPL-3.0), a root `LICENSE` file (AGPL-3.0) and `THIRD-PARTY-NOTICES.md` must be included in the repository and in every release package.
 
 ---
 
-## 3. Code signing & Windows SmartScreen
+## 3. Distribution options (portable vs. modern installer)
+
+| Option | UX & system footprint | Updates | Code signing | Tradeoffs |
+|--------|-----------------------|---------|--------------|-----------|
+| **Portable `.zip`** *(recommended)* | **Zero hooks, zero installer:** extract anywhere and run `yPdf.exe`. No registry, no Start Menu, no uninstaller needed. | Manual (download new zip) | Works unsigned (SmartScreen *Run anyway* on first launch) or signed | Simplest, cleanest, smallest download (~12?15 MB framework-dependent). |
+| **Velopack** *(modern Squirrel successor)* | **Modern & instant:** borderless splash/progress, zero Win95 wizard, installs to `%LocalAppData%\yPdf` (no UAC). | Built-in automatic background updates from GitHub Releases | Works unsigned or signed | Only worth adding if you want Start Menu shortcuts and automatic in-app updates. |
+| **MSIX** *(Windows 10/11 native)* | Native Windows 11 single-click modal; sandboxed install & uninstall. | Automatic via `.appinstaller` or Store | **Strictly required** (Windows blocks unsigned MSIX) | Impractical without a paid code-signing cert or Microsoft Store account. |
+
+> **Note:** "Open with yPdf" Explorer integration is **not needed** and will not be added.
+---
+
+## 4. Code signing & Windows SmartScreen
 
 - Unsigned `.exe` / installer downloads from GitHub trigger **Windows SmartScreen** ("Windows protected your PC" → *More info → Run anyway*) on other users' machines until enough users run it or it is signed.
 - **Options:**
@@ -43,7 +46,7 @@ Goal: a clean, modern, one-click / minimal-UI Windows install experience, with S
 
 ---
 
-## 4. Versioning & release automation
+## 5. Versioning & release automation
 
 ### Single-digit versioning (`v1`, `v2`, `v3`, …)
 
@@ -72,13 +75,13 @@ Comparing **"every push to `main` automatically releases"** vs **"one-click manu
 
 ---
 
-## 5. Decisions to make
+## 6. Decisions to make
 
 | # | Question | Options | Decision |
 |---|----------|---------|----------|
-| 1 | Installer technology | **Velopack** (recommended) / MSIX / WiX v5 / Portable ZIP only | *Open* |
-| 2 | Also attach a portable `.zip`? | Yes / No | *Open* |
-| 3 | "Open with yPdf" in Explorer | Register `HKCU` `OpenWithProgids` for `.pdf` during install | *Open* |
+| 1 | Distribution format | **Portable `.zip`** (recommended, zero hooks) / Velopack / MSIX | **Portable `.zip`** |
+| 2 | .NET 10 runtime | **Framework-dependent** (~12–15 MB zip, one-time prompt if missing) / Self-contained (~40–50 MB zip) | **Framework-dependent** |
+| 3 | "Open with yPdf" in Explorer | Not needed | **No** |
 | 4 | Release trigger | **One-click `workflow_dispatch`** (recommended) / Every push to `main` | *Open* |
 | 5 | Publish immediately vs Draft release | Publish immediately / Create as Draft for quick sanity check | *Open* |
-| 6 | Code signing | Unsigned for now / SignPath / Azure Trusted Signing | *Open* |
+| 6 | Code signing | Unsigned for now / SignPath / Azure Trusted Signing | **Unsigned for now** |
