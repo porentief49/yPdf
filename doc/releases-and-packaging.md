@@ -46,42 +46,32 @@ yPdf is intentionally minimal and **does not hook into Windows**:
 
 ---
 
-## 5. Versioning & release automation
+## 5. Versioning & local release script (`release.ps1` + `gh`)
 
 ### Single-digit versioning (`v1`, `v2`, `v3`, …)
 
-- Git tags and GitHub Releases can use **`v1`, `v2`, `v3`, …** directly.
-- Windows PE/assembly metadata (`<Version>` in `.csproj`, MSIX, Velopack/NuGet package versions) require `Major.Minor.Patch` (or `Major.Minor.Build.Revision`), so **`vN` maps cleanly to `N.0.0`** (e.g. tag `v1` → assembly/package version `1.0.0`, `v2` → `2.0.0`).
+- Git tags and GitHub Releases use **`v1`, `v2`, `v3`, …** directly.
+- Windows PE/assembly metadata (`<Version>` in `.csproj`) requires `Major.Minor.Patch`, so **`vN` maps to `N.0.0`** (e.g. tag `v1` → assembly version `1.0.0`, `v2` → `2.0.0`), passed at publish time via `-p:Version=$N.0.0` with no version bump committed to `main`.
 
-### How automatic should releasing be?
+### Local `release.ps1` workflow
 
-Comparing **"every push to `main` automatically releases"** vs **"one-click manual trigger (`workflow_dispatch`)"**:
+Running `.\release.ps1` from PowerShell automates the entire release in one step:
 
-| Aspect | Auto-release on every push to `main` | One-click `workflow_dispatch` (GitHub Actions button) |
-|--------|--------------------------------------|--------------------------------------------------------|
-| **Effort** | Zero — `git push` ships a release | One click in GitHub Actions (or `gh workflow run release.yml`) |
-| **Version hygiene** | **Downside:** every typo fix, doc tweak, or CI fix on `main` burns a version number (`v4`, `v5`, `v6`…) and notifies/updates users | You only increment `vN` when `main` is actually ready to ship |
-| **Branch protection & loops** | **Downside:** if CI commits a version bump back to `main`, it can fail branch protection or trigger another build unless `[skip ci]` / bot tokens are configured | **Clean:** CI computes `N = latest_tag + 1` from Git tags (`git tag`), passes `-p:Version=$N.0.0` at build time, and never needs to commit back to `main` |
-| **Broken releases** | **Downside:** a broken build or packaging glitch can publish half-baked releases if not gated on tests + draft mode | Can run `dotnet test` first and create a **Draft Release** (or publish directly after tests pass) |
-
-### Recommended workflow (best of both worlds)
-1. **No version numbers committed in `main`** — keep `YPdf.App.csproj` unpinned and pass `/p:Version=$N.0.0` during CI build.
-2. **One-click GitHub Actions workflow (`release.yml` via `workflow_dispatch`):**
-   - Runs `dotnet test src/YPdf.slnx`
-   - Reads the highest `v<number>` tag on GitHub and computes `N = max + 1` (single incrementing integer)
-   - Publishes `yPdf` (`win-x64`, self-contained) and builds the installer + portable `.zip`
-   - Creates tag `vN` at `main` HEAD and publishes (or drafts) the GitHub Release with the installer & zip attached.
-3. *(Optional)* If you still prefer **fully automatic on push to `main`**, the exact same workflow can trigger on `push: branches: [main]` instead of `workflow_dispatch` — without committing back to `main`, so there are no loops.
+1. **Pre-flight checks:** verifies the working tree is clean, you are on `main`, and `gh` is authenticated.
+2. **Verify:** runs `dotnet test src/YPdf.slnx` and `dotnet format src/YPdf.slnx --verify-no-changes`.
+3. **Next version:** finds the highest `v<number>` tag (`git tag -l "v*"`) and sets `N = max + 1` (starting at `v1`).
+4. **Publish & package:** runs `dotnet publish src/YPdf.App/YPdf.App.csproj -c Release -r win-x64 --self-contained false -p:Version=$N.0.0`, copies `LICENSE` and `THIRD-PARTY-NOTICES.md` into the output folder, and creates `yPdf-v$N-win-x64.zip`.
+5. **Tag & release:** pushes `main` and tag `vN`, then runs `gh release create "v$N" "yPdf-v$N-win-x64.zip" --title "yPdf v$N" --generate-notes` (optionally `--draft` so you can sanity-check on GitHub before publishing).
 
 ---
 
-## 6. Decisions to make
+## 6. Decisions
 
 | # | Question | Options | Decision |
 |---|----------|---------|----------|
-| 1 | Distribution format | **Portable `.zip`** (recommended, zero hooks) / Velopack / MSIX | **Portable `.zip`** |
+| 1 | Distribution format | **Portable `.zip`** (zero hooks) / Velopack / MSIX | **Portable `.zip`** |
 | 2 | .NET 10 runtime | **Framework-dependent** (~12–15 MB zip, one-time prompt if missing) / Self-contained (~40–50 MB zip) | **Framework-dependent** |
 | 3 | "Open with yPdf" in Explorer | Not needed | **No** |
-| 4 | Release trigger | **One-click `workflow_dispatch`** (recommended) / Every push to `main` | *Open* |
+| 4 | Release mechanism | **Local `release.ps1` + `gh` CLI** (single-digit `vN` tags, no CI needed) | **Local `release.ps1` + `gh`** |
 | 5 | Publish immediately vs Draft release | Publish immediately / Create as Draft for quick sanity check | *Open* |
 | 6 | Code signing | Unsigned for now / SignPath / Azure Trusted Signing | **Unsigned for now** |
