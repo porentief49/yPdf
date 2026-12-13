@@ -30,5 +30,22 @@
         </Border>
       </Panel>
     </Border>
+    <!-- Hover-blend-in action buttons (output pages only). -->
+    <StackPanel Classes="pageActions" Orientation="Horizontal" Spacing="4"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0"
+                IsVisible="{Binding IsOutput}">
+      <Button Classes="pageAction" Command="{Binding RotateLeftCommand}" ToolTip.Tip="Rotate left">
+        <PathIcon Data="{StaticResource Icon.RotateLeft}" />
+      </Button>
+      <Button Classes="pageAction" Command="{Binding RotateRightCommand}" ToolTip.Tip="Rotate right">
+        <PathIcon Data="{StaticResource Icon.RotateRight}" />
+      </Button>
+      <Button Classes="pageAction" Command="{Binding DuplicateCommand}" ToolTip.Tip="Duplicate">
+        <PathIcon Data="{StaticResource Icon.Duplicate}" />
+      </Button>
+      <Button Classes="pageAction" Command="{Binding DeleteCommand}" ToolTip.Tip="Delete">
+        <PathIcon Data="{StaticResource Icon.Delete}" />
+      </Button>
+    </StackPanel>
   </Panel>
 </UserControl>

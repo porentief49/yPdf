@@ -14,7 +14,6 @@ public abstract partial class PageViewModel : ViewModelBase {
     private readonly double _baseHeight;
     private CachedThumbnail? _current;
     private CancellationTokenSource? _pending;
-    private int _pendingTier;
     private bool _isRealized;
 
     protected PageViewModel(MainViewModel owner, SourceDocument document, int pageIndex, double baseHeight) {
@@ -36,10 +35,29 @@ public abstract partial class PageViewModel : ViewModelBase {
 
     public virtual bool IsUsed => false;
 
+    public virtual bool IsOutput => false;
+
     public virtual int Rotation => 0;
 
     /// <summary>The row this page belongs to (for selection rules).</summary>
     public abstract object Row { get; }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void RotateLeft() => OnRotateLeft();
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void RotateRight() => OnRotateRight();
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void Duplicate() => OnDuplicate();
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void Delete() => OnDelete();
+
+    protected virtual void OnRotateLeft() { }
+    protected virtual void OnRotateRight() { }
+    protected virtual void OnDuplicate() { }
+    protected virtual void OnDelete() { }
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
@@ -73,7 +91,6 @@ public abstract partial class PageViewModel : ViewModelBase {
     protected void OnRotationChanged() {
         OnPropertyChanged(nameof(Rotation));
         OnZoomChanged();
-        RefreshThumbnail();
     }
 
     internal void Realize() {
@@ -82,8 +99,10 @@ public abstract partial class PageViewModel : ViewModelBase {
         }
 
         _isRealized = true;
-        Owner.RealizedPages.Add(this);
-        RefreshThumbnail();
+        if (_current is null && _pending is null) {
+            _pending = new CancellationTokenSource();
+            _ = LoadAsync(_pending.Token);
+        }
     }
 
     internal void Unrealize() {
@@ -92,7 +111,6 @@ public abstract partial class PageViewModel : ViewModelBase {
         }
 
         _isRealized = false;
-        Owner.RealizedPages.Remove(this);
         _pending?.Cancel();
         _pending = null;
         if (_current is not null) {
@@ -103,40 +121,9 @@ public abstract partial class PageViewModel : ViewModelBase {
         Thumbnail = null;
     }
 
-    /// <summary>Makes sure the shown bitmap has enough pixels for the current size (bigger bitmaps are kept when zooming out).</summary>
-    internal void RefreshThumbnail() {
-        if (!_isRealized) {
-            return;
-        }
-
-        int tier = ThumbnailTier.Select(Math.Max(ThumbWidth, ThumbHeight), 1.0, Owner.RenderScaling);
-        if (_current is not null && _current.Tier >= tier) {
-            return;
-        }
-
-        if (_current is null) {
-            CachedThumbnail? best = Owner.Thumbnails.AcquireBest(Document.Id, PageIndex, tier);
-            if (best is not null) {
-                SetCurrent(best);
-                if (best.Tier >= tier) {
-                    return;
-                }
-            }
-        }
-
-        if (_pending is not null && _pendingTier == tier) {
-            return;
-        }
-
-        _pending?.Cancel();
-        _pending = new CancellationTokenSource();
-        _pendingTier = tier;
-        _ = LoadAsync(tier, _pending.Token);
-    }
-
-    private async Task LoadAsync(int tier, CancellationToken cancellationToken) {
+    private async Task LoadAsync(CancellationToken cancellationToken) {
         try {
-            CachedThumbnail? loaded = await Owner.Thumbnails.AcquireAsync(Document, PageIndex, tier, RenderPriority.Visible, cancellationToken);
+            CachedThumbnail? loaded = await Owner.Thumbnails.AcquireAsync(Document, PageIndex, RenderPriority.Visible, cancellationToken);
             if (loaded is null) {
                 return;
             }
@@ -183,7 +170,17 @@ public sealed partial class OutputPageViewModel : PageViewModel {
 
     public override int Rotation => _entry.Page.Rotation;
 
+    public override bool IsOutput => true;
+
     public override object Row => Owner;
+
+    protected override void OnRotateLeft() => Owner.RotatePage(this, -90);
+
+    protected override void OnRotateRight() => Owner.RotatePage(this, 90);
+
+    protected override void OnDuplicate() => Owner.DuplicatePage(this);
+
+    protected override void OnDelete() => Owner.DeletePage(this);
 
     public int Position => _position;
 

@@ -23,10 +23,10 @@ public sealed class PageImage {
 
 public interface IThumbnailRenderer {
     /// <summary>
-    /// Renders a page so that its longest edge is <paramref name="tier"/> pixels (see <see cref="ThumbnailTier"/>).
+    /// Renders a page so that its longest edge is <paramref name="longestEdge"/> pixels.
     /// Requests are processed one at a time, visible pages first; cancelled requests are dropped before they run.
     /// </summary>
-    Task<PageImage> RenderAsync(SourceDocument document, int pageIndex, int tier, RenderPriority priority,
+    Task<PageImage> RenderAsync(SourceDocument document, int pageIndex, int longestEdge, RenderPriority priority,
         CancellationToken cancellationToken);
 }
 

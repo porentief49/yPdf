@@ -8,11 +8,12 @@ using PdfX.Core.Services;
 namespace PdfX.App.Services;
 
 /// <summary>
-/// Rendered thumbnails, keyed by (document, page, tier), shared by the output and the sources (doc/IMPLEMENTATION.md §3.5).
-/// Bitmaps in use are never evicted; unused ones are evicted least recently used first once the budget is exceeded.
-/// Only used from the UI thread.
+/// Rendered thumbnails at a single fixed size (512 px longest edge), keyed by (document, page), shared by the output
+/// and the sources (doc/IMPLEMENTATION.md §3.3). Bitmaps in use are never evicted; unused ones are evicted least
+/// recently used first once the budget is exceeded. Only used from the UI thread.
 /// </summary>
 public sealed class ThumbnailCache {
+    public const int ThumbnailSize = 512;
     private const long _budgetBytes = 256L * 1024 * 1024;
 
     private readonly IThumbnailRenderer _renderer;
@@ -25,23 +26,10 @@ public sealed class ThumbnailCache {
         _renderer = renderer;
     }
 
-    /// <summary>Returns the cached bitmap for exactly this tier, or the nearest cached tier (larger preferred), and marks it in use.</summary>
-    public CachedThumbnail? AcquireBest(Guid documentId, int pageIndex, int tier) {
-        Entry? best = null;
-        foreach (int candidate in ThumbnailTier.Tiers.OrderBy(t => t == tier ? 0 : t > tier ? 1 : 2).ThenBy(t => Math.Abs(t - tier))) {
-            if (_entries.TryGetValue(new Key(documentId, pageIndex, candidate), out Entry? entry)) {
-                best = entry;
-                break;
-            }
-        }
-
-        return best is null ? null : Acquire(best);
-    }
-
-    /// <summary>Renders (or reuses a running render of) the exact tier and marks the result in use.</summary>
-    public async Task<CachedThumbnail?> AcquireAsync(SourceDocument document, int pageIndex, int tier, RenderPriority priority,
+    /// <summary>Renders (or reuses a cached or running render of) the page thumbnail and marks the result in use.</summary>
+    public async Task<CachedThumbnail?> AcquireAsync(SourceDocument document, int pageIndex, RenderPriority priority,
         CancellationToken cancellationToken) {
-        Key key = new(document.Id, pageIndex, tier);
+        Key key = new(document.Id, pageIndex);
         if (_entries.TryGetValue(key, out Entry? existing)) {
             return Acquire(existing);
         }
@@ -76,9 +64,9 @@ public sealed class ThumbnailCache {
 
     private async Task<Entry?> RenderAsync(Key key, SourceDocument document, RenderPriority priority, CancellationToken cancellationToken) {
         try {
-            PageImage image = await _renderer.RenderAsync(document, key.PageIndex, key.Tier, priority, cancellationToken);
+            PageImage image = await _renderer.RenderAsync(document, key.PageIndex, ThumbnailSize, priority, cancellationToken);
             Bitmap bitmap = ToBitmap(image);
-            Entry entry = new(key, bitmap, image.ByteSize);
+            Entry entry = new(bitmap, image.ByteSize);
             _entries[key] = entry;
             entry.Node = _lru.AddFirst(key);
             _totalBytes += entry.Bytes;
@@ -127,16 +115,13 @@ public sealed class ThumbnailCache {
         }
     }
 
-    internal readonly record struct Key(Guid DocumentId, int PageIndex, int Tier);
+    internal readonly record struct Key(Guid DocumentId, int PageIndex);
 
     internal sealed class Entry {
-        public Entry(Key key, Bitmap bitmap, long bytes) {
-            Tier = key.Tier;
+        public Entry(Bitmap bitmap, long bytes) {
             Bitmap = bitmap;
             Bytes = bytes;
         }
-
-        public int Tier { get; }
 
         public Bitmap Bitmap { get; }
 
@@ -163,8 +148,6 @@ public sealed class CachedThumbnail {
     }
 
     public Bitmap Bitmap => Entry.Bitmap;
-
-    public int Tier => Entry.Tier;
 
     internal ThumbnailCache.Entry Entry { get; }
 

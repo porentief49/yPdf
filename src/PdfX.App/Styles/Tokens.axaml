@@ -23,6 +23,9 @@
       <SolidColorBrush x:Key="Status.Ok" Color="#4CC38A" />
       <SolidColorBrush x:Key="Status.Error" Color="#F27A75" />
       <SolidColorBrush x:Key="Scrim" Color="#D9080A0E" />
+      <SolidColorBrush x:Key="Overlay.Background" Color="#991E2129" />
+      <SolidColorBrush x:Key="Overlay.Hover" Color="#CC232731" />
+      <SolidColorBrush x:Key="Overlay.Pressed" Color="#E62A2E39" />
       <!-- Pages are drawn at ~95 % brightness in dark: 0.95 opacity over black (see Paper in DESIGN.md §3.1). -->
       <x:Double x:Key="Page.Opacity">0.95</x:Double>
       <BoxShadows x:Key="Shadow.Page">0 2 5 0 #8C000000</BoxShadows>
@@ -54,6 +57,9 @@
       <SolidColorBrush x:Key="Status.Ok" Color="#2F9E6A" />
       <SolidColorBrush x:Key="Status.Error" Color="#D9534F" />
       <SolidColorBrush x:Key="Scrim" Color="#CC1F2633" />
+      <SolidColorBrush x:Key="Overlay.Background" Color="#991F2633" />
+      <SolidColorBrush x:Key="Overlay.Hover" Color="#CC1F2633" />
+      <SolidColorBrush x:Key="Overlay.Pressed" Color="#E61F2633" />
       <x:Double x:Key="Page.Opacity">1</x:Double>
       <BoxShadows x:Key="Shadow.Page">0 2 5 0 #29283650</BoxShadows>
       <BoxShadows x:Key="Shadow.Card">0 4 16 0 #261D2A43</BoxShadows>

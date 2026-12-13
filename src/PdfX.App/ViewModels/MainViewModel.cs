@@ -82,7 +82,6 @@ public sealed partial class MainViewModel : ViewModelBase {
     private readonly Dictionary<Guid, OutputPageViewModel> _outputPages = new();
     private readonly Dictionary<Guid, SourceCardViewModel> _cards = new();
     private readonly List<SourceCardViewModel> _loadingCards = new();
-    private readonly DispatcherTimer _thumbnailRefresh;
     private readonly DispatcherTimer _zoomOverlayTimer;
     private object? _selectionRow;
     private PageViewModel? _anchor;
@@ -99,11 +98,6 @@ public sealed partial class MainViewModel : ViewModelBase {
         OutputItems.Add(DropTile);
         Zoom = Math.Clamp(settings.Zoom, MinZoom, MaxZoom);
         Session.Changed += (_, _) => SyncFromSession();
-        _thumbnailRefresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
-        _thumbnailRefresh.Tick += (_, _) => {
-            _thumbnailRefresh.Stop();
-            RefreshThumbnails();
-        };
         _zoomOverlayTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _zoomOverlayTimer.Tick += (_, _) => {
             _zoomOverlayTimer.Stop();
@@ -116,8 +110,6 @@ public sealed partial class MainViewModel : ViewModelBase {
     public Session Session { get; } = new();
 
     public ThumbnailCache Thumbnails { get; }
-
-    public HashSet<PageViewModel> RealizedPages { get; } = new();
 
     /// <summary>The output pages followed by the drop tile.</summary>
     public ObservableCollection<object> OutputItems { get; } = new();
@@ -289,6 +281,19 @@ public sealed partial class MainViewModel : ViewModelBase {
     private void Delete() {
         Session.RemovePages(SelectedOutputIds());
         ClearSelection();
+    }
+
+    public void RotatePage(OutputPageViewModel page, int degrees) => Session.RotatePages([page.Id], degrees);
+
+    public void DuplicatePage(OutputPageViewModel page) => SelectOutput(Session.DuplicatePages([page.Id]));
+
+    public void DeletePage(OutputPageViewModel page) {
+        Session.RemovePages([page.Id]);
+        if (_selectionRow == this && !OutputPages.Any(p => p.IsSelected)) {
+            _selectionRow = null;
+            _anchor = null;
+            OnSelectionChanged();
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanUndo))]
@@ -547,8 +552,6 @@ public sealed partial class MainViewModel : ViewModelBase {
             IsZoomOverlayVisible = true;
             _zoomOverlayTimer.Stop();
             _zoomOverlayTimer.Start();
-            _thumbnailRefresh.Stop();
-            _thumbnailRefresh.Start();
         }
     }
 
@@ -566,13 +569,6 @@ public sealed partial class MainViewModel : ViewModelBase {
     public void SetRenderScaling(double scaling) {
         if (Math.Abs(scaling - RenderScaling) > 0.001) {
             RenderScaling = scaling;
-            RefreshThumbnails();
-        }
-    }
-
-    private void RefreshThumbnails() {
-        foreach (PageViewModel page in RealizedPages.ToList()) {
-            page.RefreshThumbnail();
         }
     }
 

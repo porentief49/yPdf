@@ -62,7 +62,7 @@ src/
 │   │   ├── OutputPage.cs      # (Id, PageRef): one entry in the output; Id makes duplicates distinguishable
 │   │   ├── SessionState.cs    # Immutable snapshot: source list + output
 │   │   └── Session.cs         # All changes, and one undo/redo history for both
-│   ├── Services/              # IPdfLoader, IPdfComposer, IThumbnailRenderer (+ PageImage), ThumbnailTier
+│   ├── Services/              # IPdfLoader, IPdfComposer, IThumbnailRenderer (+ PageImage)
 │   └── Impl/
 │       ├── PdfLoader.cs       # Reads the file, measures pages with PDFium, checks PDFsharp can import it (else repairs via PDFium)
 │       ├── PdfSharpComposer.cs, PdfSharpReader.cs   # Output PDF; PDFsharp licence
@@ -147,59 +147,23 @@ The visible behaviour is in
 
 ### 3.3 Resolution
 
-A bitmap is rendered to match the **real screen pixels**, not the layout size:
-
-```
-needed pixels = longest edge of the thumbnail (layout px) × zoom × display scaling
-```
-
-Display scaling is the Windows scaling of the monitor the window is on (Avalonia `RenderScaling`, e.g. 1.5 for 150 %).
-The longest edge is used so landscape and rotated pages are handled the same way as portrait pages.
-
-**Size tiers.** Bitmaps are not rendered at arbitrary sizes. The longest edge is always one of
-**128, 256, 512 or 1024 px**: the smallest tier that is at least the needed size. Examples for the 100 % zoom
-sizes from DESIGN.md §3.3 (source thumbnails 116 px high, output thumbnails 147 px high):
-
-| Zoom | Display scaling | Source: needed → tier | Output: needed → tier |
-|------|-----------------|-----------------------|-----------------------|
-| 100 % | 100 % | 116 → 128 | 147 → 256 |
-| 100 % | 150 % | 174 → 256 | 221 → 256 |
-| 200 % | 150 % | 348 → 512 | 441 → 512 |
-| 200 % | 200 % | 464 → 512 | 588 → 1024 |
-
-Tiers keep the number of renders low: most zoom changes stay inside a tier and need no re-render at all.
+Every thumbnail is rendered once at a single fixed size: **512 px** on its longest edge (`ThumbnailCache.ThumbnailSize`),
+and drawn scaled down with high-quality filtering (`BitmapInterpolationMode.HighQuality`) to fit the layout size.
+That covers all zoom levels (50–200 %) and standard display scalings (up to 150 % at 200 % zoom, and 200 % at 100 %
+zoom) without upscaling, while keeping sources and output sharing the exact same rendered bitmap.
 
 ### 3.4 Zooming
 
-| Situation | What happens | Re-render? |
-|-----------|--------------|------------|
-| Zoom out | The existing bitmap is drawn smaller with high-quality filtering. Stays sharp. | No |
-| Zoom in, needed size still within the current tier | The bitmap already has enough pixels. | No |
-| Zoom in past the tier | **Instantly:** the current bitmap is drawn larger, so zooming feels immediate; it is slightly soft. **After the wheel stops (~150 ms):** visible pages are re-rendered at the next tier and swapped in. | Yes, visible pages only |
-| Window moved to a monitor with different scaling | Same as zooming: the needed size changes, tiers are re-evaluated. | Only if the tier changes |
-
-- The old bitmap stays on screen until the new one is ready, so there is no flicker and no empty frame.
-- A simple page renders at 512 px in a few milliseconds, a complex one (large images, many vectors) in tens of
-  milliseconds, so the soft phase is short.
-- Pages that are off-screen are not re-rendered on zoom. They get the new tier when they scroll into view.
+Zooming in or out only scales the already-cached 512 px bitmap; it never triggers a re-render and never goes through
+a soft phase.
 
 ### 3.5 Cache
 
-- **Key:** `(source document id, page index, tier)`. The output shows pages of the source documents, so output
-  thumbnails and source thumbnails share one cache. A page that is in the output is usually rendered only once,
-  or once per tier.
-- **Lookup:** when the exact tier is missing, the nearest cached tier of the same page is shown at once (scaled),
-  and the exact tier is requested.
-- **Budget:** about 256 MB, evicting the least recently used bitmaps first. Approximate sizes (4 bytes per
-  pixel, A4 portrait):
-
-  | Tier | Bitmap | Memory | Bitmaps per 256 MB |
-  |------|--------|--------|--------------------|
-  | 128 | 91 × 128 | ~45 KB | ~5 800 |
-  | 256 | 181 × 256 | ~185 KB | ~1 400 |
-  | 512 | 362 × 512 | ~740 KB | ~350 |
-  | 1024 | 724 × 1024 | ~3 MB | ~90 |
-
+- **Key:** `(source document id, page index)`. The output shows pages of the source documents, so output thumbnails
+  and source thumbnails share one cache. Each page is rendered at most once (including when a PDF is dropped straight
+  onto the output: both rows await the same in-flight render).
+- **Budget:** about 256 MB, evicting the least recently used bitmaps first. At 512 px (362 × 512 for A4 portrait,
+  ~740 KB), 256 MB holds ~350 bitmaps.
 - Removing a source does not drop its entries: its pages may still be in the output or come back with undo. Unused
   entries leave the cache through the LRU like any other.
 
@@ -220,12 +184,11 @@ Planned structure (see §2), following the rule that only `PdfX.Core/Impl` knows
 
 | Part | Project | Responsibility |
 |------|---------|----------------|
-| `IThumbnailRenderer` | `PdfX.Core/Services` | `RenderAsync(document, pageIndex, tier, priority, CancellationToken)` → `PageImage` (BGRA pixel buffer, width, height). No UI or library types in the signature |
+| `IThumbnailRenderer` | `PdfX.Core/Services` | `RenderAsync(document, pageIndex, longestEdge, priority, CancellationToken)` → `PageImage` (BGRA pixel buffer, width, height). No UI or library types in the signature |
 | `PdfiumWorker` | `PdfX.Core/Impl/Pdfium` | The single PDFium thread: priority queue, cancellation, open documents (up to 32, least recently used are closed) |
 | `PdfiumThumbnailRenderer` | `PdfX.Core/Impl` | Renders a page into a pinned BGRA buffer with `FPDF_RenderPageBitmap` (annotations included) |
-| `ThumbnailTier` | `PdfX.Core/Services` | Tier calculation from layout size, zoom and display scaling. Pure functions, unit-tested |
-| `ThumbnailCache` | `PdfX.App/Services` | Turns `PageImage` into Avalonia bitmaps, LRU with the memory budget, nearest-tier lookup, shares running renders between requesters; bitmaps in use are never evicted |
-| `PageViewModel` | `PdfX.App/ViewModels` | Requests its bitmap when its `PageThumbnail` is realized, releases it when the container is recycled, re-checks the tier after zoom (debounced 150 ms) and display-scaling changes |
+| `ThumbnailCache` | `PdfX.App/Services` | Turns `PageImage` into Avalonia bitmaps (512 px), LRU with the memory budget, shares running renders between requesters; bitmaps in use are never evicted |
+| `PageViewModel` | `PdfX.App/ViewModels` | Requests its bitmap when its `PageThumbnail` is realized, releases it when the container is recycled |
 
 ### 3.8 Verified during implementation
 

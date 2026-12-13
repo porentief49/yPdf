@@ -165,6 +165,8 @@ starts at the same x position, so the first pages line up vertically across the 
   - **Origin** centred under each page: source file name and source page number in brackets, `Q3-Report (1)`
     (Caption, `Text.Muted`). If it does not fit the page width, only the file name is shortened with `…` at its end;
     the page number is always shown: `Itinerary_Boston_X… (1)`. The tooltip shows the full path and page.
+  - **Hover actions:** hovering over an output page fades in four icon-only round buttons on translucent grey
+    backgrounds at the top of the page (*Rotate left*, *Rotate right*, *Duplicate*, *Delete*), acting on that page.
   - A dashed **drop tile** after the last page is always the last item in the row.
 
 ### 2.3 Sources (below)
@@ -308,6 +310,7 @@ colours; how they become resources is in [IMPLEMENTATION.md §2](IMPLEMENTATION.
 | `Status.Ok` | `#4CC38A` | `#2F9E6A` | Check icon in the *Saved* toast |
 | `Status.Error` | `#F27A75` | `#D9534F` | Error icon in toasts, wrong-password message |
 | `Scrim` | `#080A0E` @ 85 % | `#1F2633` @ 80 % | Background behind the large page preview |
+| `Overlay.Background` / `Hover` / `Pressed` | `#1E2129` @ 60 % / `#232731` @ 80 % / `#2A2E39` @ 90 % | `#1F2633` @ 60 % / 80 % / 90 % | Translucent grey round backgrounds of hover action buttons on output pages |
 | `Shadow` | `#000000` @ 40–55 % | `#1D2A43` @ 8–16 % | Card and page shadows |
 
 Rendered page thumbnails are not recoloured. In light mode they are shown unchanged; in dark mode they are drawn at
