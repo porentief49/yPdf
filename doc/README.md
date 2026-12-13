@@ -12,6 +12,7 @@ For end-user documentation, see the root [README.md](../README.md).
 | **[architecture.md](architecture.md)** | Technology stack, licences, solution/project structure, key architectural invariants, code conventions, and known pitfalls |
 | **[thumbnails.md](thumbnails.md)** | PDFium render worker, 512 px fixed resolution, 256 MB LRU cache, and measured performance |
 | **[windows-integration.md](windows-integration.md)** | Custom Windows 11 title bar (`WindowDrawnDecorations` + `WM_NCHITTEST`) and virtual file drops (Outlook / ZIP) |
+| **[releases-and-packaging.md](releases-and-packaging.md)** | Installer options, Explorer "Open with" integration, code signing, single-digit versioning, and release automation |
 | [`media/`](media/) | Source SVG mockups and app icon studies |
 
 ---
