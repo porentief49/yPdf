@@ -13,12 +13,12 @@
                  VerticalAlignment="Center" IsHitTestVisible="False" />
     </Border>
   <StackPanel Grid.Row="1" Margin="20,0,20,20" Spacing="16">
-    <Grid ColumnDefinitions="140,*">
-      <Image Source="{StaticResource AppIcon}" Width="76" Height="76" VerticalAlignment="Center" />
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20">
+      <Image Source="{StaticResource AppIcon}" Width="76" Height="76" HorizontalAlignment="Left" VerticalAlignment="Center" />
       <StackPanel Grid.Column="1" Spacing="0">
         <TextBlock Text="yPdf" FontSize="{StaticResource FontSize.AboutTitle}" FontWeight="SemiBold" />
-        <TextBlock Text="Merge, remove and rearrange&#10;PDF pages with drag &amp; drop."
-                   Foreground="{DynamicResource Text.Secondary}" Margin="0,8,0,0" />
+        <TextBlock Text="Merge, remove, rearrange, rotate and mark up PDF pages with drag &amp; drop."
+                   TextWrapping="Wrap" Foreground="{DynamicResource Text.Secondary}" Margin="0,8,0,0" />
         <TextBlock Name="VersionLabel" Classes="muted" Margin="0,8,0,0" />
         <TextBlock Name="ReleaseDateLabel" Classes="muted" />
       </StackPanel>

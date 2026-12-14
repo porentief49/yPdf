@@ -28,6 +28,75 @@ function Resolve-Tool([string]$name, [string]$fallbackPath) {
     return $null
 }
 
+function Parse-HexColor([string]$hex) {
+    $h = $hex.TrimStart('#')
+    return [System.Drawing.Color]::FromArgb(
+        [Convert]::ToInt32($h.Substring(0, 2), 16),
+        [Convert]::ToInt32($h.Substring(2, 2), 16),
+        [Convert]::ToInt32($h.Substring(4, 2), 16))
+}
+
+function New-SplashImage([string]$repoRoot, [string]$outputPath) {
+    [xml]$aboutXaml = Get-Content (Join-Path $repoRoot 'src\YPdf.App\Views\AboutWindow.axaml') -Raw
+    $description = ($aboutXaml.SelectNodes('//*[local-name()="TextBlock" and @TextWrapping="Wrap"]') | Select-Object -First 1).Text
+    if ([string]::IsNullOrWhiteSpace($description)) {
+        Fail 'Could not read description text from AboutWindow.axaml.'
+    }
+
+    [xml]$tokensXaml = Get-Content (Join-Path $repoRoot 'src\YPdf.App\Styles\Tokens.axaml') -Raw
+    $darkColors = @{}
+    foreach ($node in $tokensXaml.SelectNodes('//*[local-name()="ResourceDictionary" and @*[local-name()="Key"]="Dark"]/*[local-name()="SolidColorBrush"]')) {
+        $key = $node.GetAttribute('Key', 'http://schemas.microsoft.com/winfx/2006/xaml')
+        $darkColors[$key] = $node.Color.Trim()
+    }
+
+    $icoBytes = [System.IO.File]::ReadAllBytes((Join-Path $repoRoot 'src\YPdf.App\Assets\yPdf.ico'))
+    $count = [BitConverter]::ToUInt16($icoBytes, 4)
+    $bestOffset = 0; $bestSize = 0
+    for ($i = 0; $i -lt $count; $i++) {
+        $entry = 6 + ($i * 16)
+        $size = [BitConverter]::ToInt32($icoBytes, $entry + 8)
+        $offset = [BitConverter]::ToInt32($icoBytes, $entry + 12)
+        if ($size -gt $bestSize -and $icoBytes[$offset] -eq 0x89 -and $icoBytes[$offset + 1] -eq 0x50) {
+            $bestOffset = $offset; $bestSize = $size
+        }
+    }
+
+    Add-Type -AssemblyName System.Drawing
+    $width = 400; $height = 160
+    $bmp = New-Object System.Drawing.Bitmap($width, $height)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
+    $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+
+    $g.Clear((Parse-HexColor $darkColors['Surface.Card']))
+    $pen = New-Object System.Drawing.Pen((Parse-HexColor $darkColors['Surface.CardBorder']), 1)
+    $g.DrawRectangle($pen, 0, 0, $width - 1, $height - 1)
+
+    $ms = New-Object System.IO.MemoryStream(, $icoBytes[$bestOffset..($bestOffset + $bestSize - 1)])
+    $iconBmp = [System.Drawing.Image]::FromStream($ms)
+    $g.DrawImage($iconBmp, 20, [int](($height - 76) / 2), 76, 76)
+
+    $titleFont = New-Object System.Drawing.Font('Segoe UI', 14, [System.Drawing.FontStyle]::Bold)
+    $bodyFont = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Regular)
+    $mutedFont = New-Object System.Drawing.Font('Segoe UI', 8.5, [System.Drawing.FontStyle]::Regular)
+    $titleBrush = New-Object System.Drawing.SolidBrush((Parse-HexColor $darkColors['Text.Primary']))
+    $bodyBrush = New-Object System.Drawing.SolidBrush((Parse-HexColor $darkColors['Text.Secondary']))
+    $mutedBrush = New-Object System.Drawing.SolidBrush((Parse-HexColor $darkColors['Text.Muted']))
+
+    $textX = 116; $textW = $width - $textX - 20
+    $g.DrawString('yPdf', $titleFont, $titleBrush, $textX, 26)
+    $g.DrawString($description, $bodyFont, $bodyBrush, (New-Object System.Drawing.RectangleF($textX, 56, $textW, 52)))
+    $g.DrawString('Installing…', $mutedFont, $mutedBrush, $textX, 114)
+
+    $bmp.Save($outputPath, [System.Drawing.Imaging.ImageFormat]::Png)
+    $iconBmp.Dispose(); $ms.Dispose(); $pen.Dispose()
+    $titleFont.Dispose(); $bodyFont.Dispose(); $mutedFont.Dispose()
+    $titleBrush.Dispose(); $bodyBrush.Dispose(); $mutedBrush.Dispose()
+    $g.Dispose(); $bmp.Dispose()
+}
+
 Push-Location $root
 try {
     $ghExe = Resolve-Tool 'gh' (Join-Path $env:ProgramFiles 'GitHub CLI\gh.exe')
@@ -98,6 +167,8 @@ try {
 
     Write-Host 'Creating Velopack installer...'
     $iconPath = Join-Path $root 'src\YPdf.App\Assets\yPdf.ico'
+    $splashPath = Join-Path $releaseRoot 'splash.png'
+    New-SplashImage $root $splashPath
     & $vpkExe pack `
         --packId yPdf `
         --packVersion $assemblyVersion `
@@ -108,6 +179,7 @@ try {
         --packAuthors 'rAiner Gruber' `
         --icon $iconPath `
         --framework 'net10-x64-desktop' `
+        --splashImage $splashPath `
         --splashProgressColor '#7C74FF' `
         --shortcuts 'Desktop,StartMenuRoot' `
         --outputDir $vpkOutDir

@@ -40,12 +40,12 @@
   </g>
   <text x="280" y="168" font-weight="600" fill="#E8EAF0">About yPdf</text>
   <path d="M632 155L640 163M640 155L632 163" stroke="#9AA1B3" stroke-width="1.3" stroke-linecap="round"/>
-  <use href="#appIcon" transform="translate(336 203) scale(.3)"/>
-  <text x="436" y="208" style="font-size: 18px" font-weight="600" fill="#E8EAF0">yPdf</text>
-  <text x="436" y="231" fill="#C3C8D3">Merge, remove and rearrange</text>
-  <text x="436" y="247" fill="#C3C8D3">PDF pages with drag &amp; drop.</text>
-  <text x="436" y="271" fill="#8D95A8">Version v1</text>
-  <text x="436" y="287" fill="#8D95A8">Released 2026-12-12</text>
+  <use href="#appIcon" transform="translate(280 203) scale(.3)"/>
+  <text x="376" y="208" style="font-size: 18px" font-weight="600" fill="#E8EAF0">yPdf</text>
+  <text x="376" y="231" fill="#C3C8D3">Merge, remove, rearrange, rotate and mark up</text>
+  <text x="376" y="247" fill="#C3C8D3">PDF pages with drag &amp; drop.</text>
+  <text x="376" y="271" fill="#8D95A8">Version v1</text>
+  <text x="376" y="287" fill="#8D95A8">Released 2026-12-12</text>
   <path d="M280 316H640" stroke="#252832"/>
   <text x="280" y="340" fill="#8D95A8">GitHub</text>
   <a href="https://github.com/porentief49/yPdf">
