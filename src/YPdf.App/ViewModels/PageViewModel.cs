@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using YPdf.App.Services;
@@ -38,6 +39,10 @@ public abstract partial class PageViewModel : ViewModelBase {
     public virtual bool IsOutput => false;
 
     public virtual int Rotation => 0;
+
+    public virtual ImmutableArray<PageMarkup> Markups => ImmutableArray<PageMarkup>.Empty;
+
+    public double UnrotatedWidthPoints => Size.Width;
 
     /// <summary>The row this page belongs to (for selection rules).</summary>
     public abstract object Row { get; }
@@ -170,6 +175,8 @@ public sealed partial class OutputPageViewModel : PageViewModel {
 
     public override int Rotation => _entry.Page.Rotation;
 
+    public override ImmutableArray<PageMarkup> Markups => _entry.Markups;
+
     public override bool IsOutput => true;
 
     public override object Row => Owner;
@@ -194,6 +201,7 @@ public sealed partial class OutputPageViewModel : PageViewModel {
 
     internal void Update(OutputPage entry, int position) {
         bool rotated = entry.Page.Rotation != _entry.Page.Rotation;
+        bool markupsChanged = !entry.Markups.SequenceEqual(_entry.Markups);
         _entry = entry;
         if (_position != position) {
             _position = position;
@@ -203,6 +211,10 @@ public sealed partial class OutputPageViewModel : PageViewModel {
 
         if (rotated) {
             OnRotationChanged();
+        }
+
+        if (markupsChanged) {
+            OnPropertyChanged(nameof(Markups));
         }
     }
 }

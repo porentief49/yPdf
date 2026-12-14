@@ -9,6 +9,6 @@ public interface IPdfComposer {
     /// </summary>
     /// <param name="resolve">Returns the source document for a <see cref="PageRef.SourceId"/>.</param>
     /// <param name="progress">Receives the fraction done, from 0 to 1.</param>
-    Task ComposeAsync(IReadOnlyList<PageRef> pages, Func<Guid, SourceDocument> resolve, string targetPath,
+    Task ComposeAsync(IReadOnlyList<OutputPage> pages, Func<Guid, SourceDocument> resolve, string targetPath,
         IProgress<double>? progress, CancellationToken cancellationToken);
 }

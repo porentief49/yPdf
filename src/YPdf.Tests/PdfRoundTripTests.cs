@@ -65,7 +65,8 @@ public sealed class PdfRoundTripTests : IDisposable {
 
         SourceDocument document = await Load(path);
         string target = Path.Combine(_folder.Path, "output.pdf");
-        await new PdfiumComposer().ComposeAsync(document.AllPages().ToList(), _ => document, target, null, CancellationToken.None);
+        await new PdfiumComposer().ComposeAsync(document.AllPages().Select(OutputPage.Create).ToList(), _ => document, target, null,
+            CancellationToken.None);
 
         SourceDocument saved = await Load(target);
         Assert.Equal(document.PageSizes, saved.PageSizes);
@@ -101,7 +102,12 @@ public sealed class PdfRoundTripTests : IDisposable {
         SourceDocument a = await Load(SamplePdf.Create(_folder.Path, "a.pdf", (300, 400), (310, 410)));
         SourceDocument b = await Load(SamplePdf.Create(_folder.Path, "b.pdf", (500, 200)));
         Dictionary<Guid, SourceDocument> documents = new() { [a.Id] = a, [b.Id] = b };
-        PageRef[] pages = [new(b.Id, 0), new(a.Id, 1, 90), new(a.Id, 0), new(a.Id, 1)];
+        OutputPage[] pages = [
+            OutputPage.Create(new PageRef(b.Id, 0)),
+            OutputPage.Create(new PageRef(a.Id, 1, 90)),
+            OutputPage.Create(new PageRef(a.Id, 0)),
+            OutputPage.Create(new PageRef(a.Id, 1)),
+        ];
         string target = Path.Combine(_folder.Path, "output.pdf");
         List<double> progress = new();
 
@@ -120,7 +126,7 @@ public sealed class PdfRoundTripTests : IDisposable {
         string path = SamplePdf.Create(_folder.Path, "a.pdf", (300, 400), (500, 200));
         SourceDocument a = await Load(path);
 
-        await new PdfiumComposer().ComposeAsync([new PageRef(a.Id, 1)], _ => a, path, null, CancellationToken.None);
+        await new PdfiumComposer().ComposeAsync([OutputPage.Create(new PageRef(a.Id, 1))], _ => a, path, null, CancellationToken.None);
 
         SourceDocument saved = await Load(path);
         Assert.Equal([new PageSize(500, 200)], saved.PageSizes);
@@ -131,7 +137,7 @@ public sealed class PdfRoundTripTests : IDisposable {
         SourceDocument a = await Load(SamplePdf.CreateEncryptedUserOwner(_folder.Path, "secret.pdf"), "owner");
         string target = Path.Combine(_folder.Path, "output.pdf");
 
-        await new PdfiumComposer().ComposeAsync([new PageRef(a.Id, 0)], _ => a, target, null, CancellationToken.None);
+        await new PdfiumComposer().ComposeAsync([OutputPage.Create(new PageRef(a.Id, 0))], _ => a, target, null, CancellationToken.None);
 
         Assert.True(File.Exists(target));
     }
@@ -141,9 +147,92 @@ public sealed class PdfRoundTripTests : IDisposable {
         SourceDocument a = await Load(SamplePdf.CreateEncryptedOwnerOnly(_folder.Path, "restricted.pdf"));
         string target = Path.Combine(_folder.Path, "output.pdf");
 
-        await new PdfiumComposer().ComposeAsync([new PageRef(a.Id, 0)], _ => a, target, null, CancellationToken.None);
+        await new PdfiumComposer().ComposeAsync([OutputPage.Create(new PageRef(a.Id, 0))], _ => a, target, null, CancellationToken.None);
 
         Assert.True(File.Exists(target));
+    }
+
+    [Fact]
+    public async Task Compose_WritesMarkupsAsVisibleAnnotations() {
+        SourceDocument a = await Load(SamplePdf.Create(_folder.Path, "a.pdf", (300, 400)));
+        OutputPage page = OutputPage.Create(new PageRef(a.Id, 0)) with {
+            Markups = [
+                new PageMarkup {
+                    Kind = MarkupKind.Box,
+                    X = 0.1, Y = 0.1, Width = 0.3, Height = 0.2,
+                    InkColor = 0xFFFF0000, StrokeWidth = 4,
+                },
+                new PageMarkup {
+                    Kind = MarkupKind.Ellipse,
+                    X = 0.5, Y = 0.1, Width = 0.3, Height = 0.2,
+                    InkColor = 0xFF0000FF, FillColor = 0xFFFFFF00, StrokeWidth = 2,
+                },
+                new PageMarkup {
+                    Kind = MarkupKind.Line,
+                    Points = [new(0.1, 0.4), new(0.8, 0.4)],
+                    InkColor = 0xFF000000, StrokeWidth = 3,
+                },
+                new PageMarkup {
+                    Kind = MarkupKind.Arrow,
+                    Points = [new(0.1, 0.5), new(0.8, 0.6)],
+                    InkColor = 0xFF008000, StrokeWidth = 3,
+                },
+                new PageMarkup {
+                    Kind = MarkupKind.Freehand,
+                    Points = [new(0.1, 0.7), new(0.3, 0.75), new(0.5, 0.72)],
+                    InkColor = 0xFF000000, StrokeWidth = 2,
+                },
+                new PageMarkup {
+                    Kind = MarkupKind.Text,
+                    X = 0.1, Y = 0.82, Width = 0.6, Height = 0.1,
+                    InkColor = 0xFF000000, FontSize = 14, Text = "Hello yPdf",
+                },
+            ],
+        };
+        string target = Path.Combine(_folder.Path, "annotated.pdf");
+
+        await new PdfiumComposer().ComposeAsync([page], _ => a, target, null, CancellationToken.None);
+
+        SourceDocument saved = await Load(target);
+        PageImage rendered = await new PdfiumThumbnailRenderer().RenderAsync(saved, 0, 400, RenderPriority.Visible, CancellationToken.None);
+        bool hasNonWhitePixel = false;
+        for (int i = 0; i < rendered.Pixels.Length; i += 4) {
+            if (rendered.Pixels[i] != 255 || rendered.Pixels[i + 1] != 255 || rendered.Pixels[i + 2] != 255) {
+                hasNonWhitePixel = true;
+                break;
+            }
+        }
+
+        Assert.True(hasNonWhitePixel);
+    }
+
+    [Fact]
+    public async Task Compose_WritesFreeTextAsVisibleAnnotation() {
+        SourceDocument a = await Load(SamplePdf.Create(_folder.Path, "a.pdf", (300, 400)));
+        OutputPage page = OutputPage.Create(new PageRef(a.Id, 0)) with {
+            Markups = [
+                new PageMarkup {
+                    Kind = MarkupKind.Text,
+                    X = 0.1, Y = 0.2, Width = 0.6, Height = 0.15,
+                    InkColor = 0xFF000000, FontSize = 18, Text = "Hello FreeText",
+                },
+            ],
+        };
+        string target = Path.Combine(_folder.Path, "freetext.pdf");
+
+        await new PdfiumComposer().ComposeAsync([page], _ => a, target, null, CancellationToken.None);
+
+        SourceDocument saved = await Load(target);
+        PageImage rendered = await new PdfiumThumbnailRenderer().RenderAsync(saved, 0, 400, RenderPriority.Visible, CancellationToken.None);
+        bool hasNonWhitePixel = false;
+        for (int i = 0; i < rendered.Pixels.Length; i += 4) {
+            if (rendered.Pixels[i] != 255 || rendered.Pixels[i + 1] != 255 || rendered.Pixels[i + 2] != 255) {
+                hasNonWhitePixel = true;
+                break;
+            }
+        }
+
+        Assert.True(hasNonWhitePixel);
     }
 
     private sealed class SyncProgress : IProgress<double> {

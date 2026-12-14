@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:YPdf.App.Controls"
              xmlns:vm="using:YPdf.App.ViewModels"
              x:Class="YPdf.App.Controls.PageThumbnail"
              x:DataType="vm:PageViewModel"
@@ -17,8 +18,11 @@
             <LayoutTransformControl.LayoutTransform>
               <RotateTransform Angle="{Binding Rotation}" />
             </LayoutTransformControl.LayoutTransform>
-            <Image Source="{Binding Thumbnail}" Width="{Binding ImageWidth}" Height="{Binding ImageHeight}"
-                   Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <Panel Width="{Binding ImageWidth}" Height="{Binding ImageHeight}">
+              <Image Source="{Binding Thumbnail}" Width="{Binding ImageWidth}" Height="{Binding ImageHeight}"
+                     Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+              <controls:MarkupOverlay Markups="{Binding Markups}" PageWidthPoints="{Binding UnrotatedWidthPoints}" />
+            </Panel>
           </LayoutTransformControl>
         </Border>
         <PathIcon Data="{StaticResource Icon.Warning}" Width="20" Height="20" Foreground="{StaticResource PageNumber.Text}"

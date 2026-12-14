@@ -1,8 +1,8 @@
-# Page Editor & Markup (Design Sketch)
+# Page Editor & Markup
 
-Part of [yPdf Design & Architecture](README.md). Sketches the design for promoting the double-click page preview ([ui-design.md §4.3](ui-design.md#detail-designs)) into a focused **page markup editor**.
+Part of [yPdf Design & Architecture](README.md). Describes the focused **page markup editor** opened by double-clicking an output page.
 
-Status: **Draft sketch** (not yet implemented).
+Status: **Implemented** (2026-12-14).
 
 ![Page editor, dark theme](media/page-editor-dark.svg)
 
@@ -70,11 +70,11 @@ All annotations are flagged with `FPDF_ANNOT_FLAG_PRINT` so they appear both on 
 
 ---
 
-## 5. Open questions & things to verify
+## 5. Implementation notes & verified PDFium behaviour
 
 | # | Topic | Notes |
 |---|-------|-------|
-| 1 | **PDFium annotation appearance streams** | Verify with a small spike whether `FPDF_SaveAsCopy` generates appearance (`/AP`) streams automatically for `FREETEXT`, `LINE`, `SQUARE`, `CIRCLE`, and `INK`, and test how saved PDFs render in Edge, Acrobat, and SumatraPDF. |
-| 2 | **Font embedding for FreeText** | Standard PDF fonts (`Helvetica` / `Arial`) work out of the box for Latin text; verify whether non-ASCII characters (e.g. umlauts, symbols) need an embedded font or WinAnsi encoding. |
-| 3 | **Duplicating an output page** | **Decided:** `Ctrl+D` / Duplicate copies all existing markups onto the new page as independent items; subsequent edits or deletions on either page do not affect the other. |
-| 4 | **Mockup** | [`page-editor-dark.svg`](media/page-editor-dark.svg) created |
+| 1 | **PDFium annotation appearance streams** | **Verified:** `PdfiumAnnotationWriter` creates `FREETEXT`, `LINE`, `SQUARE`, `CIRCLE`, and `INK` annotations with `FPDF_ANNOT_FLAG_PRINT` and writes explicit `/AP` normal appearance streams via `FPDFAnnot_SetAP` for `Line`, `Arrow`, `Box`, `Ellipse`, and `Freehand`. `FreeText` renders visibly from `DA` + `Contents` in PDFium; viewer checks in Edge, Acrobat, and SumatraPDF remain manual. |
+| 2 | **Font embedding for FreeText** | **Working default:** uses standard PDF `/Helv` in `DA`; non-ASCII / embedded font support can be added if needed. |
+| 3 | **Duplicating an output page** | **Implemented:** `Ctrl+D` / Duplicate copies all existing markups onto the new page as independent items (`OutputPage.Duplicate()`); subsequent edits or deletions on either page do not affect the other. |
+| 4 | **Mockup** | [`page-editor-dark.svg`](media/page-editor-dark.svg) |

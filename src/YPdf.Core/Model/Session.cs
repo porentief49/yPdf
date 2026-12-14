@@ -80,7 +80,9 @@ public sealed class Session {
     /// <returns>The ids of the copies.</returns>
     public IReadOnlyList<Guid> CopyPages(IReadOnlyCollection<Guid> ids, int gapIndex) {
         HashSet<Guid> set = ids.ToHashSet();
-        return InsertPages(gapIndex, State.Output.Where(p => set.Contains(p.Id)).Select(p => p.Page).ToList());
+        List<OutputPage> copies = State.Output.Where(p => set.Contains(p.Id)).Select(p => p.Duplicate()).ToList();
+        Apply(State with { Output = State.Output.InsertRange(Clamp(gapIndex, State.Output.Length), copies) });
+        return copies.Select(p => p.Id).ToList();
     }
 
     /// <summary>Inserts copies of the given output pages right after the last of them.</summary>
@@ -101,6 +103,13 @@ public sealed class Session {
         HashSet<Guid> set = ids.ToHashSet();
         Apply(State with {
             Output = State.Output.Select(p => set.Contains(p.Id) ? p with { Page = p.Page.Rotate(degrees) } : p).ToImmutableArray()
+        });
+    }
+
+    /// <summary>Replaces the markups on the given output page as a single undoable step.</summary>
+    public void SetPageMarkups(Guid id, ImmutableArray<PageMarkup> markups) {
+        Apply(State with {
+            Output = State.Output.Select(p => p.Id == id ? p with { Markups = markups } : p).ToImmutableArray()
         });
     }
 

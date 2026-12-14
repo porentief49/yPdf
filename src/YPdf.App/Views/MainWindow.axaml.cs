@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -268,6 +269,14 @@ public partial class MainWindow : Window, IMainView {
 
     public Task<string?> AskPasswordAsync(string fileName, bool wasWrongPassword) =>
         new PasswordDialog(fileName, wasWrongPassword).ShowDialog<string?>(this);
+
+    public async Task<ImmutableArray<Core.Model.PageMarkup>?> EditPageAsync(Core.Model.OutputPage entry, Core.Model.SourceDocument document,
+        Core.Services.IThumbnailRenderer renderer) {
+        PageEditorViewModel editorVm = new(entry, document);
+        PageEditorWindow dialog = new(editorVm, renderer, this);
+        await dialog.ShowDialog(this);
+        return editorVm.Markups;
+    }
 
     public void ScrollIntoView(SourceCardViewModel card) {
         if (ViewModel is MainViewModel vm) {

@@ -6,7 +6,7 @@ namespace YPdf.Core.Impl;
 
 /// <summary>Builds the output PDF with PDFium by importing the referenced pages on the PDFium worker.</summary>
 public sealed class PdfiumComposer : IPdfComposer {
-    public Task ComposeAsync(IReadOnlyList<PageRef> pages, Func<Guid, SourceDocument> resolve, string targetPath,
+    public Task ComposeAsync(IReadOnlyList<OutputPage> pages, Func<Guid, SourceDocument> resolve, string targetPath,
         IProgress<double>? progress, CancellationToken cancellationToken) =>
         PdfiumWorker.Shared.InvokeAsync(PdfiumWorker.PriorityLoad, worker => {
             worker.Compose(pages, resolve, targetPath, progress, cancellationToken);

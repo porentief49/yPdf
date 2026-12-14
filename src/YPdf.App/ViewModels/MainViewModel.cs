@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -18,6 +19,8 @@ public interface IMainView {
     Task<string?> PickSavePathAsync();
 
     Task<string?> AskPasswordAsync(string fileName, bool wasWrongPassword);
+
+    Task<ImmutableArray<PageMarkup>?> EditPageAsync(OutputPage entry, SourceDocument document, IThumbnailRenderer renderer);
 
     void ScrollIntoView(SourceCardViewModel card);
 }
@@ -487,8 +490,7 @@ public sealed partial class MainViewModel : ViewModelBase {
             }
         });
         try {
-            List<PageRef> pages = Session.State.Output.Select(p => p.Page).ToList();
-            await _composer.ComposeAsync(pages, Session.GetDocument, path, progress, CancellationToken.None);
+            await _composer.ComposeAsync(Session.State.Output, Session.GetDocument, path, progress, CancellationToken.None);
             ShowToast(ToastKind.Success, $"Saved {Path.GetFileName(path)}", path);
         } catch (Exception exception) when (exception is not OperationCanceledException) {
             ShowToast(ToastKind.Error, $"Couldn't save {Path.GetFileName(path)}: {exception.Message}");
@@ -575,8 +577,24 @@ public sealed partial class MainViewModel : ViewModelBase {
     // ---------------------------------------------------------------- preview
 
     public void OpenPreview(PageViewModel page) {
+        if (page is OutputPageViewModel outputPage) {
+            _ = EditOutputPageAsync(outputPage);
+            return;
+        }
+
         Preview = new PreviewViewModel(page);
         _ = LoadPreviewAsync(Preview);
+    }
+
+    private async Task EditOutputPageAsync(OutputPageViewModel outputPage) {
+        if (View is null) {
+            return;
+        }
+
+        ImmutableArray<PageMarkup>? result = await View.EditPageAsync(outputPage.Entry, outputPage.Document, _renderer);
+        if (result is ImmutableArray<PageMarkup> markups) {
+            Session.SetPageMarkups(outputPage.Id, markups);
+        }
     }
 
     [RelayCommand]

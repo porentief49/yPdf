@@ -91,4 +91,65 @@ internal static class PdfiumNative {
 
     [DllImport(_library, EntryPoint = "FPDFPage_SetRotation")]
     public static extern void SetPageRotation(IntPtr page, int rotate);
+
+    public const int AnnotFreeText = 3;
+    public const int AnnotLine = 4;
+    public const int AnnotSquare = 5;
+    public const int AnnotCircle = 6;
+    public const int AnnotInk = 15;
+
+    public const int AnnotFlagPrint = 1 << 2;
+
+    public const int AnnotColorTypeColor = 0;
+    public const int AnnotColorTypeInterior = 1;
+
+    public const int AnnotAppearanceNormal = 0;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RectF {
+        public float Left;
+        public float Top;
+        public float Right;
+        public float Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct PointF {
+        public float X;
+        public float Y;
+    }
+
+    [DllImport(_library, EntryPoint = "FPDFPage_CreateAnnot")]
+    public static extern IntPtr PageCreateAnnot(IntPtr page, int subtype);
+
+    [DllImport(_library, EntryPoint = "FPDFPage_CloseAnnot")]
+    public static extern void PageCloseAnnot(IntPtr annot);
+
+    [DllImport(_library, EntryPoint = "FPDFAnnot_SetFlags")]
+    public static extern int AnnotSetFlags(IntPtr annot, int flags);
+
+    [DllImport(_library, EntryPoint = "FPDFAnnot_SetRect")]
+    public static extern int AnnotSetRect(IntPtr annot, ref RectF rect);
+
+    [DllImport(_library, EntryPoint = "FPDFAnnot_SetColor")]
+    public static extern int AnnotSetColor(IntPtr annot, int type, uint r, uint g, uint b, uint a);
+
+    [DllImport(_library, EntryPoint = "FPDFAnnot_SetBorder")]
+    public static extern int AnnotSetBorder(IntPtr annot, float horizontalRadius, float verticalRadius, float borderWidth);
+
+    [DllImport(_library, EntryPoint = "FPDFAnnot_SetStringValue")]
+    public static extern int AnnotSetStringValue(IntPtr annot, [MarshalAs(UnmanagedType.LPUTF8Str)] string key,
+        [MarshalAs(UnmanagedType.LPWStr)] string value);
+
+    [DllImport(_library, EntryPoint = "FPDFAnnot_SetAP")]
+    public static extern int AnnotSetAP(IntPtr annot, int appearanceMode, [MarshalAs(UnmanagedType.LPWStr)] string? value);
+
+    [DllImport(_library, EntryPoint = "FPDFAnnot_AddInkStroke")]
+    public static extern int AnnotAddInkStroke(IntPtr annot, [In] PointF[] points, nuint pointCount);
+
+    [DllImport(_library, EntryPoint = "FPDFPage_GetMediaBox")]
+    public static extern int PageGetMediaBox(IntPtr page, out float left, out float bottom, out float right, out float top);
+
+    [DllImport(_library, EntryPoint = "FPDFPage_GetCropBox")]
+    public static extern int PageGetCropBox(IntPtr page, out float left, out float bottom, out float right, out float top);
 }

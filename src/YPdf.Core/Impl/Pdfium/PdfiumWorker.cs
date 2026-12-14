@@ -136,7 +136,7 @@ internal sealed class PdfiumWorker {
         }
     }
 
-    public void Compose(IReadOnlyList<PageRef> pages, Func<Guid, SourceDocument> resolve, string targetPath,
+    public void Compose(IReadOnlyList<OutputPage> pages, Func<Guid, SourceDocument> resolve, string targetPath,
         IProgress<double>? progress, CancellationToken cancellationToken) {
         if (pages.Count == 0) {
             throw new InvalidOperationException("There are no pages to save.");
@@ -153,19 +153,26 @@ internal sealed class PdfiumWorker {
         try {
             for (int i = 0; i < pages.Count; i++) {
                 cancellationToken.ThrowIfCancellationRequested();
-                PageRef page = pages[i];
+                OutputPage entry = pages[i];
+                PageRef page = entry.Page;
                 SourceDocument document = resolve(page.SourceId);
                 IntPtr source = GetDocument(document.Id, document.Content, document.Password);
                 if (PdfiumNative.ImportPages(output, source, (page.PageIndex + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), i) == 0) {
                     throw new PdfLoadException($"Page {page.PageIndex + 1} of {document.DisplayName} could not be copied.");
                 }
 
-                if (page.Rotation != 0) {
+                if (page.Rotation != 0 || entry.Markups.Length > 0) {
                     IntPtr destPage = PdfiumNative.LoadPage(output, i);
                     if (destPage != IntPtr.Zero) {
                         try {
                             int current = PdfiumNative.GetPageRotation(destPage);
-                            PdfiumNative.SetPageRotation(destPage, (current + (page.Rotation / 90)) & 3);
+                            if (entry.Markups.Length > 0) {
+                                PdfiumAnnotationWriter.WriteAnnotations(destPage, entry.Markups, current);
+                            }
+
+                            if (page.Rotation != 0) {
+                                PdfiumNative.SetPageRotation(destPage, (current + (page.Rotation / 90)) & 3);
+                            }
                         } finally {
                             PdfiumNative.ClosePage(destPage);
                         }

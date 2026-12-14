@@ -1,0 +1,277 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:YPdf.App.Controls"
+        xmlns:vm="using:YPdf.App.ViewModels"
+        x:Class="YPdf.App.Views.PageEditorWindow"
+        x:DataType="vm:PageEditorViewModel"
+        Title="Edit Page" Icon="/Assets/yPdf.ico"
+        CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="48"
+        WindowDecorationsTheme="{StaticResource YPdfPageEditorWindowDecorations}"
+        Background="{DynamicResource Surface.Workspace}">
+  <Window.Styles>
+    <Style Selector="Button.editorTool">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="(WindowDecorationProperties.ElementRole)" Value="User" />
+    </Style>
+    <Style Selector="Button.editorTool PathIcon">
+      <Setter Property="Width" Value="15" />
+      <Setter Property="Height" Value="15" />
+      <Setter Property="Foreground" Value="{DynamicResource Icon}" />
+    </Style>
+    <Style Selector="Button.editorTool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Surface.Hover}" />
+    </Style>
+    <Style Selector="Button.editorTool.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Accent.Subtle}" />
+    </Style>
+    <Style Selector="Button.editorTool.active PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource Accent.Text}" />
+    </Style>
+    <Style Selector="Button.stylePill">
+      <Setter Property="Background" Value="{DynamicResource Surface.Card}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Surface.CardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource Text.Primary}" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="(WindowDecorationProperties.ElementRole)" Value="User" />
+    </Style>
+    <Style Selector="Button.stylePill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Surface.Hover}" />
+    </Style>
+    <Style Selector="Button.colorTrigger">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4,4" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="(WindowDecorationProperties.ElementRole)" Value="User" />
+    </Style>
+    <Style Selector="Button.colorTrigger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Surface.Hover}" />
+    </Style>
+    <Style Selector="Button.swatchBtn">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Surface.CardBorder}" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="48,*">
+    <!-- Toolbar = drag bar -->
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="12,0"
+          Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+        <Button Classes="editorTool" Classes.active="{Binding IsSelectTool}"
+                Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Select}"
+                ToolTip.Tip="Select (V)">
+          <PathIcon Data="{StaticResource Icon.ToolSelect}" />
+        </Button>
+        <Button Classes="editorTool" Classes.active="{Binding IsTextTool}"
+                Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Text}"
+                ToolTip.Tip="Text (T)">
+          <PathIcon Data="{StaticResource Icon.ToolText}" />
+        </Button>
+        <Button Classes="editorTool" Classes.active="{Binding IsLineTool}"
+                Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Line}"
+                ToolTip.Tip="Line (L)">
+          <PathIcon Data="{StaticResource Icon.ToolLine}" />
+        </Button>
+        <Button Classes="editorTool" Classes.active="{Binding IsArrowTool}"
+                Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Arrow}"
+                ToolTip.Tip="Arrow (A)">
+          <PathIcon Data="{StaticResource Icon.ToolArrow}" />
+        </Button>
+        <Button Classes="editorTool" Classes.active="{Binding IsBoxTool}"
+                Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Box}"
+                ToolTip.Tip="Box (R)">
+          <PathIcon Data="{StaticResource Icon.ToolBox}" />
+        </Button>
+        <Button Classes="editorTool" Classes.active="{Binding IsEllipseTool}"
+                Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Ellipse}"
+                ToolTip.Tip="Ellipse (E)">
+          <PathIcon Data="{StaticResource Icon.ToolEllipse}" />
+        </Button>
+        <Button Classes="editorTool" Classes.active="{Binding IsFreehandTool}"
+                Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Freehand}"
+                ToolTip.Tip="Freehand (P)">
+          <PathIcon Data="{StaticResource Icon.ToolFreehand}" />
+        </Button>
+
+        <Border Width="1" Height="20" Background="{DynamicResource Divider}" Margin="6,0" />
+
+        <!-- Ink colour -->
+        <Button Classes="colorTrigger" ToolTip.Tip="Ink colour">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="Ink" Classes="muted" VerticalAlignment="Center" />
+            <Border Width="16" Height="16" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{DynamicResource Text.Muted}" Background="{Binding InkBrush}" />
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <ItemsControl ItemsSource="{x:Static vm:PageEditorViewModel.InkSwatches}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel MaxWidth="120" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ColorSwatch">
+                    <Button Classes="swatchBtn" Margin="2" Background="{Binding Brush}"
+                            ToolTip.Tip="{Binding Name}" Click="OnInkSwatchClick" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+
+        <!-- Fill colour -->
+        <Button Classes="colorTrigger" ToolTip.Tip="Fill colour">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="Fill" Classes="muted" VerticalAlignment="Center" />
+            <Border Width="16" Height="16" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{DynamicResource Text.Muted}" Background="{Binding FillBrush}" ClipToBounds="True">
+              <Path Data="M2,14 L14,2" Stroke="{DynamicResource Status.Error}" StrokeThickness="1.3"
+                    IsVisible="{Binding IsFillTransparent}" />
+            </Border>
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <ItemsControl ItemsSource="{x:Static vm:PageEditorViewModel.FillSwatches}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel MaxWidth="120" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ColorSwatch">
+                    <Button Classes="swatchBtn" Margin="2" Background="{Binding Brush}"
+                            ToolTip.Tip="{Binding Name}" Click="OnFillSwatchClick" ClipToBounds="True">
+                      <Path Data="M3,19 L19,3" Stroke="{DynamicResource Status.Error}" StrokeThickness="1.5"
+                            IsVisible="{Binding IsTransparent}" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+
+        <!-- Stroke width -->
+        <Button Classes="stylePill" Margin="4,0,0,0" ToolTip.Tip="Stroke width">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Border Width="14" Height="{Binding StrokeWidth}" Background="{DynamicResource Text.Primary}"
+                    CornerRadius="1" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding StrokeWidthText}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <ItemsControl ItemsSource="{x:Static vm:PageEditorViewModel.StrokeWidths}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:Double">
+                    <Button Classes="tool" HorizontalAlignment="Stretch" Click="OnStrokeWidthClick">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="18" Height="{Binding}" Background="{DynamicResource Text.Primary}"
+                                CornerRadius="1" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding StringFormat='{}{0:0} pt'}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+
+        <!-- Font & size -->
+        <Button Classes="stylePill" Margin="4,0,0,0" ToolTip.Tip="Font &amp; size">
+          <TextBlock Text="{Binding FontLabel}" VerticalAlignment="Center" />
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel Spacing="8" MinWidth="160">
+                <ItemsControl ItemsSource="{x:Static vm:PageEditorViewModel.FontFamilies}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Button Classes="tool" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                              Click="OnFontFamilyClick">
+                        <TextBlock Text="{Binding}" FontFamily="{Binding}" />
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Height="1" Background="{DynamicResource Divider}" />
+                <WrapPanel MaxWidth="160">
+                  <ItemsControl ItemsSource="{x:Static vm:PageEditorViewModel.FontSizes}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel MaxWidth="160" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:Double">
+                        <Button Classes="tool" Width="36" Height="26" Padding="0"
+                                HorizontalContentAlignment="Center" Click="OnFontSizeClick">
+                          <TextBlock Text="{Binding StringFormat='{}{0:0}'}" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </WrapPanel>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+
+      <Button Grid.Column="2" Classes="primary" Click="OnDoneClick" ToolTip.Tip="Done (Esc)">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <PathIcon Data="{StaticResource Icon.Done}" Foreground="White" />
+          <TextBlock Text="Done" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <!-- Page Canvas -->
+    <Border Grid.Row="1" Margin="12,0,12,12" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="Black" CornerRadius="2" BoxShadow="{DynamicResource Shadow.Page}">
+      <Panel Name="PageSurface" Opacity="{DynamicResource Page.Opacity}">
+        <Border Background="White" CornerRadius="2" ClipToBounds="True">
+          <Panel>
+            <LayoutTransformControl HorizontalAlignment="Center" VerticalAlignment="Center">
+              <LayoutTransformControl.LayoutTransform>
+                <RotateTransform Angle="{Binding Rotation}" />
+              </LayoutTransformControl.LayoutTransform>
+              <Panel Name="UnrotatedSurface">
+                <Image Source="{Binding PageImage}" Stretch="Fill"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <controls:MarkupOverlay Name="Overlay"
+                                        Markups="{Binding Markups}"
+                                        PageWidthPoints="{Binding UnrotatedWidthPoints}"
+                                        SelectedMarkupId="{Binding SelectedMarkupId}"
+                                        EditingMarkupId="{Binding EditingMarkupId}" />
+              </Panel>
+            </LayoutTransformControl>
+            <Canvas Name="InteractionCanvas" Background="Transparent" />
+          </Panel>
+        </Border>
+      </Panel>
+    </Border>
+  </Grid>
+</Window>

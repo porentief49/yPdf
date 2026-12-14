@@ -225,4 +225,43 @@ public class SessionTests {
 
         Assert.Equal(3, raised);
     }
+
+    [Fact]
+    public void SetPageMarkups_UpdatesPageAndSupportsUndoRedo() {
+        Session session = WithOutput(out _);
+        Guid pageId = session.State.Output[0].Id;
+        PageMarkup box = new() { Kind = MarkupKind.Box, X = 0.1, Y = 0.2, Width = 0.3, Height = 0.4 };
+
+        session.SetPageMarkups(pageId, [box]);
+
+        Assert.Equal([box], session.State.Output[0].Markups.ToArray());
+        Assert.True(session.CanUndo);
+
+        // Setting the exact same markups is a no-op and does not add an undo step.
+        session.SetPageMarkups(pageId, [box]);
+        Assert.True(session.Undo());
+        Assert.Empty(session.State.Output[0].Markups);
+        Assert.True(session.Redo());
+        Assert.Equal([box], session.State.Output[0].Markups.ToArray());
+    }
+
+    [Fact]
+    public void DuplicatePages_CopiesMarkupsIndependently() {
+        Session session = WithOutput(out _);
+        Guid originalId = session.State.Output[1].Id;
+        PageMarkup note = new() { Kind = MarkupKind.Text, X = 0.2, Y = 0.2, Width = 0.4, Height = 0.1, Text = "Note" };
+        session.SetPageMarkups(originalId, [note]);
+
+        IReadOnlyList<Guid> copies = session.DuplicatePages([originalId]);
+
+        Assert.Single(copies);
+        Assert.Equal(6, session.State.Output.Length);
+        Assert.Equal("Note", session.State.Output[2].Markups[0].Text);
+        Assert.NotEqual(note.Id, session.State.Output[2].Markups[0].Id);
+
+        // Modifying the copy's markups does not affect the original.
+        session.SetPageMarkups(copies[0], []);
+        Assert.Single(session.State.Output[1].Markups);
+        Assert.Empty(session.State.Output[2].Markups);
+    }
 }
