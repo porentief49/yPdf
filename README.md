@@ -1,6 +1,6 @@
 # yPdf
 
-A fast, lightweight Windows desktop tool to **merge, remove, and rearrange PDF pages** by drag & drop.
+A fast, lightweight Windows desktop tool to **merge, remove, rearrange, rotate, and mark up PDF pages** by drag & drop.
 
 ![yPdf main window](media/screenshot.png)
 
@@ -34,8 +34,9 @@ yPdf works like a film-strip editor: your **output document** is the row at the 
   - **Rotate left / right** (`Ctrl+L` / `Ctrl+R`)
   - **Duplicate** (`Ctrl+D`)
   - **Delete** (`Del`)
-- **Full-size preview:** double-click any page (in the output or a source) to open a large preview. Use `←` / `→` to step through pages in that row, or press `Esc` / click to close.
-- **Undo & redo:** every change to the output or source list can be undone (`Ctrl+Z`) and redone (`Ctrl+Y` / `Ctrl+Shift+Z`).
+- **Mark up output pages:** double-click any **output page** to open the focused Page Editor window and add **text** (with standard PDF fonts, Bold/Italic/Underline), **lines**, **arrows**, **boxes**, **ellipses**, or **freehand** strokes with custom RGB + transparency colours. Markups are saved as standard PDF annotations.
+- **Full-size preview:** double-click any **source page** to open a large read-only preview. Use `←` / `→` to step through pages in that card, or press `Esc` / click to close.
+- **Undo & redo:** every change to the output, page markups, or source list can be undone (`Ctrl+Z`) and redone (`Ctrl+Y` / `Ctrl+Shift+Z`).
 
 ### 4. Zoom and themes
 
@@ -64,6 +65,15 @@ yPdf works like a film-strip editor: your **output document** is the row at the 
 | `Ctrl+S` | Save PDF… |
 | `Ctrl` + wheel / `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Zoom in / out / reset |
 | `Esc` | Clear selection or cancel drag |
+
+---
+
+## Installation & SmartScreen
+
+Download either the installer (`yPdf-vN-win-Setup.exe`) or the portable archive (`yPdf-vN-win-x64-portable.zip`) from the [Releases](https://github.com/porentief49/yPdf/releases) page.
+
+- **Runtime:** yPdf is framework-dependent and requires the **.NET 10 Desktop Runtime** on Windows (the installer prompts to install it automatically if missing).
+- **Windows SmartScreen:** releases are currently unsigned, so Windows may show *"Windows protected your PC"* on first launch—click **More info → Run anyway** to proceed.
 
 ---
 
