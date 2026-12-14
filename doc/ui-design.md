@@ -180,7 +180,7 @@ Icon exploration and perspective correction studies:
 
 ![About window and toolbar button, dark theme](media/about-window-dark.svg)
 
-The **?** button is the last toolbar action, before the window caption controls. The About window places the app icon on the left and a larger app name, brief description, installed version, and release date (`yyyy-MM-dd`) on the right, with labelled links to the GitHub repository and MIT license below. The release date is the package build date; if it is unavailable, the window says so. The title-bar **×** closes the window; there is no separate Close button. The version and date in the mockup are examples.
+The unframed **?** button is the last toolbar action, before the window caption controls. The About window places the app icon on the left and a larger app name, brief description, installed version, and release date (`yyyy-MM-dd`) on the right, with labelled links to the GitHub repository and MIT license below. The release date is the package build date; if it is unavailable, the window says so. The title-bar **×** closes the window; there is no separate Close button. The version and date in the mockup are examples.
 
 ---
 

@@ -107,11 +107,9 @@
             <Button Classes="tool" Margin="8,0,0,0" Click="OnAboutClick" ToolTip.Tip="About yPdf"
                     AutomationProperties.Name="About yPdf">
               <Canvas Width="16" Height="16">
-                <Ellipse Canvas.Left="1" Canvas.Top="1" Width="14" Height="14"
-                         Stroke="{DynamicResource Icon}" StrokeThickness="1.2" />
-                <Path Data="M 5.7,5.5 C 5.7,3.8 7,3 8.2,3 C 9.7,3 10.6,3.9 10.6,5.3 C 10.6,7.1 8,7.3 8,9"
+                <Path Data="M 4.55,5.45 C 4.55,2.9 6.5,1.7 8.3,1.7 C 10.55,1.7 11.9,3.05 11.9,5.15 C 11.9,7.85 8,8.15 8,10.7"
                       Stroke="{DynamicResource Icon}" StrokeThickness="1.2" StrokeLineCap="Round" />
-                <Ellipse Canvas.Left="7.3" Canvas.Top="11" Width="1.4" Height="1.4" Fill="{DynamicResource Icon}" />
+                <Ellipse Canvas.Left="7.2" Canvas.Top="12.7" Width="1.6" Height="1.6" Fill="{DynamicResource Icon}" />
               </Canvas>
             </Button>
           </StackPanel>
