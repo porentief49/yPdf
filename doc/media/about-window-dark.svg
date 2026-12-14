@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560" fill="none">
-  <title>yPdf About window proposal</title>
+  <title>yPdf About window</title>
   <desc>A dark About window with the app icon, example version and release date, and links to GitHub and the MIT license. A question-mark button sits at the right of the toolbar, before the window controls.</desc>
   <defs>
     <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7C74FF"/><stop offset="1" stop-color="#5146D8"/></linearGradient>

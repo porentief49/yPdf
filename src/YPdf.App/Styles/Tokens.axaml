@@ -81,6 +81,7 @@
   <!-- Font sizes from doc/visual-language.md. -->
   <x:Double x:Key="FontSize.Body">12</x:Double>
   <x:Double x:Key="FontSize.Caption">10</x:Double>
+  <x:Double x:Key="FontSize.AboutTitle">18</x:Double>
   <FontFamily x:Key="Font.Ui">Segoe UI</FontFamily>
   <FontFamily x:Key="Font.Caption">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 </ResourceDictionary>

@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\YPdf.App\YPdf.App.csproj" />
     <ProjectReference Include="..\YPdf.Core\YPdf.Core.csproj" />
   </ItemGroup>
 

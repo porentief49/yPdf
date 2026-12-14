@@ -25,7 +25,7 @@
 </g>
 <text x="86" y="86" font-size="12" font-weight="600" fill="#1F2633" >yPdf</text>
 <text x="121.44" y="86" font-size="12" fill="#6E778C" >8 pages</text>
-<g transform="translate(-138 0)">
+<g transform="translate(-178 0)">
 <path d="M7 1.5V12.5 M1.5 7H12.5" stroke="#5146D8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(537.32 74)"/>
 <text x="557.32" y="85.5" font-size="12" font-weight="600" fill="#1F2633" >Add PDFs</text>
 <path d="M3 1.5V4.5L7 8.5L11 4.5V1.5 M7 8.5V12.5 M4.8 10.3L7 12.5L9.2 10.3" stroke="#6A7488" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(626.2 74)"/>
@@ -49,6 +49,7 @@
 <path d="M1311 73.5V83.5 M1307 79.5L1311 83.5L1315 79.5 M1304.5 82V88H1317.5V82" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 <text x="1323" y="85.5" font-size="12" font-weight="600" fill="#FFFFFF" >Save PDF…</text>
 </g>
+<circle cx="1242" cy="81" r="7" stroke="#6A7488" stroke-width="1.2"/><text x="1242" y="85" text-anchor="middle" font-size="12" fill="#6A7488">?</text>
 <g transform="translate(56 117) scale(1.1429)" filter="url(#pageShadow)"><rect width="91" height="129" rx="2" fill="#FFFFFF" stroke="#DDE2EB" stroke-width="0.88"/><path d="M2 0H89A2 2 0 0 1 91 2V30H0V2A2 2 0 0 1 2 0Z" fill="#6B63E8"/><rect x="11" y="44" width="56" height="5" rx="2" fill="#303B53" /><rect x="11" y="54" width="38" height="3" rx="1.5" fill="#9AA3B5" /><rect x="11" y="98" width="30" height="2" rx="1" fill="#D5DAE4" /><rect x="11" y="103" width="24" height="2" rx="1" fill="#D5DAE4" /><rect x="11" y="111" width="26" height="2" rx="1" fill="#D5DAE4" /></g>
 <rect x="144.4" y="246.429" width="12.6" height="16" rx="2" fill="#FFFFFF"/><text x="154" y="258.429" font-size="12" fill="#7A8194" text-anchor="end" >1</text>
 <text x="108" y="283" font-size="10" fill="#6E778C" text-anchor="middle" >Q3-Report (1)</text>

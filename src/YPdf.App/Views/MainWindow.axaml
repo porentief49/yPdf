@@ -104,6 +104,16 @@
                 <TextBlock Text="{Binding SaveButtonText}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
+            <Button Classes="tool" Margin="8,0,0,0" Click="OnAboutClick" ToolTip.Tip="About yPdf"
+                    AutomationProperties.Name="About yPdf">
+              <Canvas Width="16" Height="16">
+                <Ellipse Canvas.Left="1" Canvas.Top="1" Width="14" Height="14"
+                         Stroke="{DynamicResource Icon}" StrokeThickness="1.2" />
+                <Path Data="M 5.7,5.5 C 5.7,3.8 7,3 8.2,3 C 9.7,3 10.6,3.9 10.6,5.3 C 10.6,7.1 8,7.3 8,9"
+                      Stroke="{DynamicResource Icon}" StrokeThickness="1.2" StrokeLineCap="Round" />
+                <Ellipse Canvas.Left="7.3" Canvas.Top="11" Width="1.4" Height="1.4" Fill="{DynamicResource Icon}" />
+              </Canvas>
+            </Button>
           </StackPanel>
         </DockPanel>
       </Border>

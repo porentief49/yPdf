@@ -107,4 +107,11 @@
       <Setter Property="IsVisible" Value="False" />
     </Style>
   </ControlTheme>
+
+  <ControlTheme x:Key="YPdfAboutWindowDecorations" TargetType="WindowDrawnDecorations"
+                BasedOn="{StaticResource YPdfWindowDecorations}">
+    <Style Selector="^ /template/ Button#PART_MinimizeButton, ^ /template/ Button#PART_MaximizeButton">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </ControlTheme>
 </ResourceDictionary>

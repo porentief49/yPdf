@@ -46,11 +46,11 @@ src/
 │       ├── PdfiumThumbnailRenderer.cs
 │       └── Pdfium/            # PdfiumNative (P/Invoke), PdfiumWorker (single PDFium thread)
 ├── YPdf.App/                  # Avalonia app (assembly & product name: yPdf)
-│   ├── Views/                 # MainWindow (+ IMainView), PasswordDialog
+│   ├── Views/                 # MainWindow (+ IMainView), PasswordDialog, AboutWindow
 │   ├── ViewModels/            # MainViewModel, PageViewModel, SourceCardViewModel
 │   ├── Controls/              # PageThumbnail, StripScrollViewer (edge fade), MiddleTrimmedText, PathLinePanel
 │   ├── Behaviors/             # DragController (clicks, selection, internal drags, markers, auto-scroll)
-│   ├── Services/              # ThumbnailCache, Settings (settings.json), Shell (open / show in folder)
+│   ├── Services/              # ThumbnailCache, Settings (settings.json), Shell, ReleaseInfo
 │   ├── Platform/Windows/      # VirtualFileDropReader
 │   ├── Styles/                # Tokens, Icons, AppIcon, WindowDecorations, AppStyles
 │   └── Assets/                # yPdf.ico

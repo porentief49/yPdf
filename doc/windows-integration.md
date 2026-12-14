@@ -11,6 +11,7 @@ Behaviour: [ui-design.md § Main window](ui-design.md#layout).
 - The window extends its client area into the title bar: `ExtendClientAreaToDecorationsHint="True"`, `ExtendClientAreaTitleBarHeightHint="48"`. The toolbar is laid out in that 48 px band.
 - **As built (Avalonia 12):** handled natively without a window-procedure hook. A custom `WindowDecorationsTheme` (`Styles/WindowDecorations.axaml`, `YPdfWindowDecorations`) keeps only the three caption buttons (46 × 48 px, Segoe Fluent Icons glyphs) and drops Avalonia's title text and full-screen button.
 - Hit-testing comes from `WindowDecorationProperties.ElementRole`: the toolbar background is `TitleBar`, toolbar buttons are `User`, and the caption buttons are `MinimizeButton` / `MaximizeButton` / `CloseButton`.
+- The About window uses the same decorations with only the close button visible, and supplies its own title in the draggable title-bar area.
 - **Verified** by sending `WM_NCHITTEST` to the running window: empty toolbar space and the *yPdf* label → `HTCAPTION`, toolbar buttons → `HTCLIENT`, caption buttons → `HTMINBUTTON` / `HTMAXBUTTON` / `HTCLOSE` (`HTMAXBUTTON` enables the Windows 11 snap layouts flyout).
 
 ---

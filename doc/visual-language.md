@@ -46,19 +46,20 @@ Rendered page thumbnails are not recoloured. In light mode they are shown unchan
 
 Font: **Segoe UI** (the Windows system font).
 
-The app uses exactly **two font sizes**, each with one purpose. Hierarchy within a size comes from weight and colour (`Text.Primary` / `Text.Secondary` / `Text.Muted` / `Accent.Text`), not from more sizes.
+The app uses **two main font sizes**, each with one purpose. Hierarchy within a size comes from weight and colour (`Text.Primary` / `Text.Secondary` / `Text.Muted` / `Accent.Text`). The About window app name is the one larger-size exception.
 
 | Role | Size | Weights | Purpose | Used for |
 |------|------|---------|---------|----------|
 | **Body** | 12 | Regular, Semibold; Bold italic only for "used" page numbers | Everything that controls the app or identifies a document | *yPdf* label (semibold), toolbar labels, *Save PDF…*, page count, source path (file name semibold) and `n pages · size`, drop tile text, toasts, zoom overlay, tooltips, page numbers inside the pages (output and sources) |
 | **Caption** | 10 | Regular; Bold for the drag badge | Small labels outside a page thumbnail | Origin under output pages `Q3-Report (1)`, count badge on the drag ghost |
+| **About title** | 18 | Semibold | App name in the About window | *yPdf* |
 
 Rules:
 - A new text element picks its role by purpose, never by "it needs to be a bit smaller/bigger".
 - Semibold marks the important part of a line (button labels, file name). Bold is only used for the "used in output" page numbers and the drag badge.
 - Text does not scale with the zoom level, including page numbers inside the pages and captions; only thumbnails do.
-- There are no headings with a bigger size; *yPdf* is Body semibold, like other labels that matter.
-- The two sizes are tokens (`FontSize.Body`, `FontSize.Caption`); the UI never uses a literal font size.
+- The toolbar *yPdf* label is Body semibold; only the About window uses the larger app name.
+- The sizes are tokens (`FontSize.Body`, `FontSize.Caption`, `FontSize.AboutTitle`); the UI never uses a literal font size.
 
 ---
 

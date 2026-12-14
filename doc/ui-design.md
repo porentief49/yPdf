@@ -87,7 +87,7 @@ Both themes show the same state: four source PDFs loaded, 8 pages in the output,
 
 ### Output (top)
 
-- **Toolbar:** left has app icon, *yPdf* label, and muted page count (`8 pages`). Right has grouped borderless icon + label items: *+ Add PDFs*, *Merge all* | *Rotate left*, *Rotate right*, *Duplicate*, *Delete* | *Undo*, *Redo* | **Save PDF…** (primary button). Disabled items render at 40 % opacity. On narrow windows (min 800 × 500 px; first launch 1280 × 800 px centred), all items except *Save PDF…* collapse to icon-only.
+- **Toolbar:** left has app icon, *yPdf* label, and muted page count (`8 pages`). Right has grouped borderless icon + label items: *+ Add PDFs*, *Merge all* | *Rotate left*, *Rotate right*, *Duplicate*, *Delete* | *Undo*, *Redo* | **Save PDF…** (primary button) | **?** (About). Disabled items render at 40 % opacity. On narrow windows (min 800 × 500 px; first launch 1280 × 800 px centred), all items except *Save PDF…* collapse to icon-only.
 - **Save PDF… (`Ctrl+S`):** always opens the save dialog starting in **Desktop** with filename **`output.pdf`**. Shows `Saving… 42 %` with a spinner on large outputs, then a bottom-centre toast (`✓ Saved output.pdf` with *Open* and *Show in folder* links, auto-hiding after ~6 s). Errors stay until dismissed.
 - **Output row:** 104 px wide thumbnails (at 100 % zoom) with bottom-right output position (`PageNumber.Text` on a `Paper`-coloured backing box), centred origin label below (`Q3-Report (1)`, filename end-truncated if needed), four hover action buttons at the top of the page, and a dashed **drop tile** at the end.
 
@@ -153,7 +153,7 @@ Every change to the output and source list is undoable (`Ctrl+Z` / `Ctrl+Y`); se
 | 4.4 | Errors (password prompt, broken/missing files, non-PDF drops, save errors) | – | Working default, to design |
 | 4.5 | *Saved* toast and save progress | – | Working default, to design |
 | 4.6 | App icon (taskbar, Alt+Tab, Explorer) | [`app-icon.svg`](media/app-icon.svg) | Done |
-| 4.7 | About window and toolbar button | [`about-window-dark.svg`](media/about-window-dark.svg) | Proposal |
+| 4.7 | About window and toolbar button | [`about-window-dark.svg`](media/about-window-dark.svg) | Done |
 
 Working defaults currently implemented:
 - **4.1 Empty state:** output shows only the drop tile; sources area shows a document icon, *Drop PDF files here*, and *or use + Add PDFs (Ctrl+O)*.
@@ -176,11 +176,11 @@ Icon exploration and perspective correction studies:
 
 ![App icon: Layers, perspective correction](media/app-icon-layers.svg)
 
-### 4.7 About window proposal
+### 4.7 About window
 
 ![About window and toolbar button, dark theme](media/about-window-dark.svg)
 
-The proposed **?** button is the last toolbar action, before the window caption controls. The About window places the app icon on the left and a larger app name, brief description, installed version, and release date (`yyyy-MM-dd`) on the right, with labelled links to the GitHub repository and MIT license below. The larger app name is a proposed exception to the two-size typography rule. The title-bar **×** closes the window; there is no separate Close button. The version and date in the mockup are examples; this is a design proposal, not an implemented feature.
+The **?** button is the last toolbar action, before the window caption controls. The About window places the app icon on the left and a larger app name, brief description, installed version, and release date (`yyyy-MM-dd`) on the right, with labelled links to the GitHub repository and MIT license below. The release date is the package build date; if it is unavailable, the window says so. The title-bar **×** closes the window; there is no separate Close button. The version and date in the mockup are examples.
 
 ---
 

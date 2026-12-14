@@ -79,6 +79,7 @@ try {
     $next = $maxVersion + 1
     $tagName = "v$next"
     $assemblyVersion = "$next.0.0"
+    $releaseDate = (Get-Date).ToString('yyyy-MM-dd', [System.Globalization.CultureInfo]::InvariantCulture)
     Write-Host "Preparing release $tagName (version $assemblyVersion)..."
 
     $releaseRoot = Join-Path $env:TEMP 'yPdf-release'
@@ -89,7 +90,7 @@ try {
     New-Item -ItemType Directory -Force $stageDir, $vpkOutDir | Out-Null
 
     Write-Host 'Publishing framework-dependent win-x64...'
-    dotnet publish $appProject -c Release -r win-x64 --self-contained false -p:Version=$assemblyVersion -o $stageDir --nologo -v q
+    dotnet publish $appProject -c Release -r win-x64 --self-contained false -p:Version=$assemblyVersion -p:ReleaseDate=$releaseDate -o $stageDir --nologo -v q
     if ($LASTEXITCODE -ne 0) { Fail 'dotnet publish failed.' }
 
     Copy-Item (Join-Path $root 'LICENSE') $stageDir

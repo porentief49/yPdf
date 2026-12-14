@@ -179,6 +179,19 @@
     <Setter Property="Foreground" Value="{DynamicResource Accent.Text}" />
   </Style>
 
+  <Style Selector="Button.aboutLink">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource Text.Primary}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.aboutLink:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Surface.Hover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Text.Primary}" />
+  </Style>
+
   <!-- Source cards -->
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource Surface.Card}" />

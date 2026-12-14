@@ -13,7 +13,7 @@ using YPdf.App.ViewModels;
 namespace YPdf.App.Views;
 
 public partial class MainWindow : Window, IMainView {
-    private const double _compactWidth = 1120;
+    private const double _compactWidth = 1160;
 
     private readonly AppSettings _settings;
     private readonly DragController _drag;
@@ -41,6 +41,10 @@ public partial class MainWindow : Window, IMainView {
     }
 
     public MainViewModel? ViewModel => DataContext as MainViewModel;
+
+    private async void OnAboutClick(object? sender, RoutedEventArgs e) {
+        await new AboutWindow().ShowDialog(this);
+    }
 
     internal Panel OutputAreaPanel => OutputArea;
 
