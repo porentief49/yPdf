@@ -378,6 +378,9 @@ public partial class PageEditorWindow : Window {
             FillColor = vm.FillColor,
             FontFamily = vm.FontFamily,
             FontSize = vm.FontSize,
+            IsBold = vm.IsBold,
+            IsItalic = vm.IsItalic,
+            IsUnderline = vm.IsUnderline,
             Text = string.Empty,
             TextRotation = PageRef.NormalizeRotation(-vm.Rotation),
         };
@@ -397,16 +400,21 @@ public partial class PageEditorWindow : Window {
             Text = markup.Text,
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
-            FontFamily = new FontFamily(markup.FontFamily),
+            FontFamily = MarkupOverlay.ResolveDisplayFont(markup.FontFamily),
             FontSize = Math.Max(10, markup.FontSize * scale),
+            FontWeight = markup.IsBold ? FontWeight.Bold : FontWeight.Normal,
+            FontStyle = markup.IsItalic ? FontStyle.Italic : FontStyle.Normal,
             Foreground = new SolidColorBrush(Color.FromUInt32(markup.InkColor)),
-            Background = (markup.FillColor >> 24) != 0 ? new SolidColorBrush(Color.FromUInt32(markup.FillColor)) : Brushes.Transparent,
+            Background = (markup.FillColor >> 24) != 0
+                ? new SolidColorBrush(Color.FromUInt32(markup.FillColor))
+                : new SolidColorBrush(Color.FromArgb(38, 255, 255, 255)),
             BorderBrush = new SolidColorBrush(Color.Parse("#7C74FF")),
             BorderThickness = new Thickness(1.5),
             Padding = new Thickness(2),
             Width = Math.Max(60, viewRect.Width),
             MinHeight = Math.Max(28, viewRect.Height),
         };
+        box.Classes.Add("inlineMarkup");
 
         Canvas.SetLeft(box, viewRect.X);
         Canvas.SetTop(box, viewRect.Y);

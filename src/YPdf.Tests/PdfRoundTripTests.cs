@@ -214,7 +214,9 @@ public sealed class PdfRoundTripTests : IDisposable {
                 new PageMarkup {
                     Kind = MarkupKind.Text,
                     X = 0.1, Y = 0.2, Width = 0.6, Height = 0.15,
-                    InkColor = 0xFF000000, FontSize = 18, Text = "Hello FreeText",
+                    InkColor = 0xFF0000FF, FillColor = 0x40FFFF00, FontSize = 18,
+                    IsBold = true, IsItalic = true, IsUnderline = true,
+                    Text = "Hello FreeText",
                 },
             ],
         };
@@ -224,15 +226,91 @@ public sealed class PdfRoundTripTests : IDisposable {
 
         SourceDocument saved = await Load(target);
         PageImage rendered = await new PdfiumThumbnailRenderer().RenderAsync(saved, 0, 400, RenderPriority.Visible, CancellationToken.None);
-        bool hasNonWhitePixel = false;
+        bool hasOpaqueBlueText = false;
+        bool hasSemiTransparentYellowFill = false;
         for (int i = 0; i < rendered.Pixels.Length; i += 4) {
-            if (rendered.Pixels[i] != 255 || rendered.Pixels[i + 1] != 255 || rendered.Pixels[i + 2] != 255) {
-                hasNonWhitePixel = true;
-                break;
+            byte b = rendered.Pixels[i];
+            byte g = rendered.Pixels[i + 1];
+            byte r = rendered.Pixels[i + 2];
+            if (b > 200 && r < 50 && g < 50) {
+                hasOpaqueBlueText = true;
+            }
+
+            if (r == 255 && g == 255 && b is >= 150 and <= 220) {
+                hasSemiTransparentYellowFill = true;
             }
         }
 
-        Assert.True(hasNonWhitePixel);
+        Assert.True(hasOpaqueBlueText);
+        Assert.True(hasSemiTransparentYellowFill);
+    }
+
+    [Fact]
+    public async Task Compose_SemiTransparentEllipseFill_BlendsWithWhiteBackground() {
+        SourceDocument a = await Load(SamplePdf.Create(_folder.Path, "a.pdf", (300, 400)));
+        OutputPage page = OutputPage.Create(new PageRef(a.Id, 0)) with {
+            Markups = [
+                new PageMarkup {
+                    Kind = MarkupKind.Ellipse,
+                    X = 0.2, Y = 0.2, Width = 0.6, Height = 0.6,
+                    InkColor = 0xFFFF0000, FillColor = 0x40FFFF00, StrokeWidth = 6,
+                },
+            ],
+        };
+        string target = Path.Combine(_folder.Path, "semi.pdf");
+
+        await new PdfiumComposer().ComposeAsync([page], _ => a, target, null, CancellationToken.None);
+
+        SourceDocument saved = await Load(target);
+        PageImage rendered = await new PdfiumThumbnailRenderer().RenderAsync(saved, 0, 400, RenderPriority.Visible, CancellationToken.None);
+        int centerIdx = (((rendered.Height / 2) * rendered.Width) + (rendered.Width / 2)) * 4;
+        byte b = rendered.Pixels[centerIdx];
+        byte g = rendered.Pixels[centerIdx + 1];
+        byte r = rendered.Pixels[centerIdx + 2];
+        // ~25% yellow over white: R=255, G=255, B~191.
+        Assert.Equal(255, r);
+        Assert.Equal(255, g);
+        Assert.InRange(b, 150, 220);
+
+        // Top edge of the ellipse (y = 0.2) should have an opaque red stroke (G < 50, B < 50).
+        int minGreen = 255;
+        for (int dy = -6; dy <= 6; dy++) {
+            int idx = (((int)(rendered.Height * 0.2) + dy) * rendered.Width + (rendered.Width / 2)) * 4;
+            if (rendered.Pixels[idx + 2] > 200) {
+                minGreen = Math.Min(minGreen, rendered.Pixels[idx + 1]);
+            }
+        }
+
+        Assert.InRange(minGreen, 0, 50);
+    }
+
+    [Fact]
+    public async Task Compose_LineAndArrow_RenderVisibly() {
+        SourceDocument a = await Load(SamplePdf.Create(_folder.Path, "a.pdf", (300, 400)));
+        OutputPage page = OutputPage.Create(new PageRef(a.Id, 0)) with {
+            Markups = [
+                new PageMarkup {
+                    Kind = MarkupKind.Line,
+                    Points = [new(0.1, 0.3), new(0.9, 0.3)],
+                    InkColor = 0xFFFF0000, StrokeWidth = 6,
+                },
+                new PageMarkup {
+                    Kind = MarkupKind.Arrow,
+                    Points = [new(0.1, 0.7), new(0.9, 0.7)],
+                    InkColor = 0xFF0000FF, StrokeWidth = 6,
+                },
+            ],
+        };
+        string target = Path.Combine(_folder.Path, "lines.pdf");
+
+        await new PdfiumComposer().ComposeAsync([page], _ => a, target, null, CancellationToken.None);
+
+        SourceDocument saved = await Load(target);
+        PageImage rendered = await new PdfiumThumbnailRenderer().RenderAsync(saved, 0, 400, RenderPriority.Visible, CancellationToken.None);
+        int lineIdx = (((int)(rendered.Height * 0.3) * rendered.Width) + (rendered.Width / 2)) * 4;
+        int arrowIdx = (((int)(rendered.Height * 0.7) * rendered.Width) + (rendered.Width / 2)) * 4;
+        Assert.True(rendered.Pixels[lineIdx + 2] > 200 && rendered.Pixels[lineIdx + 1] < 50);
+        Assert.True(rendered.Pixels[arrowIdx] > 200 && rendered.Pixels[arrowIdx + 1] < 50);
     }
 
     private sealed class SyncProgress : IProgress<double> {

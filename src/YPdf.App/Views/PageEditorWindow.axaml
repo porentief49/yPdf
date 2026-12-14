@@ -19,23 +19,102 @@
       <Setter Property="Padding" Value="0" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="(WindowDecorationProperties.ElementRole)" Value="User" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
-    <Style Selector="Button.editorTool PathIcon">
-      <Setter Property="Width" Value="15" />
-      <Setter Property="Height" Value="15" />
+    <Style Selector="Button.editorTool Path.toolIcon">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Stretch" Value="None" />
+      <Setter Property="Stroke" Value="{DynamicResource Icon}" />
+      <Setter Property="StrokeThickness" Value="1.4" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <Style Selector="Button.editorTool TextBlock.toolText">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource Icon}" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.editorTool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.editorTool:pointerover">
       <Setter Property="Background" Value="{DynamicResource Surface.Hover}" />
     </Style>
-    <Style Selector="Button.editorTool.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.editorTool.active">
       <Setter Property="Background" Value="{DynamicResource Accent.Subtle}" />
     </Style>
-    <Style Selector="Button.editorTool.active PathIcon">
+    <Style Selector="Button.editorTool.active Path.toolIcon">
+      <Setter Property="Stroke" Value="{DynamicResource Accent.Text}" />
+    </Style>
+    <Style Selector="Button.editorTool.active TextBlock.toolText">
       <Setter Property="Foreground" Value="{DynamicResource Accent.Text}" />
+    </Style>
+    <Style Selector="Slider.rgbSlider">
+      <Setter Property="Height" Value="18" />
+      <Setter Property="MinHeight" Value="18" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid VerticalAlignment="Center" Height="18" Background="Transparent">
+            <Border Height="3" CornerRadius="1.5" Background="{DynamicResource ScrollBar}" VerticalAlignment="Center" IsHitTestVisible="False" />
+            <Track Name="PART_Track"
+                   Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                   Orientation="Horizontal">
+              <Track.DecreaseButton>
+                <RepeatButton Name="PART_DecreaseButton" VerticalAlignment="Stretch" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False">
+                  <RepeatButton.Template>
+                    <ControlTemplate>
+                      <Grid Background="Transparent">
+                        <Border Height="3" CornerRadius="1.5" Background="{DynamicResource Text.Muted}" VerticalAlignment="Center" />
+                      </Grid>
+                    </ControlTemplate>
+                  </RepeatButton.Template>
+                </RepeatButton>
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton Name="PART_IncreaseButton" VerticalAlignment="Stretch" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False">
+                  <RepeatButton.Template>
+                    <ControlTemplate>
+                      <Border Background="Transparent" />
+                    </ControlTemplate>
+                  </RepeatButton.Template>
+                </RepeatButton>
+              </Track.IncreaseButton>
+              <Thumb Name="PART_Thumb" Width="10" Height="10">
+                <Thumb.Template>
+                  <ControlTemplate>
+                    <Border Width="10" Height="10" CornerRadius="5"
+                            Background="{DynamicResource Text.Primary}"
+                            BorderBrush="{DynamicResource Surface.CardBorder}"
+                            BorderThickness="1" />
+                  </ControlTemplate>
+                </Thumb.Template>
+              </Thumb>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="TextBox.inlineMarkup, TextBox.inlineMarkup:pointerover, TextBox.inlineMarkup:focus">
+      <Setter Property="CaretBrush" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="TextBox.inlineMarkup /template/ Border#PART_BorderElement, TextBox.inlineMarkup:pointerover /template/ Border#PART_BorderElement, TextBox.inlineMarkup:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+      <Setter Property="BorderThickness" Value="1.5" />
     </Style>
     <Style Selector="Button.stylePill">
       <Setter Property="Background" Value="{DynamicResource Surface.Card}" />
@@ -81,37 +160,49 @@
         <Button Classes="editorTool" Classes.active="{Binding IsSelectTool}"
                 Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Select}"
                 ToolTip.Tip="Select (V)">
-          <PathIcon Data="{StaticResource Icon.ToolSelect}" />
+          <Viewbox Width="16" Height="16">
+            <Path Classes="toolIcon" Data="{StaticResource Icon.ToolSelect}" />
+          </Viewbox>
         </Button>
         <Button Classes="editorTool" Classes.active="{Binding IsTextTool}"
                 Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Text}"
                 ToolTip.Tip="Text (T)">
-          <PathIcon Data="{StaticResource Icon.ToolText}" />
+          <TextBlock Classes="toolText" Text="A" />
         </Button>
         <Button Classes="editorTool" Classes.active="{Binding IsLineTool}"
                 Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Line}"
                 ToolTip.Tip="Line (L)">
-          <PathIcon Data="{StaticResource Icon.ToolLine}" />
+          <Viewbox Width="16" Height="16">
+            <Path Classes="toolIcon" Data="{StaticResource Icon.ToolLine}" />
+          </Viewbox>
         </Button>
         <Button Classes="editorTool" Classes.active="{Binding IsArrowTool}"
                 Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Arrow}"
                 ToolTip.Tip="Arrow (A)">
-          <PathIcon Data="{StaticResource Icon.ToolArrow}" />
+          <Viewbox Width="16" Height="16">
+            <Path Classes="toolIcon" Data="{StaticResource Icon.ToolArrow}" />
+          </Viewbox>
         </Button>
         <Button Classes="editorTool" Classes.active="{Binding IsBoxTool}"
                 Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Box}"
                 ToolTip.Tip="Box (R)">
-          <PathIcon Data="{StaticResource Icon.ToolBox}" />
+          <Viewbox Width="16" Height="16">
+            <Path Classes="toolIcon" Data="{StaticResource Icon.ToolBox}" />
+          </Viewbox>
         </Button>
         <Button Classes="editorTool" Classes.active="{Binding IsEllipseTool}"
                 Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Ellipse}"
                 ToolTip.Tip="Ellipse (E)">
-          <PathIcon Data="{StaticResource Icon.ToolEllipse}" />
+          <Viewbox Width="16" Height="16">
+            <Path Classes="toolIcon" Data="{StaticResource Icon.ToolEllipse}" />
+          </Viewbox>
         </Button>
         <Button Classes="editorTool" Classes.active="{Binding IsFreehandTool}"
                 Command="{Binding SelectToolCommand}" CommandParameter="{x:Static vm:EditorTool.Freehand}"
                 ToolTip.Tip="Freehand (P)">
-          <PathIcon Data="{StaticResource Icon.ToolFreehand}" />
+          <Viewbox Width="16" Height="16">
+            <Path Classes="toolIcon" Data="{StaticResource Icon.ToolFreehand}" />
+          </Viewbox>
         </Button>
 
         <Border Width="1" Height="20" Background="{DynamicResource Divider}" Margin="6,0" />
@@ -125,19 +216,41 @@
           </StackPanel>
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft">
-              <ItemsControl ItemsSource="{x:Static vm:PageEditorViewModel.InkSwatches}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <WrapPanel MaxWidth="120" />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:ColorSwatch">
-                    <Button Classes="swatchBtn" Margin="2" Background="{Binding Brush}"
-                            ToolTip.Tip="{Binding Name}" Click="OnInkSwatchClick" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+              <StackPanel Spacing="8">
+                <ItemsControl ItemsSource="{x:Static vm:PageEditorViewModel.InkSwatches}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="3" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ColorSwatch">
+                      <Button Classes="swatchBtn" Width="20" Height="20" Background="{Binding Brush}"
+                              ToolTip.Tip="{Binding Name}" Click="OnInkSwatchClick" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Height="1" Background="{DynamicResource Divider}" />
+                <Grid ColumnDefinitions="14,*,28" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="2" ColumnSpacing="6">
+                  <TextBlock Grid.Row="0" Grid.Column="0" Text="R" Classes="muted" VerticalAlignment="Center" />
+                  <Slider Grid.Row="0" Grid.Column="1" Classes="rgbSlider" Minimum="0" Maximum="255" Value="{Binding InkR}" />
+                  <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding InkR}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="1" Grid.Column="0" Text="G" Classes="muted" VerticalAlignment="Center" />
+                  <Slider Grid.Row="1" Grid.Column="1" Classes="rgbSlider" Minimum="0" Maximum="255" Value="{Binding InkG}" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding InkG}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="2" Grid.Column="0" Text="B" Classes="muted" VerticalAlignment="Center" />
+                  <Slider Grid.Row="2" Grid.Column="1" Classes="rgbSlider" Minimum="0" Maximum="255" Value="{Binding InkB}" />
+                  <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding InkB}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="3" Grid.Column="0" Text="A" Classes="muted" VerticalAlignment="Center" />
+                  <Slider Grid.Row="3" Grid.Column="1" Classes="rgbSlider" Minimum="0" Maximum="255" Value="{Binding InkA}" />
+                  <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding InkA}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <Border Width="22" Height="22" CornerRadius="4" BorderThickness="1"
+                          BorderBrush="{DynamicResource Text.Muted}" Background="{Binding InkBrush}" />
+                  <TextBox Grid.Column="1" Text="{Binding InkHex}" MaxLength="7" Padding="6,2" />
+                </Grid>
+              </StackPanel>
             </Flyout>
           </Button.Flyout>
         </Button>
@@ -154,22 +267,47 @@
           </StackPanel>
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft">
-              <ItemsControl ItemsSource="{x:Static vm:PageEditorViewModel.FillSwatches}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <WrapPanel MaxWidth="120" />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:ColorSwatch">
-                    <Button Classes="swatchBtn" Margin="2" Background="{Binding Brush}"
-                            ToolTip.Tip="{Binding Name}" Click="OnFillSwatchClick" ClipToBounds="True">
-                      <Path Data="M3,19 L19,3" Stroke="{DynamicResource Status.Error}" StrokeThickness="1.5"
-                            IsVisible="{Binding IsTransparent}" />
-                    </Button>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+              <StackPanel Spacing="8">
+                <ItemsControl ItemsSource="{x:Static vm:PageEditorViewModel.FillSwatches}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="3" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ColorSwatch">
+                      <Button Classes="swatchBtn" Width="20" Height="20" Background="{Binding Brush}"
+                              ToolTip.Tip="{Binding Name}" Click="OnFillSwatchClick" ClipToBounds="True">
+                        <Path Data="M2,18 L18,2" Stroke="{DynamicResource Status.Error}" StrokeThickness="1.5"
+                              IsVisible="{Binding IsTransparent}" />
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Height="1" Background="{DynamicResource Divider}" />
+                <Grid ColumnDefinitions="14,*,28" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="2" ColumnSpacing="6">
+                  <TextBlock Grid.Row="0" Grid.Column="0" Text="R" Classes="muted" VerticalAlignment="Center" />
+                  <Slider Grid.Row="0" Grid.Column="1" Classes="rgbSlider" Minimum="0" Maximum="255" Value="{Binding FillR}" />
+                  <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding FillR}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="1" Grid.Column="0" Text="G" Classes="muted" VerticalAlignment="Center" />
+                  <Slider Grid.Row="1" Grid.Column="1" Classes="rgbSlider" Minimum="0" Maximum="255" Value="{Binding FillG}" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding FillG}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="2" Grid.Column="0" Text="B" Classes="muted" VerticalAlignment="Center" />
+                  <Slider Grid.Row="2" Grid.Column="1" Classes="rgbSlider" Minimum="0" Maximum="255" Value="{Binding FillB}" />
+                  <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding FillB}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="3" Grid.Column="0" Text="A" Classes="muted" VerticalAlignment="Center" />
+                  <Slider Grid.Row="3" Grid.Column="1" Classes="rgbSlider" Minimum="0" Maximum="255" Value="{Binding FillA}" />
+                  <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding FillA}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <Border Width="22" Height="22" CornerRadius="4" BorderThickness="1"
+                          BorderBrush="{DynamicResource Text.Muted}" Background="{Binding FillBrush}" ClipToBounds="True">
+                    <Path Data="M3,19 L19,3" Stroke="{DynamicResource Status.Error}" StrokeThickness="1.5"
+                          IsVisible="{Binding IsFillTransparent}" />
+                  </Border>
+                  <TextBox Grid.Column="1" Text="{Binding FillHex}" MaxLength="7" Padding="6,2" />
+                </Grid>
+              </StackPanel>
             </Flyout>
           </Button.Flyout>
         </Button>
@@ -217,6 +355,21 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Border Height="1" Background="{DynamicResource Divider}" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <Button Classes="editorTool" Classes.active="{Binding IsBold}"
+                          Command="{Binding ToggleBoldCommand}" ToolTip.Tip="Bold">
+                    <TextBlock Classes="toolText" Text="B" FontWeight="Bold" FontSize="13" />
+                  </Button>
+                  <Button Classes="editorTool" Classes.active="{Binding IsItalic}"
+                          Command="{Binding ToggleItalicCommand}" ToolTip.Tip="Italic">
+                    <TextBlock Classes="toolText" Text="I" FontStyle="Italic" FontSize="13" />
+                  </Button>
+                  <Button Classes="editorTool" Classes.active="{Binding IsUnderline}"
+                          Command="{Binding ToggleUnderlineCommand}" ToolTip.Tip="Underline">
+                    <TextBlock Classes="toolText" Text="U" TextDecorations="Underline" FontSize="13" />
+                  </Button>
+                </StackPanel>
+                <Border Height="1" Background="{DynamicResource Divider}" />
                 <WrapPanel MaxWidth="160">
                   <ItemsControl ItemsSource="{x:Static vm:PageEditorViewModel.FontSizes}">
                     <ItemsControl.ItemsPanel>
@@ -242,7 +395,8 @@
 
       <Button Grid.Column="2" Classes="primary" Click="OnDoneClick" ToolTip.Tip="Done (Esc)">
         <StackPanel Orientation="Horizontal" Spacing="6">
-          <PathIcon Data="{StaticResource Icon.Done}" Foreground="White" />
+          <Path Data="{StaticResource Icon.Done}" Stroke="White" StrokeThickness="1.6"
+                StrokeLineCap="Round" StrokeJoin="Round" Width="13" Height="13" Stretch="Uniform" />
           <TextBlock Text="Done" />
         </StackPanel>
       </Button>

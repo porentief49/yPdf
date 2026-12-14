@@ -8,7 +8,7 @@ namespace YPdf.Core.Impl.Pdfium;
 internal static class PdfiumAnnotationWriter {
     private const double _kappa = 0.5522847498;
 
-    public static void WriteAnnotations(IntPtr page, IReadOnlyList<PageMarkup> markups, int sourceRotation) {
+    public static void WriteAnnotations(IntPtr document, IntPtr page, IReadOnlyList<PageMarkup> markups, int sourceRotation) {
         if (markups.Count == 0) {
             return;
         }
@@ -27,7 +27,7 @@ internal static class PdfiumAnnotationWriter {
         foreach (PageMarkup markup in markups) {
             switch (markup.Kind) {
                 case MarkupKind.Text:
-                    WriteFreeText(page, markup, left, bottom, boxWidth, boxHeight, sourceRotation);
+                    WriteFreeText(document, page, markup, left, bottom, boxWidth, boxHeight, sourceRotation);
                     break;
                 case MarkupKind.Line:
                 case MarkupKind.Arrow:
@@ -46,36 +46,152 @@ internal static class PdfiumAnnotationWriter {
         }
     }
 
-    private static void WriteFreeText(IntPtr page, PageMarkup markup, float boxLeft, float boxBottom, float boxWidth, float boxHeight,
-        int sourceRotation) {
+    private static void WriteFreeText(IntPtr document, IntPtr page, PageMarkup markup, float boxLeft, float boxBottom, float boxWidth,
+        float boxHeight, int sourceRotation) {
         if (string.IsNullOrEmpty(markup.Text)) {
             return;
         }
 
-        IntPtr annot = PdfiumNative.PageCreateAnnot(page, PdfiumNative.AnnotFreeText);
+        IntPtr annot = PdfiumNative.PageCreateAnnot(page, PdfiumNative.AnnotStamp);
         if (annot == IntPtr.Zero) {
             return;
         }
 
         try {
             PdfiumNative.AnnotSetFlags(annot, PdfiumNative.AnnotFlagPrint);
-            PdfiumNative.RectF rect = MapRect(markup.X, markup.Y, markup.Width, markup.Height, boxLeft, boxBottom, boxWidth, boxHeight, sourceRotation, 2f);
-            PdfiumNative.AnnotSetRect(annot, ref rect);
-            PdfiumNative.AnnotSetBorder(annot, 0f, 0f, 0f);
+            PdfiumNative.RectF inner = MapRect(markup.X, markup.Y, markup.Width, markup.Height, boxLeft, boxBottom, boxWidth, boxHeight, sourceRotation, 0f);
+            PdfiumNative.AnnotSetRect(annot, ref inner);
+            PdfiumNative.AnnotSetStringValue(annot, "Contents", markup.Text);
 
-            (uint r, uint g, uint b, uint a) = UnpackColor(markup.InkColor);
-            PdfiumNative.AnnotSetColor(annot, PdfiumNative.AnnotColorTypeColor, r, g, b, a);
             if (HasAlpha(markup.FillColor)) {
-                (uint fr, uint fg, uint fb, uint fa) = UnpackColor(markup.FillColor);
-                PdfiumNative.AnnotSetColor(annot, PdfiumNative.AnnotColorTypeInterior, fr, fg, fb, fa);
+                IntPtr fillPath = CreateBoxPath(inner);
+                if (fillPath != IntPtr.Zero) {
+                    (uint fr, uint fg, uint fb, uint fa) = UnpackColor(markup.FillColor);
+                    PdfiumNative.PageObjSetFillColor(fillPath, fr, fg, fb, fa);
+                    PdfiumNative.PathSetDrawMode(fillPath, PdfiumNative.FillModeAlternate, 0);
+                    if (PdfiumNative.AnnotAppendObject(annot, fillPath) == 0) {
+                        PdfiumNative.PageObjDestroy(fillPath);
+                    }
+                }
             }
 
-            string da = string.Format(CultureInfo.InvariantCulture, "/Helv {0:0.##} Tf {1:0.###} {2:0.###} {3:0.###} rg",
-                markup.FontSize, r / 255.0, g / 255.0, b / 255.0);
-            PdfiumNative.AnnotSetStringValue(annot, "DA", da);
-            PdfiumNative.AnnotSetStringValue(annot, "Contents", markup.Text);
+            string pdfFont = ResolvePdfFont(markup.FontFamily, markup.IsBold, markup.IsItalic);
+
+            (uint r, uint g, uint b, uint a) = UnpackColor(markup.InkColor);
+            float fontSize = (float)markup.FontSize;
+            float lineHeight = fontSize * 1.28f;
+            float ascent = fontSize * 0.88f;
+            float maxTextWidth = Math.Max(10f, inner.Right - inner.Left - 4f);
+            List<string> lines = WrapLines(document, pdfFont, fontSize, markup.Text, maxTextWidth);
+
+            for (int i = 0; i < lines.Count; i++) {
+                if (string.IsNullOrEmpty(lines[i])) {
+                    continue;
+                }
+
+                IntPtr textObj = PdfiumNative.PageObjNewTextObj(document, pdfFont, fontSize);
+                if (textObj == IntPtr.Zero) {
+                    continue;
+                }
+
+                PdfiumNative.TextSetText(textObj, lines[i]);
+                PdfiumNative.PageObjSetFillColor(textObj, r, g, b, a);
+                float x = inner.Left + 2f;
+                float y = inner.Top - 2f - ascent - (i * lineHeight);
+                PdfiumNative.PageObjTransform(textObj, 1, 0, 0, 1, x, y);
+                if (PdfiumNative.AnnotAppendObject(annot, textObj) == 0) {
+                    PdfiumNative.PageObjDestroy(textObj);
+                }
+
+                if (markup.IsUnderline) {
+                    float lineWidth = MeasureTextWidth(document, pdfFont, fontSize, lines[i]);
+                    if (lineWidth > 0.5f) {
+                        float underlineY = y - (fontSize * 0.12f);
+                        IntPtr underline = PdfiumNative.PageObjCreateNewPath(x, underlineY);
+                        if (underline != IntPtr.Zero) {
+                            PdfiumNative.PathLineTo(underline, x + lineWidth, underlineY);
+                            PdfiumNative.PageObjSetStrokeColor(underline, r, g, b, a);
+                            PdfiumNative.PageObjSetStrokeWidth(underline, Math.Max(0.5f, fontSize * 0.07f));
+                            PdfiumNative.PathSetDrawMode(underline, PdfiumNative.FillModeNone, 1);
+                            if (PdfiumNative.AnnotAppendObject(annot, underline) == 0) {
+                                PdfiumNative.PageObjDestroy(underline);
+                            }
+                        }
+                    }
+                }
+            }
         } finally {
             PdfiumNative.PageCloseAnnot(annot);
+        }
+    }
+
+    private static string ResolvePdfFont(string fontFamily, bool isBold, bool isItalic) {
+        return fontFamily switch {
+            "Courier" or "Courier New" or "Consolas" => (isBold, isItalic) switch {
+                (true, true) => "Courier-BoldOblique",
+                (true, false) => "Courier-Bold",
+                (false, true) => "Courier-Oblique",
+                _ => "Courier",
+            },
+            "Times-Roman" or "Times New Roman" => (isBold, isItalic) switch {
+                (true, true) => "Times-BoldItalic",
+                (true, false) => "Times-Bold",
+                (false, true) => "Times-Italic",
+                _ => "Times-Roman",
+            },
+            _ => (isBold, isItalic) switch {
+                (true, true) => "Helvetica-BoldOblique",
+                (true, false) => "Helvetica-Bold",
+                (false, true) => "Helvetica-Oblique",
+                _ => "Helvetica",
+            },
+        };
+    }
+
+    private static List<string> WrapLines(IntPtr document, string pdfFont, float fontSize, string text, float maxWidth) {
+        List<string> result = new();
+
+        foreach (string rawLine in text.Replace("\r\n", "\n").Split('\n')) {
+            if (string.IsNullOrEmpty(rawLine) || MeasureTextWidth(document, pdfFont, fontSize, rawLine) <= maxWidth) {
+                result.Add(rawLine);
+                continue;
+            }
+
+            string[] words = rawLine.Split(' ');
+            StringBuilder current = new();
+            foreach (string word in words) {
+                string candidate = current.Length > 0 ? $"{current} {word}" : word;
+                if (current.Length > 0 && MeasureTextWidth(document, pdfFont, fontSize, candidate) > maxWidth) {
+                    result.Add(current.ToString());
+                    current.Clear();
+                }
+
+                if (current.Length > 0) {
+                    current.Append(' ');
+                }
+
+                current.Append(word);
+            }
+
+            result.Add(current.ToString());
+        }
+
+        return result;
+    }
+
+    private static float MeasureTextWidth(IntPtr document, string pdfFont, float fontSize, string text) {
+        IntPtr probe = PdfiumNative.PageObjNewTextObj(document, pdfFont, fontSize);
+        if (probe == IntPtr.Zero) {
+            return text.Length * fontSize * 0.5f;
+        }
+
+        try {
+            PdfiumNative.TextSetText(probe, text);
+            return PdfiumNative.PageObjGetBounds(probe, out float left, out _, out float right, out _) != 0
+                ? Math.Max(0f, right - left)
+                : text.Length * fontSize * 0.5f;
+        } finally {
+            PdfiumNative.PageObjDestroy(probe);
         }
     }
 
@@ -85,7 +201,8 @@ internal static class PdfiumAnnotationWriter {
             return;
         }
 
-        IntPtr annot = PdfiumNative.PageCreateAnnot(page, PdfiumNative.AnnotLine);
+        // Use INK annotation so PDFium's FPDFAnnot_AppendObject builds a standard /AP stream with full alpha/stroke support.
+        IntPtr annot = PdfiumNative.PageCreateAnnot(page, PdfiumNative.AnnotInk);
         if (annot == IntPtr.Zero) {
             return;
         }
@@ -102,36 +219,43 @@ internal static class PdfiumAnnotationWriter {
                 Top = Math.Max(p1.Y, p2.Y) + pad,
             };
             PdfiumNative.AnnotSetRect(annot, ref rect);
+            PdfiumNative.AnnotAddInkStroke(annot, [p1, p2], 2);
             SetStroke(annot, markup.InkColor, markup.StrokeWidth);
 
-            StringBuilder ap = new();
-            ap.Append("q 1 J 1 j ");
-            AppendStrokeColor(ap, markup.InkColor);
-            ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} w {1:0.##} {2:0.##} m {3:0.##} {4:0.##} l S ",
-                markup.StrokeWidth, p1.X, p1.Y, p2.X, p2.Y);
+            IntPtr linePath = PdfiumNative.PageObjCreateNewPath(p1.X, p1.Y);
+            if (linePath != IntPtr.Zero) {
+                PdfiumNative.PathLineTo(linePath, p2.X, p2.Y);
+                if (isArrow) {
+                    double dx = p2.X - p1.X;
+                    double dy = p2.Y - p1.Y;
+                    double len = Math.Sqrt((dx * dx) + (dy * dy));
+                    if (len > 0.5) {
+                        double ux = dx / len;
+                        double uy = dy / len;
+                        double headLen = Math.Max(8.0, markup.StrokeWidth * 3.5);
+                        double headHalfWidth = headLen * 0.42;
+                        double bx = p2.X - (ux * headLen);
+                        double by = p2.Y - (uy * headLen);
+                        float lx = (float)(bx - (uy * headHalfWidth));
+                        float ly = (float)(by + (ux * headHalfWidth));
+                        float rx = (float)(bx + (uy * headHalfWidth));
+                        float ry = (float)(by - (ux * headHalfWidth));
+                        PdfiumNative.PathMoveTo(linePath, lx, ly);
+                        PdfiumNative.PathLineTo(linePath, p2.X, p2.Y);
+                        PdfiumNative.PathLineTo(linePath, rx, ry);
+                    }
+                }
 
-            if (isArrow) {
-                double dx = p2.X - p1.X;
-                double dy = p2.Y - p1.Y;
-                double len = Math.Sqrt(dx * dx + dy * dy);
-                if (len > 0.5) {
-                    double ux = dx / len;
-                    double uy = dy / len;
-                    double headLen = Math.Max(8.0, markup.StrokeWidth * 3.5);
-                    double headHalfWidth = headLen * 0.42;
-                    double bx = p2.X - ux * headLen;
-                    double by = p2.Y - uy * headLen;
-                    double lx = bx - uy * headHalfWidth;
-                    double ly = by + ux * headHalfWidth;
-                    double rx = bx + uy * headHalfWidth;
-                    double ry = by - ux * headHalfWidth;
-                    ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} {1:0.##} m {2:0.##} {3:0.##} l {4:0.##} {5:0.##} l S ",
-                        lx, ly, p2.X, p2.Y, rx, ry);
+                (uint sr, uint sg, uint sb, uint sa) = UnpackColor(markup.InkColor);
+                PdfiumNative.PageObjSetStrokeColor(linePath, sr, sg, sb, sa);
+                PdfiumNative.PageObjSetStrokeWidth(linePath, (float)markup.StrokeWidth);
+                PdfiumNative.PageObjSetLineCap(linePath, PdfiumNative.LineCapRound);
+                PdfiumNative.PageObjSetLineJoin(linePath, PdfiumNative.LineJoinRound);
+                PdfiumNative.PathSetDrawMode(linePath, PdfiumNative.FillModeNone, 1);
+                if (PdfiumNative.AnnotAppendObject(annot, linePath) == 0) {
+                    PdfiumNative.PageObjDestroy(linePath);
                 }
             }
-
-            ap.Append('Q');
-            PdfiumNative.AnnotSetAP(annot, PdfiumNative.AnnotAppearanceNormal, ap.ToString());
         } finally {
             PdfiumNative.PageCloseAnnot(annot);
         }
@@ -139,7 +263,7 @@ internal static class PdfiumAnnotationWriter {
 
     private static void WriteBox(IntPtr page, PageMarkup markup, float boxLeft, float boxBottom, float boxWidth, float boxHeight,
         int sourceRotation) {
-        IntPtr annot = PdfiumNative.PageCreateAnnot(page, PdfiumNative.AnnotSquare);
+        IntPtr annot = PdfiumNative.PageCreateAnnot(page, PdfiumNative.AnnotStamp);
         if (annot == IntPtr.Zero) {
             return;
         }
@@ -149,26 +273,11 @@ internal static class PdfiumAnnotationWriter {
             float pad = (float)Math.Max(1.0, markup.StrokeWidth / 2.0);
             PdfiumNative.RectF rect = MapRect(markup.X, markup.Y, markup.Width, markup.Height, boxLeft, boxBottom, boxWidth, boxHeight, sourceRotation, pad);
             PdfiumNative.AnnotSetRect(annot, ref rect);
-            SetStroke(annot, markup.InkColor, markup.StrokeWidth);
-            bool hasFill = HasAlpha(markup.FillColor);
-            if (hasFill) {
-                (uint fr, uint fg, uint fb, uint fa) = UnpackColor(markup.FillColor);
-                PdfiumNative.AnnotSetColor(annot, PdfiumNative.AnnotColorTypeInterior, fr, fg, fb, fa);
-            }
 
             PdfiumNative.RectF inner = MapRect(markup.X, markup.Y, markup.Width, markup.Height, boxLeft, boxBottom, boxWidth, boxHeight, sourceRotation, 0f);
-            float w = Math.Max(0.5f, inner.Right - inner.Left);
-            float h = Math.Max(0.5f, inner.Top - inner.Bottom);
-            StringBuilder ap = new();
-            ap.Append("q ");
-            AppendStrokeColor(ap, markup.InkColor);
-            if (hasFill) {
-                AppendFillColor(ap, markup.FillColor);
-            }
-
-            ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} w {1:0.##} {2:0.##} {3:0.##} {4:0.##} re {5} Q",
-                markup.StrokeWidth, inner.Left, inner.Bottom, w, h, hasFill ? "B" : "S");
-            PdfiumNative.AnnotSetAP(annot, PdfiumNative.AnnotAppearanceNormal, ap.ToString());
+            IntPtr fillPath = CreateBoxPath(inner);
+            IntPtr strokePath = CreateBoxPath(inner);
+            AppendFillAndStroke(annot, fillPath, strokePath, markup.InkColor, markup.FillColor, markup.StrokeWidth);
         } finally {
             PdfiumNative.PageCloseAnnot(annot);
         }
@@ -176,7 +285,7 @@ internal static class PdfiumAnnotationWriter {
 
     private static void WriteEllipse(IntPtr page, PageMarkup markup, float boxLeft, float boxBottom, float boxWidth, float boxHeight,
         int sourceRotation) {
-        IntPtr annot = PdfiumNative.PageCreateAnnot(page, PdfiumNative.AnnotCircle);
+        IntPtr annot = PdfiumNative.PageCreateAnnot(page, PdfiumNative.AnnotStamp);
         if (annot == IntPtr.Zero) {
             return;
         }
@@ -186,42 +295,70 @@ internal static class PdfiumAnnotationWriter {
             float pad = (float)Math.Max(1.0, markup.StrokeWidth / 2.0);
             PdfiumNative.RectF rect = MapRect(markup.X, markup.Y, markup.Width, markup.Height, boxLeft, boxBottom, boxWidth, boxHeight, sourceRotation, pad);
             PdfiumNative.AnnotSetRect(annot, ref rect);
-            SetStroke(annot, markup.InkColor, markup.StrokeWidth);
-            bool hasFill = HasAlpha(markup.FillColor);
-            if (hasFill) {
-                (uint fr, uint fg, uint fb, uint fa) = UnpackColor(markup.FillColor);
-                PdfiumNative.AnnotSetColor(annot, PdfiumNative.AnnotColorTypeInterior, fr, fg, fb, fa);
-            }
 
             PdfiumNative.RectF inner = MapRect(markup.X, markup.Y, markup.Width, markup.Height, boxLeft, boxBottom, boxWidth, boxHeight, sourceRotation, 0f);
-            double cx = (inner.Left + inner.Right) * 0.5;
-            double cy = (inner.Bottom + inner.Top) * 0.5;
-            double rx = Math.Max(0.25, (inner.Right - inner.Left) * 0.5);
-            double ry = Math.Max(0.25, (inner.Top - inner.Bottom) * 0.5);
-            double ox = rx * _kappa;
-            double oy = ry * _kappa;
-
-            StringBuilder ap = new();
-            ap.Append("q ");
-            AppendStrokeColor(ap, markup.InkColor);
-            if (hasFill) {
-                AppendFillColor(ap, markup.FillColor);
-            }
-
-            ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} w ", markup.StrokeWidth);
-            ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} {1:0.##} m ", cx + rx, cy);
-            ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} {1:0.##} {2:0.##} {3:0.##} {4:0.##} {5:0.##} c ",
-                cx + rx, cy + oy, cx + ox, cy + ry, cx, cy + ry);
-            ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} {1:0.##} {2:0.##} {3:0.##} {4:0.##} {5:0.##} c ",
-                cx - ox, cy + ry, cx - rx, cy + oy, cx - rx, cy);
-            ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} {1:0.##} {2:0.##} {3:0.##} {4:0.##} {5:0.##} c ",
-                cx - rx, cy - oy, cx - ox, cy - ry, cx, cy - ry);
-            ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} {1:0.##} {2:0.##} {3:0.##} {4:0.##} {5:0.##} c ",
-                cx + ox, cy - ry, cx + rx, cy - oy, cx + rx, cy);
-            ap.AppendFormat(CultureInfo.InvariantCulture, "{0} Q", hasFill ? "B" : "S");
-            PdfiumNative.AnnotSetAP(annot, PdfiumNative.AnnotAppearanceNormal, ap.ToString());
+            IntPtr fillPath = CreateEllipsePath(inner);
+            IntPtr strokePath = CreateEllipsePath(inner);
+            AppendFillAndStroke(annot, fillPath, strokePath, markup.InkColor, markup.FillColor, markup.StrokeWidth);
         } finally {
             PdfiumNative.PageCloseAnnot(annot);
+        }
+    }
+
+    private static IntPtr CreateBoxPath(PdfiumNative.RectF inner) {
+        IntPtr path = PdfiumNative.PageObjCreateNewPath(inner.Left, inner.Bottom);
+        if (path != IntPtr.Zero) {
+            PdfiumNative.PathLineTo(path, inner.Right, inner.Bottom);
+            PdfiumNative.PathLineTo(path, inner.Right, inner.Top);
+            PdfiumNative.PathLineTo(path, inner.Left, inner.Top);
+            PdfiumNative.PathClose(path);
+        }
+
+        return path;
+    }
+
+    private static IntPtr CreateEllipsePath(PdfiumNative.RectF inner) {
+        float cx = (inner.Left + inner.Right) * 0.5f;
+        float cy = (inner.Bottom + inner.Top) * 0.5f;
+        float rx = Math.Max(0.25f, (inner.Right - inner.Left) * 0.5f);
+        float ry = Math.Max(0.25f, (inner.Top - inner.Bottom) * 0.5f);
+        float ox = (float)(rx * _kappa);
+        float oy = (float)(ry * _kappa);
+
+        IntPtr path = PdfiumNative.PageObjCreateNewPath(cx + rx, cy);
+        if (path != IntPtr.Zero) {
+            PdfiumNative.PathBezierTo(path, cx + rx, cy + oy, cx + ox, cy + ry, cx, cy + ry);
+            PdfiumNative.PathBezierTo(path, cx - ox, cy + ry, cx - rx, cy + oy, cx - rx, cy);
+            PdfiumNative.PathBezierTo(path, cx - rx, cy - oy, cx - ox, cy - ry, cx, cy - ry);
+            PdfiumNative.PathBezierTo(path, cx + ox, cy - ry, cx + rx, cy - oy, cx + rx, cy);
+            PdfiumNative.PathClose(path);
+        }
+
+        return path;
+    }
+
+    private static void AppendFillAndStroke(IntPtr annot, IntPtr fillPath, IntPtr strokePath, uint inkColor, uint fillColor, double strokeWidth) {
+        if (HasAlpha(fillColor) && fillPath != IntPtr.Zero) {
+            (uint fr, uint fg, uint fb, uint fa) = UnpackColor(fillColor);
+            PdfiumNative.PageObjSetFillColor(fillPath, fr, fg, fb, fa);
+            PdfiumNative.PathSetDrawMode(fillPath, PdfiumNative.FillModeAlternate, 0);
+            if (PdfiumNative.AnnotAppendObject(annot, fillPath) == 0) {
+                PdfiumNative.PageObjDestroy(fillPath);
+            }
+        } else if (fillPath != IntPtr.Zero) {
+            PdfiumNative.PageObjDestroy(fillPath);
+        }
+
+        if (strokePath != IntPtr.Zero) {
+            (uint sr, uint sg, uint sb, uint sa) = UnpackColor(inkColor);
+            PdfiumNative.PageObjSetStrokeColor(strokePath, sr, sg, sb, sa);
+            PdfiumNative.PageObjSetStrokeWidth(strokePath, (float)strokeWidth);
+            PdfiumNative.PageObjSetLineCap(strokePath, PdfiumNative.LineCapRound);
+            PdfiumNative.PageObjSetLineJoin(strokePath, PdfiumNative.LineJoinRound);
+            PdfiumNative.PathSetDrawMode(strokePath, PdfiumNative.FillModeNone, 1);
+            if (PdfiumNative.AnnotAppendObject(annot, strokePath) == 0) {
+                PdfiumNative.PageObjDestroy(strokePath);
+            }
         }
     }
 
@@ -263,16 +400,22 @@ internal static class PdfiumAnnotationWriter {
             PdfiumNative.AnnotAddInkStroke(annot, points, (nuint)points.Length);
             SetStroke(annot, markup.InkColor, markup.StrokeWidth);
 
-            StringBuilder ap = new();
-            ap.Append("q 1 J 1 j ");
-            AppendStrokeColor(ap, markup.InkColor);
-            ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} w {1:0.##} {2:0.##} m ", markup.StrokeWidth, points[0].X, points[0].Y);
-            for (int i = 1; i < points.Length; i++) {
-                ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.##} {1:0.##} l ", points[i].X, points[i].Y);
-            }
+            IntPtr inkPath = PdfiumNative.PageObjCreateNewPath(points[0].X, points[0].Y);
+            if (inkPath != IntPtr.Zero) {
+                for (int i = 1; i < points.Length; i++) {
+                    PdfiumNative.PathLineTo(inkPath, points[i].X, points[i].Y);
+                }
 
-            ap.Append("S Q");
-            PdfiumNative.AnnotSetAP(annot, PdfiumNative.AnnotAppearanceNormal, ap.ToString());
+                (uint sr, uint sg, uint sb, uint sa) = UnpackColor(markup.InkColor);
+                PdfiumNative.PageObjSetStrokeColor(inkPath, sr, sg, sb, sa);
+                PdfiumNative.PageObjSetStrokeWidth(inkPath, (float)markup.StrokeWidth);
+                PdfiumNative.PageObjSetLineCap(inkPath, PdfiumNative.LineCapRound);
+                PdfiumNative.PageObjSetLineJoin(inkPath, PdfiumNative.LineJoinRound);
+                PdfiumNative.PathSetDrawMode(inkPath, PdfiumNative.FillModeNone, 1);
+                if (PdfiumNative.AnnotAppendObject(annot, inkPath) == 0) {
+                    PdfiumNative.PageObjDestroy(inkPath);
+                }
+            }
         } finally {
             PdfiumNative.PageCloseAnnot(annot);
         }
@@ -287,11 +430,6 @@ internal static class PdfiumAnnotationWriter {
     private static void AppendStrokeColor(StringBuilder ap, uint color) {
         (uint r, uint g, uint b, _) = UnpackColor(color);
         ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.###} {1:0.###} {2:0.###} RG ", r / 255.0, g / 255.0, b / 255.0);
-    }
-
-    private static void AppendFillColor(StringBuilder ap, uint color) {
-        (uint r, uint g, uint b, _) = UnpackColor(color);
-        ap.AppendFormat(CultureInfo.InvariantCulture, "{0:0.###} {1:0.###} {2:0.###} rg ", r / 255.0, g / 255.0, b / 255.0);
     }
 
     private static bool HasAlpha(uint argb) => (argb >> 24) != 0;

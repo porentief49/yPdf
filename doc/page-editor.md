@@ -25,7 +25,7 @@ One calm 48 px icon-only/compact toolbar at the top, using the colour tokens fro
 | Group | Controls | Defaults & behaviour |
 |-------|----------|----------------------|
 | **Tools** | **Select** (`V`), **Text** (`T`), **Line** (`L`), **Arrow** (`A`), **Box** (`R`), **Ellipse** (`E`), **Freehand** (`P`) | Defaults to **Select** |
-| **Style** | **Ink** (foreground/stroke colour), **Fill** (background colour), **Stroke** (line width), **Font & size** | Defaults: **Black** (`#000000`) ink, **Transparent** fill, **2 pt** stroke (`1` / `2` / `4` / `6 pt`), Windows standard sans-serif font (**Segoe UI** / **Arial**, e.g. 14 pt) |
+| **Style** | **Ink** (foreground/stroke colour), **Fill** (background colour + alpha), **Stroke** (line width), **Font & size** | Defaults: **Black** (`#000000`) ink, **Transparent** fill, **2 pt** stroke (`1` / `2` / `4` / `6 pt`), standard PDF text fonts (**Helvetica**, **Times-Roman**, **Courier**, default **Helvetica · 14**, sizes `6`–`32`) |
 | **Close** | **Done** (primary button) | Commits markups to the output page and closes the window |
 
 ---
@@ -75,6 +75,6 @@ All annotations are flagged with `FPDF_ANNOT_FLAG_PRINT` so they appear both on 
 | # | Topic | Notes |
 |---|-------|-------|
 | 1 | **PDFium annotation appearance streams** | **Verified:** `PdfiumAnnotationWriter` creates `FREETEXT`, `LINE`, `SQUARE`, `CIRCLE`, and `INK` annotations with `FPDF_ANNOT_FLAG_PRINT` and writes explicit `/AP` normal appearance streams via `FPDFAnnot_SetAP` for `Line`, `Arrow`, `Box`, `Ellipse`, and `Freehand`. `FreeText` renders visibly from `DA` + `Contents` in PDFium; viewer checks in Edge, Acrobat, and SumatraPDF remain manual. |
-| 2 | **Font embedding for FreeText** | **Working default:** uses standard PDF `/Helv` in `DA`; non-ASCII / embedded font support can be added if needed. |
+| 2 | **Font embedding for FreeText** | **Decided:** offers the three standard PDF text fonts (`Helvetica`, `Times-Roman`, `Courier`, mapped to metric-compatible `Arial`, `Times New Roman`, `Courier New` in the editor UI) so line breaks match without embedding fonts. |
 | 3 | **Duplicating an output page** | **Implemented:** `Ctrl+D` / Duplicate copies all existing markups onto the new page as independent items (`OutputPage.Duplicate()`); subsequent edits or deletions on either page do not affect the other. |
 | 4 | **Mockup** | [`page-editor-dark.svg`](media/page-editor-dark.svg) |

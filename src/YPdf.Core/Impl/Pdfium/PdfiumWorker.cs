@@ -167,7 +167,7 @@ internal sealed class PdfiumWorker {
                         try {
                             int current = PdfiumNative.GetPageRotation(destPage);
                             if (entry.Markups.Length > 0) {
-                                PdfiumAnnotationWriter.WriteAnnotations(destPage, entry.Markups, current);
+                                PdfiumAnnotationWriter.WriteAnnotations(output, destPage, entry.Markups, current);
                             }
 
                             if (page.Rotation != 0) {

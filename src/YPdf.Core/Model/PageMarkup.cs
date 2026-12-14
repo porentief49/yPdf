@@ -22,7 +22,7 @@ public sealed record PageMarkup {
     public const uint DefaultInkColor = 0xFF000000;
     public const uint DefaultFillColor = 0x00000000;
     public const double DefaultStrokeWidth = 2.0;
-    public const string DefaultFontFamily = "Segoe UI";
+    public const string DefaultFontFamily = "Helvetica";
     public const double DefaultFontSize = 14.0;
 
     public Guid Id { get; init; } = Guid.NewGuid();
@@ -54,6 +54,12 @@ public sealed record PageMarkup {
     /// <summary>Clockwise rotation (0, 90, 180, 270) applied to <see cref="MarkupKind.Text"/> in unrotated page space.</summary>
     public int TextRotation { get; init; }
 
+    public bool IsBold { get; init; }
+
+    public bool IsItalic { get; init; }
+
+    public bool IsUnderline { get; init; }
+
     public bool Equals(PageMarkup? other) {
         if (other is null) {
             return false;
@@ -76,7 +82,10 @@ public sealed record PageMarkup {
             && FontFamily == other.FontFamily
             && FontSize.Equals(other.FontSize)
             && Text == other.Text
-            && TextRotation == other.TextRotation;
+            && TextRotation == other.TextRotation
+            && IsBold == other.IsBold
+            && IsItalic == other.IsItalic
+            && IsUnderline == other.IsUnderline;
     }
 
     public override int GetHashCode() {
@@ -99,6 +108,9 @@ public sealed record PageMarkup {
         hash.Add(FontSize);
         hash.Add(Text);
         hash.Add(TextRotation);
+        hash.Add(IsBold);
+        hash.Add(IsItalic);
+        hash.Add(IsUnderline);
         return hash.ToHashCode();
     }
 }

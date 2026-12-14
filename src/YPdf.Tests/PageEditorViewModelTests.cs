@@ -51,4 +51,55 @@ public sealed class PageEditorViewModelTests {
         vm.Undo();
         Assert.Equal(2, vm.Markups.Length);
     }
+
+    [Fact]
+    public void RgbAndHexProperties_UpdateColorAndPreserveAlpha() {
+        PageEditorViewModel vm = CreateEditor();
+
+        vm.InkR = 18;
+        vm.InkG = 52;
+        vm.InkB = 86;
+        Assert.Equal(0xFF123456u, vm.InkColor);
+        Assert.Equal("#123456", vm.InkHex);
+
+        vm.InkHex = "#AABBCC";
+        Assert.Equal(0xFFAABBCCu, vm.InkColor);
+        Assert.Equal([6.0, 8.0], PageEditorViewModel.FontSizes.Take(2).ToArray());
+
+        vm.FillR = 255;
+        vm.FillG = 0;
+        vm.FillB = 0;
+        Assert.Equal(255, vm.FillA);
+        vm.FillA = 64;
+        Assert.Equal(0x40FF0000u, vm.FillColor);
+
+        vm.InkA = 128;
+        Assert.Equal(0x80AABBCCu, vm.InkColor);
+    }
+
+    [Fact]
+    public void FontStyleToggles_AreCombinableAndUpdateSelectedText() {
+        PageMarkup text = new() { Kind = MarkupKind.Text, X = 0.1, Y = 0.1, Width = 0.3, Height = 0.1, Text = "Hi" };
+        PageEditorViewModel vm = CreateEditor(text);
+        vm.SelectMarkup(text.Id);
+
+        vm.ToggleBoldCommand.Execute(null);
+        vm.ToggleItalicCommand.Execute(null);
+        vm.ToggleUnderlineCommand.Execute(null);
+
+        Assert.True(vm.Markups[0].IsBold);
+        Assert.True(vm.Markups[0].IsItalic);
+        Assert.True(vm.Markups[0].IsUnderline);
+    }
+
+    [Fact]
+    public void SelectingLineOrArrow_DoesNotResetFillColor() {
+        PageMarkup line = new() { Kind = MarkupKind.Line, Points = [new(0.1, 0.1), new(0.5, 0.5)] };
+        PageEditorViewModel vm = CreateEditor(line);
+        vm.FillColor = 0x80FFFF00;
+
+        vm.SelectMarkup(line.Id);
+
+        Assert.Equal(0x80FFFF00u, vm.FillColor);
+    }
 }

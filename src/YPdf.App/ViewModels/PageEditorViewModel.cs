@@ -30,31 +30,36 @@ public sealed partial class PageEditorViewModel : ViewModelBase {
 
     public static IReadOnlyList<ColorSwatch> InkSwatches { get; } = [
         new("Black", 0xFF000000),
-        new("Slate", 0xFF303B53),
-        new("Red", 0xFFD9534F),
-        new("Violet", 0xFF5B51E5),
-        new("Blue", 0xFF2B6CB0),
-        new("Green", 0xFF2F9E6A),
-        new("Orange", 0xFFD97706),
         new("White", 0xFFFFFFFF),
+        new("Red", 0xFFFF0000),
+        new("Orange", 0xFFFF8000),
+        new("Yellow", 0xFFFFFF00),
+        new("Green", 0xFF00FF00),
+        new("Cyan", 0xFF00FFFF),
+        new("Blue", 0xFF0000FF),
+        new("Violet", 0xFF8000FF),
+        new("Magenta", 0xFFFF00FF),
     ];
 
     public static IReadOnlyList<ColorSwatch> FillSwatches { get; } = [
         new("None", 0x00000000),
-        new("White", 0xFFFFFFFF),
-        new("Yellow", 0x66FEF08A),
-        new("Red", 0x33D9534F),
-        new("Violet", 0x335B51E5),
-        new("Blue", 0x332B6CB0),
-        new("Green", 0x332F9E6A),
         new("Black", 0xFF000000),
+        new("White", 0xFFFFFFFF),
+        new("Red", 0xFFFF0000),
+        new("Orange", 0xFFFF8000),
+        new("Yellow", 0xFFFFFF00),
+        new("Green", 0xFF00FF00),
+        new("Cyan", 0xFF00FFFF),
+        new("Blue", 0xFF0000FF),
+        new("Violet", 0xFF8000FF),
+        new("Magenta", 0xFFFF00FF),
     ];
 
     public static IReadOnlyList<double> StrokeWidths { get; } = [1.0, 2.0, 4.0, 6.0];
 
-    public static IReadOnlyList<string> FontFamilies { get; } = ["Segoe UI", "Arial", "Consolas", "Times New Roman"];
+    public static IReadOnlyList<string> FontFamilies { get; } = ["Helvetica", "Times-Roman", "Courier"];
 
-    public static IReadOnlyList<double> FontSizes { get; } = [10.0, 12.0, 14.0, 18.0, 24.0, 32.0];
+    public static IReadOnlyList<double> FontSizes { get; } = [6.0, 8.0, 10.0, 12.0, 14.0, 18.0, 24.0, 32.0];
 
     public PageEditorViewModel(OutputPage entry, SourceDocument document) {
         PageId = entry.Id;
@@ -115,11 +120,21 @@ public sealed partial class PageEditorViewModel : ViewModelBase {
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(InkBrush))]
+    [NotifyPropertyChangedFor(nameof(InkR))]
+    [NotifyPropertyChangedFor(nameof(InkG))]
+    [NotifyPropertyChangedFor(nameof(InkB))]
+    [NotifyPropertyChangedFor(nameof(InkA))]
+    [NotifyPropertyChangedFor(nameof(InkHex))]
     public partial uint InkColor { get; set; } = PageMarkup.DefaultInkColor;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FillBrush))]
     [NotifyPropertyChangedFor(nameof(IsFillTransparent))]
+    [NotifyPropertyChangedFor(nameof(FillR))]
+    [NotifyPropertyChangedFor(nameof(FillG))]
+    [NotifyPropertyChangedFor(nameof(FillB))]
+    [NotifyPropertyChangedFor(nameof(FillA))]
+    [NotifyPropertyChangedFor(nameof(FillHex))]
     public partial uint FillColor { get; set; } = PageMarkup.DefaultFillColor;
 
     [ObservableProperty]
@@ -134,11 +149,98 @@ public sealed partial class PageEditorViewModel : ViewModelBase {
     [NotifyPropertyChangedFor(nameof(FontLabel))]
     public partial double FontSize { get; set; } = PageMarkup.DefaultFontSize;
 
+    [ObservableProperty]
+    public partial bool IsBold { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsItalic { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsUnderline { get; set; }
+
     public IBrush InkBrush => new SolidColorBrush(Color.FromUInt32(InkColor));
+
+    public int InkR {
+        get => (int)((InkColor >> 16) & 0xFF);
+        set => InkColor = PackRgb(EffectiveInkAlpha(), value, InkG, InkB);
+    }
+
+    public int InkG {
+        get => (int)((InkColor >> 8) & 0xFF);
+        set => InkColor = PackRgb(EffectiveInkAlpha(), InkR, value, InkB);
+    }
+
+    public int InkB {
+        get => (int)(InkColor & 0xFF);
+        set => InkColor = PackRgb(EffectiveInkAlpha(), InkR, InkG, value);
+    }
+
+    public int InkA {
+        get => (int)((InkColor >> 24) & 0xFF);
+        set => InkColor = PackRgb((byte)Math.Clamp(value, 0, 255), InkR, InkG, InkB);
+    }
+
+    public string InkHex {
+        get => $"#{InkR:X2}{InkG:X2}{InkB:X2}";
+        set {
+            if (TryParseHexRgb(value, out uint rgb)) {
+                InkColor = ((uint)EffectiveInkAlpha() << 24) | rgb;
+            }
+        }
+    }
+
+    private byte EffectiveInkAlpha() => InkA == 0 ? (byte)255 : (byte)InkA;
 
     public bool IsFillTransparent => (FillColor >> 24) == 0;
 
     public IBrush FillBrush => IsFillTransparent ? Brushes.Transparent : new SolidColorBrush(Color.FromUInt32(FillColor));
+
+    public int FillR {
+        get => (int)((FillColor >> 16) & 0xFF);
+        set => FillColor = PackRgb(EffectiveFillAlpha(), value, FillG, FillB);
+    }
+
+    public int FillG {
+        get => (int)((FillColor >> 8) & 0xFF);
+        set => FillColor = PackRgb(EffectiveFillAlpha(), FillR, value, FillB);
+    }
+
+    public int FillB {
+        get => (int)(FillColor & 0xFF);
+        set => FillColor = PackRgb(EffectiveFillAlpha(), FillR, FillG, value);
+    }
+
+    public int FillA {
+        get => (int)((FillColor >> 24) & 0xFF);
+        set => FillColor = PackRgb((byte)Math.Clamp(value, 0, 255), FillR, FillG, FillB);
+    }
+
+    public string FillHex {
+        get => IsFillTransparent ? "None" : $"#{FillR:X2}{FillG:X2}{FillB:X2}";
+        set {
+            if (TryParseHexRgb(value, out uint rgb)) {
+                FillColor = ((uint)EffectiveFillAlpha() << 24) | rgb;
+            }
+        }
+    }
+
+    private byte EffectiveFillAlpha() => FillA == 0 ? (byte)255 : (byte)FillA;
+
+    private static uint PackRgb(byte alpha, int r, int g, int b) =>
+        ((uint)alpha << 24)
+        | ((uint)Math.Clamp(r, 0, 255) << 16)
+        | ((uint)Math.Clamp(g, 0, 255) << 8)
+        | (uint)Math.Clamp(b, 0, 255);
+
+    private static bool TryParseHexRgb(string? text, out uint rgb) {
+        rgb = 0;
+        if (string.IsNullOrWhiteSpace(text)) {
+            return false;
+        }
+
+        string trimmed = text.Trim().TrimStart('#');
+        return trimmed.Length == 6 && uint.TryParse(trimmed, System.Globalization.NumberStyles.HexNumber, null, out rgb);
+    }
 
     public string StrokeWidthText => $"{StrokeWidth:0}";
 
@@ -165,6 +267,15 @@ public sealed partial class PageEditorViewModel : ViewModelBase {
 
     [RelayCommand]
     private void SetFontSize(double size) => FontSize = size;
+
+    [RelayCommand]
+    private void ToggleBold() => IsBold = !IsBold;
+
+    [RelayCommand]
+    private void ToggleItalic() => IsItalic = !IsItalic;
+
+    [RelayCommand]
+    private void ToggleUnderline() => IsUnderline = !IsUnderline;
 
     [RelayCommand(CanExecute = nameof(CanUndo))]
     public void Undo() {
@@ -204,10 +315,21 @@ public sealed partial class PageEditorViewModel : ViewModelBase {
         _syncingStyle = true;
         try {
             InkColor = selected.InkColor;
-            FillColor = selected.FillColor;
-            StrokeWidth = selected.StrokeWidth;
-            FontFamily = selected.FontFamily;
-            FontSize = selected.FontSize;
+            if (selected.Kind is MarkupKind.Box or MarkupKind.Ellipse or MarkupKind.Text) {
+                FillColor = selected.FillColor;
+            }
+
+            if (selected.Kind != MarkupKind.Text) {
+                StrokeWidth = selected.StrokeWidth;
+            }
+
+            if (selected.Kind == MarkupKind.Text) {
+                FontFamily = selected.FontFamily;
+                FontSize = selected.FontSize;
+                IsBold = selected.IsBold;
+                IsItalic = selected.IsItalic;
+                IsUnderline = selected.IsUnderline;
+            }
         } finally {
             _syncingStyle = false;
         }
@@ -253,6 +375,12 @@ public sealed partial class PageEditorViewModel : ViewModelBase {
     partial void OnFontFamilyChanged(string value) => UpdateSelectedStyle(m => m with { FontFamily = value });
 
     partial void OnFontSizeChanged(double value) => UpdateSelectedStyle(m => m with { FontSize = value });
+
+    partial void OnIsBoldChanged(bool value) => UpdateSelectedStyle(m => m with { IsBold = value });
+
+    partial void OnIsItalicChanged(bool value) => UpdateSelectedStyle(m => m with { IsItalic = value });
+
+    partial void OnIsUnderlineChanged(bool value) => UpdateSelectedStyle(m => m with { IsUnderline = value });
 
     private void UpdateSelectedStyle(Func<PageMarkup, PageMarkup> transform) {
         if (_syncingStyle || SelectedMarkupId is not Guid id) {

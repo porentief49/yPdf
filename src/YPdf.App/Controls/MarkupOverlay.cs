@@ -144,15 +144,23 @@ public sealed class MarkupOverlay : Control {
 
                         if (!string.IsNullOrEmpty(markup.Text)) {
                             double fontSize = Math.Max(2.0, markup.FontSize * scale);
+                            Typeface typeface = new(
+                                ResolveDisplayFont(markup.FontFamily),
+                                markup.IsItalic ? FontStyle.Italic : FontStyle.Normal,
+                                markup.IsBold ? FontWeight.Bold : FontWeight.Normal);
                             FormattedText formatted = new(
                                 markup.Text,
                                 CultureInfo.CurrentUICulture,
                                 FlowDirection.LeftToRight,
-                                new Typeface(new FontFamily(markup.FontFamily)),
+                                typeface,
                                 fontSize,
                                 ink) {
                                 MaxTextWidth = Math.Max(1.0, rect.Width - (4 * scale)),
                             };
+                            if (markup.IsUnderline) {
+                                formatted.SetTextDecorations(TextDecorations.Underline);
+                            }
+
                             context.DrawText(formatted, new Point(rect.X + (2 * scale), rect.Y + (2 * scale)));
                         }
                     }
@@ -234,6 +242,12 @@ public sealed class MarkupOverlay : Control {
 
         return new Rect(markup.X * w, markup.Y * h, Math.Max(4, markup.Width * w), Math.Max(4, markup.Height * h));
     }
+
+    public static FontFamily ResolveDisplayFont(string pdfFontFamily) => pdfFontFamily switch {
+        "Times-Roman" => new FontFamily("Times New Roman"),
+        "Courier" => new FontFamily("Courier New"),
+        _ => new FontFamily("Arial"),
+    };
 
     private static DrawingContext.PushedState PushRotation(DrawingContext context, int degrees, Point center) {
         if ((degrees % 360) == 0) {
