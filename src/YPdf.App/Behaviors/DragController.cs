@@ -190,8 +190,10 @@ internal sealed class DragController {
     }
 
     private void UpdateDrag(Point point) {
-        Canvas.SetLeft(_window.GhostPanel, point.X + 10);
-        Canvas.SetTop(_window.GhostPanel, point.Y + 8);
+        double halfW = (_window.GhostPanel.Bounds.Width > 0 ? _window.GhostPanel.Bounds.Width : _window.GhostFrontBorder.Width) / 2;
+        double halfH = (_window.GhostPanel.Bounds.Height > 0 ? _window.GhostPanel.Bounds.Height : _window.GhostFrontBorder.Height) / 2;
+        Canvas.SetLeft(_window.GhostPanel, point.X - halfW);
+        Canvas.SetTop(_window.GhostPanel, point.Y - halfH);
         HideMarkers();
         if (IsOver(_window.OutputAreaPanel, point)) {
             ShowOutputMarker(OutputGap(point));

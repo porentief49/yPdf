@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text;
 using YPdf.Core.Model;
 
@@ -42,7 +43,81 @@ internal static class PdfiumAnnotationWriter {
                 case MarkupKind.Freehand:
                     WriteInk(page, markup, left, bottom, boxWidth, boxHeight, sourceRotation);
                     break;
+                case MarkupKind.Signature:
+                    WriteSignature(document, page, markup, left, bottom, boxWidth, boxHeight, sourceRotation);
+                    break;
             }
+        }
+    }
+
+    private static void WriteSignature(IntPtr document, IntPtr page, PageMarkup markup, float boxLeft, float boxBottom, float boxWidth,
+        float boxHeight, int sourceRotation) {
+        if (markup.ImageWidth <= 0 || markup.ImageHeight <= 0 || markup.ImagePixels.IsDefaultOrEmpty) {
+            return;
+        }
+
+        int expectedBytes = markup.ImageWidth * markup.ImageHeight * 4;
+        if (markup.ImagePixels.Length < expectedBytes) {
+            return;
+        }
+
+        IntPtr annot = PdfiumNative.PageCreateAnnot(page, PdfiumNative.AnnotStamp);
+        if (annot == IntPtr.Zero) {
+            return;
+        }
+
+        try {
+            PdfiumNative.AnnotSetFlags(annot, PdfiumNative.AnnotFlagPrint);
+            PdfiumNative.RectF inner = MapRect(markup.X, markup.Y, markup.Width, markup.Height, boxLeft, boxBottom, boxWidth, boxHeight, sourceRotation, 0f);
+            PdfiumNative.AnnotSetRect(annot, ref inner);
+
+            IntPtr imgObj = PdfiumNative.PageObjNewImageObj(document);
+            if (imgObj == IntPtr.Zero) {
+                return;
+            }
+
+            byte[] buffer = markup.ImagePixels.ToArray();
+            GCHandle handle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
+            IntPtr bitmap = IntPtr.Zero;
+            bool attached = false;
+            try {
+                bitmap = PdfiumNative.BitmapCreateEx(
+                    markup.ImageWidth,
+                    markup.ImageHeight,
+                    PdfiumNative.BitmapBgra,
+                    handle.AddrOfPinnedObject(),
+                    markup.ImageWidth * 4);
+                if (bitmap == IntPtr.Zero || PdfiumNative.ImageObjSetBitmap(IntPtr.Zero, 0, imgObj, bitmap) == 0) {
+                    return;
+                }
+
+                double w = Math.Max(1.0, inner.Right - inner.Left);
+                double h = Math.Max(1.0, inner.Top - inner.Bottom);
+                double x = inner.Left;
+                double y = inner.Bottom;
+                int totalRotation = PageRef.NormalizeRotation(sourceRotation + markup.ImageRotation);
+                (double a, double b, double c, double d, double e, double f) = totalRotation switch {
+                    90 => (0.0, -h, w, 0.0, x, y + h),
+                    180 => (-w, 0.0, 0.0, -h, x + w, y + h),
+                    270 => (0.0, h, -w, 0.0, x + w, y),
+                    _ => (w, 0.0, 0.0, h, x, y),
+                };
+                PdfiumNative.ImageObjSetMatrix(imgObj, a, b, c, d, e, f);
+                if (PdfiumNative.AnnotAppendObject(annot, imgObj) != 0) {
+                    attached = true;
+                }
+            } finally {
+                if (bitmap != IntPtr.Zero) {
+                    PdfiumNative.BitmapDestroy(bitmap);
+                }
+
+                handle.Free();
+                if (!attached) {
+                    PdfiumNative.PageObjDestroy(imgObj);
+                }
+            }
+        } finally {
+            PdfiumNative.PageCloseAnnot(annot);
         }
     }
 

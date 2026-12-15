@@ -204,6 +204,15 @@ internal static class PdfiumNative {
     [DllImport(_library, EntryPoint = "FPDFPageObj_GetBounds")]
     public static extern int PageObjGetBounds(IntPtr pageObject, out float left, out float bottom, out float right, out float top);
 
+    [DllImport(_library, EntryPoint = "FPDFPageObj_NewImageObj")]
+    public static extern IntPtr PageObjNewImageObj(IntPtr document);
+
+    [DllImport(_library, EntryPoint = "FPDFImageObj_SetBitmap")]
+    public static extern int ImageObjSetBitmap(IntPtr pages, int count, IntPtr imageObject, IntPtr bitmap);
+
+    [DllImport(_library, EntryPoint = "FPDFImageObj_SetMatrix")]
+    public static extern int ImageObjSetMatrix(IntPtr imageObject, double a, double b, double c, double d, double e, double f);
+
     [DllImport(_library, EntryPoint = "FPDFPage_GetMediaBox")]
     public static extern int PageGetMediaBox(IntPtr page, out float left, out float bottom, out float right, out float top);
 

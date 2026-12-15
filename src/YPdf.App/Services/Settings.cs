@@ -17,6 +17,8 @@ public sealed class AppSettings {
     public double Zoom { get; set; } = 1.0;
 
     public string? LastAddFolder { get; set; }
+
+    public double LastSignatureWidth { get; set; } = 0.25;
 }
 
 /// <summary>Reads and writes <c>%APPDATA%\yPdf\settings.json</c>. Errors are ignored: settings are a convenience.</summary>

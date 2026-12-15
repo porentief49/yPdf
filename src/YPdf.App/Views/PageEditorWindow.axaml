@@ -204,6 +204,18 @@
             <Path Classes="toolIcon" Data="{StaticResource Icon.ToolFreehand}" />
           </Viewbox>
         </Button>
+        <Button Classes="editorTool" Classes.active="{Binding IsSignatureTool}"
+                Click="OnSignatureToolClick"
+                ToolTip.Tip="Signature (S)">
+          <Viewbox Width="16" Height="16">
+            <Path Classes="toolIcon" Data="{StaticResource Icon.ToolSignature}" />
+          </Viewbox>
+        </Button>
+        <Button Classes="editorTool" IsVisible="{Binding HasSignature}"
+                Click="OnChangeSignatureClick"
+                ToolTip.Tip="Change signature image…">
+          <TextBlock Classes="toolText" Text="…" FontSize="13" />
+        </Button>
 
         <Border Width="1" Height="20" Background="{DynamicResource Divider}" Margin="6,0" />
 

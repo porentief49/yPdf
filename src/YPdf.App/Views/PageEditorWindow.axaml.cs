@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using YPdf.App.Controls;
 using YPdf.App.ViewModels;
@@ -49,6 +50,8 @@ public partial class PageEditorWindow : Window {
     private PageMarkup? _activeMarkup;
     private List<NormalizedPoint>? _freehandPoints;
     private TextBox? _inlineEditor;
+    private Border? _signatureGhost;
+    private Services.SignatureImage? _signatureGhostSource;
 
     public PageEditorWindow() {
         InitializeComponent();
@@ -63,6 +66,13 @@ public partial class PageEditorWindow : Window {
         InteractionCanvas.PointerPressed += OnCanvasPointerPressed;
         InteractionCanvas.PointerMoved += OnCanvasPointerMoved;
         InteractionCanvas.PointerReleased += OnCanvasPointerReleased;
+        InteractionCanvas.PointerExited += (_, _) => HideSignatureGhost();
+        viewModel.PropertyChanged += (_, args) => {
+            if (args.PropertyName == nameof(PageEditorViewModel.ActiveTool) &&
+                viewModel.ActiveTool != EditorTool.Signature) {
+                HideSignatureGhost();
+            }
+        };
         KeyDown += OnEditorKeyDown;
         Opened += (_, _) => _ = LoadPageImageAsync(viewModel);
         Closed += (_, _) => _renderCts.Cancel();
@@ -185,7 +195,13 @@ public partial class PageEditorWindow : Window {
         }
 
         if (e.Key == Key.Escape) {
-            Close();
+            if (vm.ActiveTool == EditorTool.Signature) {
+                vm.ActiveTool = EditorTool.Select;
+                HideSignatureGhost();
+            } else {
+                Close();
+            }
+
             e.Handled = true;
             return;
         }
@@ -239,6 +255,48 @@ public partial class PageEditorWindow : Window {
                 vm.ActiveTool = EditorTool.Freehand;
                 e.Handled = true;
                 break;
+            case Key.S:
+                if (vm.HasSignature) {
+                    vm.ActiveTool = EditorTool.Signature;
+                } else {
+                    _ = PickSignatureFileAsync(vm);
+                }
+
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private async void OnSignatureToolClick(object? sender, RoutedEventArgs e) {
+        if (_viewModel is not PageEditorViewModel vm) {
+            return;
+        }
+
+        if (vm.HasSignature) {
+            vm.ActiveTool = EditorTool.Signature;
+        } else {
+            await PickSignatureFileAsync(vm);
+        }
+    }
+
+    private async void OnChangeSignatureClick(object? sender, RoutedEventArgs e) {
+        if (_viewModel is PageEditorViewModel vm) {
+            await PickSignatureFileAsync(vm);
+        }
+    }
+
+    private async Task PickSignatureFileAsync(PageEditorViewModel vm) {
+        IReadOnlyList<IStorageFile> picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions {
+            Title = "Choose signature image",
+            AllowMultiple = false,
+            FileTypeFilter = [
+                new FilePickerFileType("Images") { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp"] },
+            ],
+        });
+
+        string? path = picked.FirstOrDefault()?.TryGetLocalPath();
+        if (!string.IsNullOrEmpty(path)) {
+            vm.ImportSignature(path);
         }
     }
 
@@ -254,6 +312,12 @@ public partial class PageEditorWindow : Window {
 
         if (vm.ActiveTool == EditorTool.Text) {
             CreateAndEditText(vm, pos);
+            e.Handled = true;
+            return;
+        }
+
+        if (vm.ActiveTool == EditorTool.Signature) {
+            PlaceSignature(vm, pos);
             e.Handled = true;
             return;
         }
@@ -310,11 +374,23 @@ public partial class PageEditorWindow : Window {
     }
 
     private void OnCanvasPointerMoved(object? sender, PointerEventArgs e) {
-        if (_viewModel is not PageEditorViewModel vm || _dragMode == DragMode.None || _activeMarkup is null) {
+        if (_viewModel is not PageEditorViewModel vm) {
             return;
         }
 
         Point pos = ClampToCanvas(e.GetPosition(InteractionCanvas));
+        if (_dragMode == DragMode.None) {
+            if (vm.ActiveTool == EditorTool.Signature) {
+                UpdateSignatureGhost(vm, pos);
+            }
+
+            return;
+        }
+
+        if (_activeMarkup is null) {
+            return;
+        }
+
         bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
 
         switch (_dragMode) {
@@ -389,6 +465,92 @@ public partial class PageEditorWindow : Window {
         vm.SelectMarkup(markup.Id);
         vm.ActiveTool = EditorTool.Select;
         BeginInlineEdit(vm, markup, _snapshotBeforeDrag);
+    }
+
+    private void PlaceSignature(PageEditorViewModel vm, Point viewPos) {
+        HideSignatureGhost();
+        Services.SignatureImage? sig = vm.CurrentSignature;
+        if (sig is null || sig.Width <= 0 || sig.Height <= 0) {
+            _ = PickSignatureFileAsync(vm);
+            return;
+        }
+
+        Rect bounds = GetSignatureBounds(vm, sig, viewPos);
+        NormalizedPoint u1 = ViewToUnrotated(new Point(bounds.X, bounds.Y), vm.Rotation);
+        NormalizedPoint u2 = ViewToUnrotated(new Point(bounds.Right, bounds.Bottom), vm.Rotation);
+        PageMarkup markup = new() {
+            Kind = MarkupKind.Signature,
+            X = Math.Min(u1.X, u2.X),
+            Y = Math.Min(u1.Y, u2.Y),
+            Width = Math.Abs(u2.X - u1.X),
+            Height = Math.Abs(u2.Y - u1.Y),
+            ImageWidth = sig.Width,
+            ImageHeight = sig.Height,
+            ImagePixels = sig.BgraPixels,
+            ImageRotation = Core.Model.PageRef.NormalizeRotation(-vm.Rotation),
+        };
+
+        vm.LastSignatureWidth = bounds.Width / Math.Max(1.0, _pageWidth);
+        vm.Markups = vm.Markups.Add(markup);
+        vm.SelectMarkup(markup.Id);
+        vm.ActiveTool = EditorTool.Select;
+        vm.PushUndoSnapshot(_snapshotBeforeDrag);
+    }
+
+    private Rect GetSignatureBounds(PageEditorViewModel vm, Services.SignatureImage sig, Point viewPos) {
+        double sigAspect = (double)sig.Width / sig.Height;
+        double viewW = Math.Clamp(vm.LastSignatureWidth * _pageWidth, 24, _pageWidth * 0.9);
+        double viewH = viewW / sigAspect;
+        if (viewH > _pageHeight * 0.9) {
+            viewH = _pageHeight * 0.9;
+            viewW = viewH * sigAspect;
+        }
+
+        double left = Math.Clamp(viewPos.X - (viewW / 2), 0, Math.Max(0, _pageWidth - viewW));
+        double top = Math.Clamp(viewPos.Y - (viewH / 2), 0, Math.Max(0, _pageHeight - viewH));
+        return new Rect(left, top, viewW, viewH);
+    }
+
+    private void UpdateSignatureGhost(PageEditorViewModel vm, Point viewPos) {
+        Services.SignatureImage? sig = vm.CurrentSignature;
+        if (sig is null || sig.Width <= 0 || sig.Height <= 0) {
+            HideSignatureGhost();
+            return;
+        }
+
+        if (_signatureGhost is null || !ReferenceEquals(_signatureGhostSource, sig)) {
+            if (_signatureGhost is not null) {
+                InteractionCanvas.Children.Remove(_signatureGhost);
+            }
+
+            Image img = new() {
+                Source = Services.SignatureStore.CreateBitmap(sig.Width, sig.Height, sig.BgraPixels),
+                Stretch = Stretch.Fill,
+                Opacity = 0.55,
+            };
+            _signatureGhost = new Border {
+                BorderBrush = new SolidColorBrush(Color.Parse("#7C74FF")),
+                BorderThickness = new Thickness(1),
+                Background = new SolidColorBrush(Color.FromArgb(24, 124, 116, 255)),
+                IsHitTestVisible = false,
+                Child = img,
+            };
+            _signatureGhostSource = sig;
+            InteractionCanvas.Children.Add(_signatureGhost);
+        }
+
+        Rect bounds = GetSignatureBounds(vm, sig, viewPos);
+        _signatureGhost.Width = bounds.Width;
+        _signatureGhost.Height = bounds.Height;
+        _signatureGhost.IsVisible = true;
+        Canvas.SetLeft(_signatureGhost, bounds.X);
+        Canvas.SetTop(_signatureGhost, bounds.Y);
+    }
+
+    private void HideSignatureGhost() {
+        if (_signatureGhost is not null) {
+            _signatureGhost.IsVisible = false;
+        }
     }
 
     private void BeginInlineEdit(PageEditorViewModel vm, PageMarkup markup, ImmutableArray<PageMarkup>? undoSnapshot = null) {
@@ -579,7 +741,24 @@ public partial class PageEditorWindow : Window {
             bottom = Math.Max(viewPos.Y, top + 8);
         }
 
-        if (shift && _activeMarkup.Kind is MarkupKind.Box or MarkupKind.Ellipse) {
+        if (_activeMarkup.Kind == MarkupKind.Signature) {
+            double aspect = rect.Width / Math.Max(1.0, rect.Height);
+            if (_activeHandle is HandleKind.Top or HandleKind.Bottom) {
+                double newH = Math.Max(8, bottom - top);
+                double newW = newH * aspect;
+                right = left + newW;
+            } else {
+                double newW = Math.Max(8, right - left);
+                double newH = newW / aspect;
+                if (_activeHandle is HandleKind.TopLeft or HandleKind.TopRight) {
+                    top = bottom - newH;
+                } else {
+                    bottom = top + newH;
+                }
+            }
+
+            vm.LastSignatureWidth = (right - left) / Math.Max(1.0, _pageWidth);
+        } else if (shift && _activeMarkup.Kind is MarkupKind.Box or MarkupKind.Ellipse) {
             double size = Math.Max(right - left, bottom - top);
             right = left + size;
             bottom = top + size;

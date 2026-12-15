@@ -3,6 +3,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using YPdf.App.Services;
 using YPdf.Core.Model;
 
 namespace YPdf.App.ViewModels;
@@ -15,6 +16,7 @@ public enum EditorTool {
     Box,
     Ellipse,
     Freehand,
+    Signature,
 }
 
 public sealed record ColorSwatch(string Name, uint Argb) {
@@ -26,6 +28,7 @@ public sealed record ColorSwatch(string Name, uint Argb) {
 public sealed partial class PageEditorViewModel : ViewModelBase {
     private readonly Stack<ImmutableArray<PageMarkup>> _undo = new();
     private readonly Stack<ImmutableArray<PageMarkup>> _redo = new();
+    private readonly AppSettings? _settings;
     private bool _syncingStyle;
 
     public static IReadOnlyList<ColorSwatch> InkSwatches { get; } = [
@@ -61,13 +64,47 @@ public sealed partial class PageEditorViewModel : ViewModelBase {
 
     public static IReadOnlyList<double> FontSizes { get; } = [6.0, 8.0, 10.0, 12.0, 14.0, 18.0, 24.0, 32.0];
 
-    public PageEditorViewModel(OutputPage entry, SourceDocument document) {
+    public PageEditorViewModel(OutputPage entry, SourceDocument document, AppSettings? settings = null) {
         PageId = entry.Id;
         Document = document;
+        _settings = settings;
         PageIndex = entry.Page.PageIndex;
         Rotation = entry.Page.Rotation;
         PageSize = document.PageSizes[PageIndex];
         Markups = entry.Markups;
+        CurrentSignature = SignatureStore.Load();
+        HasSignature = CurrentSignature is not null;
+        _lastSignatureWidth = Math.Clamp(settings?.LastSignatureWidth ?? 0.25, 0.05, 0.90);
+    }
+
+    private double _lastSignatureWidth = 0.25;
+
+    public SignatureImage? CurrentSignature { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasSignature { get; set; }
+
+    public double LastSignatureWidth {
+        get => _lastSignatureWidth;
+        set {
+            double clamped = Math.Clamp(value, 0.05, 0.90);
+            _lastSignatureWidth = clamped;
+            if (_settings is not null) {
+                _settings.LastSignatureWidth = clamped;
+            }
+        }
+    }
+
+    public bool ImportSignature(string filePath) {
+        SignatureImage? imported = SignatureStore.ImportAndSave(filePath);
+        if (imported is null) {
+            return false;
+        }
+
+        CurrentSignature = imported;
+        HasSignature = true;
+        ActiveTool = EditorTool.Signature;
+        return true;
     }
 
     public Guid PageId { get; }
@@ -99,6 +136,7 @@ public sealed partial class PageEditorViewModel : ViewModelBase {
     [NotifyPropertyChangedFor(nameof(IsBoxTool))]
     [NotifyPropertyChangedFor(nameof(IsEllipseTool))]
     [NotifyPropertyChangedFor(nameof(IsFreehandTool))]
+    [NotifyPropertyChangedFor(nameof(IsSignatureTool))]
     public partial EditorTool ActiveTool { get; set; } = EditorTool.Select;
 
     public bool IsSelectTool => ActiveTool == EditorTool.Select;
@@ -108,6 +146,7 @@ public sealed partial class PageEditorViewModel : ViewModelBase {
     public bool IsBoxTool => ActiveTool == EditorTool.Box;
     public bool IsEllipseTool => ActiveTool == EditorTool.Ellipse;
     public bool IsFreehandTool => ActiveTool == EditorTool.Freehand;
+    public bool IsSignatureTool => ActiveTool == EditorTool.Signature;
 
     [ObservableProperty]
     public partial ImmutableArray<PageMarkup> Markups { get; set; }

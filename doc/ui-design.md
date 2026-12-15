@@ -193,7 +193,7 @@ The unframed **?** button is the last toolbar action, before the window caption 
 | 3 | Bookmarks / outlines / internal links | Not in v1; pages only |
 | 4 | Multiple outputs / tabs | One output in v1 |
 | 5 | App & code naming | Renamed from working name *pdf-x* to **yPdf**; C# namespaces and projects use the `YPdf` prefix |
-| 6 | Persisted settings | Window size/position, zoom level, last *Add PDFs* folder (`%APPDATA%\yPdf\settings.json`). Save dialog always defaults to Desktop/`output.pdf` |
+| 6 | Persisted settings | Window size/position, zoom level, last *Add PDFs* folder, last signature scale (`%APPDATA%\yPdf\settings.json`), and saved signature (`%APPDATA%\yPdf\signature.png`). Save dialog always defaults to Desktop/`output.pdf` |
 | 7 | Windows 11 Mica background | No; dark Mica is lighter than `Surface.Workspace` and reduces card contrast |
 | 8 | Duplicate source file added | Ignored; existing card scrolls into view and highlights |
 | 9 | Ambiguous origin label for same-named files | Keep short `Name (n)` label; tooltip shows full path |

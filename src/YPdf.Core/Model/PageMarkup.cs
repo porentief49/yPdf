@@ -9,6 +9,7 @@ public enum MarkupKind {
     Box,
     Ellipse,
     Freehand,
+    Signature,
 }
 
 /// <summary>Normalized point in unrotated page space: (0, 0) is top-left and (1, 1) is bottom-right.</summary>
@@ -60,6 +61,15 @@ public sealed record PageMarkup {
 
     public bool IsUnderline { get; init; }
 
+    public int ImageWidth { get; init; }
+
+    public int ImageHeight { get; init; }
+
+    public ImmutableArray<byte> ImagePixels { get; init; } = ImmutableArray<byte>.Empty;
+
+    /// <summary>Clockwise rotation (0, 90, 180, 270) applied to <see cref="MarkupKind.Signature"/> in unrotated page space.</summary>
+    public int ImageRotation { get; init; }
+
     public bool Equals(PageMarkup? other) {
         if (other is null) {
             return false;
@@ -85,7 +95,11 @@ public sealed record PageMarkup {
             && TextRotation == other.TextRotation
             && IsBold == other.IsBold
             && IsItalic == other.IsItalic
-            && IsUnderline == other.IsUnderline;
+            && IsUnderline == other.IsUnderline
+            && ImageWidth == other.ImageWidth
+            && ImageHeight == other.ImageHeight
+            && ImagePixels.SequenceEqual(other.ImagePixels)
+            && ImageRotation == other.ImageRotation;
     }
 
     public override int GetHashCode() {
@@ -111,6 +125,10 @@ public sealed record PageMarkup {
         hash.Add(IsBold);
         hash.Add(IsItalic);
         hash.Add(IsUnderline);
+        hash.Add(ImageWidth);
+        hash.Add(ImageHeight);
+        hash.Add(ImagePixels.Length);
+        hash.Add(ImageRotation);
         return hash.ToHashCode();
     }
 }

@@ -9,8 +9,9 @@ Part of [yPdf Design & Architecture](README.md). Discussion page for how yPdf is
 yPdf is intentionally minimal and **does not hook into Windows**:
 - **No registry writes, no shell extensions, no "Open with yPdf" integration, no background services, no scheduled tasks.**
 - The only disk locations yPdf writes to at runtime are:
-  1. `%APPDATA%\yPdf\settings.json` — window position/size, zoom level, and last *Add PDFs* folder.
-  2. `%TEMP%\yPdf\<pid>\` — temporary copies when dropping virtual files from Outlook or ZIP folders (deleted on exit).
+  1. `%APPDATA%\yPdf\settings.json` — window position/size, zoom level, last *Add PDFs* folder, and last signature scale.
+  2. `%APPDATA%\yPdf\signature.png` — saved transparent signature image (created when importing a signature in the Page Editor).
+  3. `%TEMP%\yPdf\<pid>\` — temporary copies when dropping virtual files from Outlook or ZIP folders (deleted on exit).
 
 ---
 

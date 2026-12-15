@@ -272,9 +272,10 @@ public partial class MainWindow : Window, IMainView {
 
     public async Task<ImmutableArray<Core.Model.PageMarkup>?> EditPageAsync(Core.Model.OutputPage entry, Core.Model.SourceDocument document,
         Core.Services.IThumbnailRenderer renderer) {
-        PageEditorViewModel editorVm = new(entry, document);
+        PageEditorViewModel editorVm = new(entry, document, _settings);
         PageEditorWindow dialog = new(editorVm, renderer, this);
         await dialog.ShowDialog(this);
+        SettingsStore.Save(_settings);
         return editorVm.Markups;
     }
 

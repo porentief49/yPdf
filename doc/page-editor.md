@@ -24,7 +24,7 @@ One calm 48 px icon-only/compact toolbar at the top, using the colour tokens fro
 
 | Group | Controls | Defaults & behaviour |
 |-------|----------|----------------------|
-| **Tools** | **Select** (`V`), **Text** (`T`), **Line** (`L`), **Arrow** (`A`), **Box** (`R`), **Ellipse** (`E`), **Freehand** (`P`) | Defaults to **Select** |
+| **Tools** | **Select** (`V`), **Text** (`T`), **Line** (`L`), **Arrow** (`A`), **Box** (`R`), **Ellipse** (`E`), **Freehand** (`P`), **Signature** (`S`) + **Change…** (`…`) | Defaults to **Select** |
 | **Style** | **Ink** (foreground/stroke colour), **Fill** (background colour + alpha), **Stroke** (line width), **Font & size** | Defaults: **Black** (`#000000`) ink, **Transparent** fill, **2 pt** stroke (`1` / `2` / `4` / `6 pt`), standard PDF text fonts (**Helvetica**, **Times-Roman**, **Courier**, default **Helvetica · 14**, sizes `6`–`32`) |
 | **Close** | **Done** (primary button) | Commits markups to the output page and closes the window |
 
@@ -39,6 +39,7 @@ Every markup added to an output page is an independent object stored on that `Ou
   - `Line` / `Arrow` — click-drag from start to end point; endpoints remain draggable after placement.
   - `Box` / `Ellipse` — click-drag bounding rectangle (`Shift` constrains to square/circle); 8-handle resize after placement.
   - `Freehand` — click-drag smooth polyline stroke; selectable, movable, and recolorable after placement.
+  - `Signature` — picks a scanned signature image (`.png`/`.jpg`/`.bmp`/`.webp`), removes white/off-white background to alpha, crops transparent margins, and persists it in `%APPDATA%\yPdf\signature.png`. Moving over the page shows a semi-transparent ghost preview at the remembered scale (`LastSignatureWidth`); click to place (`Esc` cancels back to **Select**), drag to move, drag handles to resize proportionally, or click `…` to replace the saved signature.
 - **Selection & editing after placement:**
   - Clicking any item with the **Select** tool selects it (violet `Accent` outline + resize/endpoint handles).
   - Changing foreground colour, background/fill colour, or font while an item is selected updates that item immediately.
@@ -65,6 +66,7 @@ Rather than baking markups into the static PDF content stream, markups are writt
 | `Box` | `FPDF_ANNOT_SQUARE` | Rect, stroke colour, optional fill colour (`IC`) |
 | `Ellipse` | `FPDF_ANNOT_CIRCLE` | Rect, stroke colour, optional fill colour (`IC`) |
 | `Freehand` | `FPDF_ANNOT_INK` | Stroke path (`FPDFAnnot_AddInkStroke`) + stroke colour |
+| `Signature` | `FPDF_ANNOT_STAMP` | Embedded BGRA bitmap (`FPDFPageObj_NewImageObj` + `FPDFImageObj_SetBitmap`) with alpha transparency |
 
 All annotations are flagged with `FPDF_ANNOT_FLAG_PRINT` so they appear both on screen and when printed.
 

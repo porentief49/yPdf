@@ -3,6 +3,8 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using YPdf.App.Services;
 using YPdf.Core.Model;
 
 namespace YPdf.App.Controls;
@@ -12,6 +14,7 @@ namespace YPdf.App.Controls;
 /// Page Editor canvas.
 /// </summary>
 public sealed class MarkupOverlay : Control {
+    private static readonly Dictionary<(int Width, int Height, int Length, int Hash), WriteableBitmap> _signatureBitmapCache = new();
     private static readonly Color _accentColor = Color.Parse("#7C74FF");
     private static readonly Pen _selectionPen = new(new SolidColorBrush(_accentColor), 1.5, new DashStyle([4, 3], 0));
     private static readonly Pen _handleBorderPen = new(new SolidColorBrush(_accentColor), 1.5);
@@ -167,7 +170,49 @@ public sealed class MarkupOverlay : Control {
 
                     break;
                 }
+            case MarkupKind.Signature: {
+                    if (markup.ImageWidth <= 0 || markup.ImageHeight <= 0 || markup.ImagePixels.IsDefaultOrEmpty) {
+                        break;
+                    }
+
+                    Rect rect = new(markup.X * w, markup.Y * h, Math.Max(4, markup.Width * w), Math.Max(4, markup.Height * h));
+                    WriteableBitmap bitmap = GetOrCreateSignatureBitmap(markup);
+                    using (PushRotation(context, markup.ImageRotation, rect.Center)) {
+                        context.DrawImage(bitmap, new Rect(0, 0, markup.ImageWidth, markup.ImageHeight), rect);
+                    }
+
+                    break;
+                }
         }
+    }
+
+    private static WriteableBitmap GetOrCreateSignatureBitmap(PageMarkup markup) {
+        int hash = ComputePixelSampleHash(markup.ImagePixels);
+        (int ImageWidth, int ImageHeight, int Length, int hash) key = (
+            markup.ImageWidth,
+            markup.ImageHeight,
+            markup.ImagePixels.Length,
+            hash);
+        if (!_signatureBitmapCache.TryGetValue(key, out WriteableBitmap? bitmap)) {
+            if (_signatureBitmapCache.Count > 16) {
+                _signatureBitmapCache.Clear();
+            }
+
+            bitmap = SignatureStore.CreateBitmap(markup.ImageWidth, markup.ImageHeight, markup.ImagePixels);
+            _signatureBitmapCache[key] = bitmap;
+        }
+
+        return bitmap;
+    }
+
+    private static int ComputePixelSampleHash(ImmutableArray<byte> pixels) {
+        HashCode hash = new();
+        int step = Math.Max(1, pixels.Length / 64);
+        for (int i = 0; i < pixels.Length; i += step) {
+            hash.Add(pixels[i]);
+        }
+
+        return hash.ToHashCode();
     }
 
     private static void DrawArrowHead(DrawingContext context, Pen pen, Point p1, Point p2, double strokePx) {

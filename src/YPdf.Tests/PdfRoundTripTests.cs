@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using YPdf.Core.Impl;
 using YPdf.Core.Model;
 using YPdf.Core.Services;
@@ -204,6 +205,45 @@ public sealed class PdfRoundTripTests : IDisposable {
         }
 
         Assert.True(hasNonWhitePixel);
+    }
+
+    [Fact]
+    public async Task Compose_WritesSignatureStampAsVisibleAnnotation() {
+        SourceDocument a = await Load(SamplePdf.Create(_folder.Path, "a.pdf", (300, 400)));
+        // 2x2 BGRA signature: top-left blue pixel (B=255, G=0, R=0, A=255), rest transparent
+        ImmutableArray<byte> pixels = [
+            255, 0, 0, 255, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+        ];
+        OutputPage page = OutputPage.Create(new PageRef(a.Id, 0)) with {
+            Markups = [
+                new PageMarkup {
+                    Kind = MarkupKind.Signature,
+                    X = 0.2,
+                    Y = 0.2,
+                    Width = 0.5,
+                    Height = 0.5,
+                    ImageWidth = 2,
+                    ImageHeight = 2,
+                    ImagePixels = pixels,
+                },
+            ],
+        };
+        string target = Path.Combine(_folder.Path, "signed.pdf");
+
+        await new PdfiumComposer().ComposeAsync([page], _ => a, target, null, CancellationToken.None);
+
+        SourceDocument saved = await Load(target);
+        PageImage rendered = await new PdfiumThumbnailRenderer().RenderAsync(saved, 0, 400, RenderPriority.Visible, CancellationToken.None);
+        bool hasBluePixel = false;
+        for (int i = 0; i < rendered.Pixels.Length; i += 4) {
+            if (rendered.Pixels[i] > 180 && rendered.Pixels[i + 2] < 80) {
+                hasBluePixel = true;
+                break;
+            }
+        }
+
+        Assert.True(hasBluePixel);
     }
 
     [Fact]

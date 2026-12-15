@@ -24,5 +24,6 @@
   <StreamGeometry x:Key="Icon.ToolBox">M4.5 4.5H15.5V15.5H4.5Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.ToolEllipse">M10 4.5A6.5 5.5 0 1 0 10 15.5A6.5 5.5 0 1 0 10 4.5Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.ToolFreehand">M3.5 14.5C5.5 6.5 8.5 5.5 10.5 10.5C12.5 15.5 15.5 11.5 16.5 5.5</StreamGeometry>
+  <StreamGeometry x:Key="Icon.ToolSignature">M13.5 3.5L16.5 6.5L7.5 15.5H4.5V12.5ZM3.5 17.5H16.5</StreamGeometry>
   <StreamGeometry x:Key="Icon.Done">M4.5 10.5L8.5 14.5L16.5 6.5</StreamGeometry>
 </ResourceDictionary>

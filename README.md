@@ -41,9 +41,10 @@ Double-click any **output page** to open the Page Editor:
 
 ![Page markup editor](media/page-editor.png)
 
-- **Tools:** Select (`V`), Text (`T`), Line (`L`), Arrow (`A`), Box (`R`), Ellipse (`E`), Freehand (`P`).
+- **Tools:** Select (`V`), Text (`T`), Line (`L`), Arrow (`A`), Box (`R`), Ellipse (`E`), Freehand (`P`), Signature (`S`).
+- **Signature:** pick a scanned signature image once (`.png`, `.jpg`, `.bmp`, `.webp`)—white paper backgrounds are automatically made transparent and saved for future sessions (`…` replaces it). Move over the page to preview its exact footprint, click to place (`Esc` cancels), and drag handles to scale proportionally (last size is remembered).
 - **Styling:** custom RGB + alpha **Ink** and **Fill** colours, stroke width (`1`–`6 pt`), and standard PDF fonts (**Helvetica**, **Times-Roman**, **Courier**, `6`–`32 pt`, Bold/Italic/Underline).
-- **Standard PDF annotations:** markups are saved as printable PDF annotations (`FPDF_ANNOT_FLAG_PRINT`) and rotate/duplicate along with the page.
+- **Standard PDF annotations:** markups and signatures are saved as printable PDF annotations (`FPDF_ANNOT_FLAG_PRINT`) and rotate/duplicate along with the page.
 - Press `Del` to remove a selected markup, `Ctrl+Z` / `Ctrl+Y` to undo/redo inside the editor, and `Done` or `Esc` to return.
 
 ### 4. Preview, zoom & themes
