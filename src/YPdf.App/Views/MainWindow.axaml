@@ -236,6 +236,16 @@
           <TextBlock Classes="muted" Text="or use + Add PDFs (Ctrl+O)" HorizontalAlignment="Center" />
         </StackPanel>
 
+        <Panel Name="SourcesDropFeedback" IsVisible="False" IsHitTestVisible="False">
+          <Rectangle Margin="4" RadiusX="8" RadiusY="8" Stroke="{DynamicResource Accent}" StrokeThickness="1.5"
+                     StrokeDashArray="5,4" />
+          <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16"
+                  Background="{DynamicResource Accent.Selection}" BorderBrush="{DynamicResource Accent}" BorderThickness="1"
+                  CornerRadius="6" Padding="12,8">
+            <TextBlock Text="Drop PDFs to add sources" Foreground="{DynamicResource Accent.Text}" FontWeight="SemiBold" />
+          </Border>
+        </Panel>
+
         <Canvas Name="SourcesOverlay" IsHitTestVisible="False">
           <Border Name="SourcesMarker" Height="4" CornerRadius="2" Background="{DynamicResource Accent}" IsVisible="False" />
         </Canvas>

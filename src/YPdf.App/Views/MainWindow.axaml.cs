@@ -59,6 +59,8 @@ public partial class MainWindow : Window, IMainView {
 
     internal Panel SourcesAreaPanel => SourcesArea;
 
+    internal Panel SourcesDropFeedbackPanel => SourcesDropFeedback;
+
     internal ScrollViewer SourcesScrollViewer => SourcesScroll;
 
     internal ItemsControl SourcesItemsControl => SourcesList;
@@ -196,6 +198,7 @@ public partial class MainWindow : Window, IMainView {
 
     private void OnExternalDragOver(object? sender, DragEventArgs e) {
         if (!HasFiles(e.DataTransfer)) {
+            _drag.HideMarkers();
             e.DragEffects = DragDropEffects.None;
             return;
         }

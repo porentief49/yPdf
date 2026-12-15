@@ -276,6 +276,8 @@ internal sealed class DragController {
         if (IsOver(_window.OutputAreaPanel, windowPoint)) {
             ShowOutputMarker(OutputGap(windowPoint));
             Scroll(_window.OutputScrollViewer, windowPoint, horizontal: true);
+        } else if (IsOver(_window.SourcesAreaPanel, windowPoint)) {
+            _window.SourcesDropFeedbackPanel.IsVisible = true;
         }
     }
 
@@ -287,6 +289,7 @@ internal sealed class DragController {
     public void HideMarkers() {
         _window.OutputMarkerBorder.IsVisible = false;
         _window.SourcesMarkerBorder.IsVisible = false;
+        _window.SourcesDropFeedbackPanel.IsVisible = false;
         if (_viewModel is MainViewModel vm) {
             vm.DropTile.IsDropTarget = false;
         }

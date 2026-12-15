@@ -24,10 +24,10 @@ Every colour below is a named token with a dark and a light value. The UI only u
 | `Text.Secondary` | `#C3C8D3` | `#4A5266` | Folder part of a source path |
 | `Text.Muted` | `#8D95A8` | `#6E778C` | Metadata: page count, `n pages · size`, origin under output pages, `Attachment` label |
 | `Icon` | `#9AA1B3` | `#6A7488` | Monochrome icons |
-| `Accent` | `#7C74FF` | `#5B51E5` | Selection outline, insertion bar, drag count badge, lit drop tile (border and `+` circle) |
+| `Accent` | `#7C74FF` | `#5B51E5` | Selection outline, insertion bar, drag count badge, lit drop tile (border and `+` circle), source drop outline |
 | `Accent.Text` | `#A29CFF` | `#5146D8` | Violet text and icons (*+ Add PDFs* icon, drop tile `+`) |
 | `Accent.Subtle` | `#26234D` | `#EFEEFF` | Icon background in the drop tile |
-| `Accent.Selection` | `#1F1C3D` | `#EFEEFF` | Background behind a selected page |
+| `Accent.Selection` | `#1F1C3D` | `#EFEEFF` | Background behind a selected page or the source drop label |
 | `Accent.Primary` | `#6258EC → #5146D8` | same | *Save PDF* button |
 | `Paper` | `#F2F2F2` | `#FFFFFF` | Page background: placeholder before rendering, backing box behind page numbers. In dark it equals white at the ~95 % page brightness, so placeholder and rendered page match |
 | `PageNumber.Text` | `#7A8194` | same | Position inside an output page, page number inside an unused source page (sits on paper in both themes) |

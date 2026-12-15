@@ -106,6 +106,7 @@ Both themes show the same state: four source PDFs loaded, 8 pages in the output,
 | Drag in progress | Ghost of up to 2 stacked, tilted thumbnails with a violet count badge |
 | Insertion point | 4 px violet vertical bar between pages (or horizontal bar between source cards) |
 | Drop tile | Dashed border with `+` circle and *Drop pages here*; lights up in violet when dropping at the end |
+| External files over sources | Dashed violet outline around the sources area and *Drop PDFs to add sources* at the bottom; existing cards remain visible |
 | Overflowing row | 48 px right-edge fade + overlaid horizontal scroll bar |
 
 ---
@@ -157,7 +158,7 @@ Every change to the output and source list is undoable (`Ctrl+Z` / `Ctrl+Y`); se
 
 Working defaults currently implemented:
 - **4.1 Empty state:** output shows only the drop tile; sources area shows a document icon, *Drop PDF files here*, and *or use + Add PDFs (Ctrl+O)*.
-- **4.2 Drag feedback:** card drags show the first two pages with a page-count badge; card reordering shows a horizontal violet bar; external file drops over the output show the insertion bar (or light up the drop tile).
+- **4.2 Drag feedback:** card drags show the first two pages with a page-count badge; card reordering shows a horizontal violet bar; external file drops over the output show the insertion bar (or light up the drop tile). Over the sources area, a dashed violet outline and a bottom-centred *Drop PDFs to add sources* label indicate that the files will be added as sources, without obscuring the cards. The cue appears for file drags, including virtual files, and disappears on leaving, dropping, or moving to the output; non-PDF files are still ignored on drop. See the [source drop feedback mockup](media/source-drop-feedback.svg).
 - **4.3 Page preview:** double-click opens the page over a dark scrim (`Scrim`) with its label below (`3 · Q3-Report (6)`), `←`/`→` navigation within the row, and `Esc`/click to close.
 - **4.4 Errors:** password prompt dialog (*Open* / *Cancel*, with inline wrong-password message); error toast for unreadable/missing/save failures; info toast for drops without PDFs.
 - **4.5 Toast and progress:** as described in §2.

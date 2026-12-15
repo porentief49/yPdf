@@ -88,7 +88,7 @@ function New-SplashImage([string]$repoRoot, [string]$outputPath) {
     $textX = 116; $textW = $width - $textX - 20
     $g.DrawString('yPdf', $titleFont, $titleBrush, $textX, 26)
     $g.DrawString($description, $bodyFont, $bodyBrush, (New-Object System.Drawing.RectangleF($textX, 56, $textW, 52)))
-    $g.DrawString('Installing…', $mutedFont, $mutedBrush, $textX, 114)
+    $g.DrawString(('Installing' + [char]0x2026), $mutedFont, $mutedBrush, $textX, 114)
 
     $bmp.Save($outputPath, [System.Drawing.Imaging.ImageFormat]::Png)
     $iconBmp.Dispose(); $ms.Dispose(); $pen.Dispose()
