@@ -100,6 +100,11 @@ public partial class MainWindow : Window, IMainView {
     }
 
     protected override void OnClosing(WindowClosingEventArgs e) {
+        if (ViewModel?.IsSaving == true) {
+            e.Cancel = true;
+            return;
+        }
+
         base.OnClosing(e);
         _settings.WindowMaximized = WindowState == WindowState.Maximized;
         if (WindowState == WindowState.Normal) {
@@ -179,6 +184,11 @@ public partial class MainWindow : Window, IMainView {
             return;
         }
 
+        if (vm.IsSaving) {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Escape) {
             if (_drag.Cancel()) {
             } else if (vm.Preview is not null) {
@@ -197,7 +207,7 @@ public partial class MainWindow : Window, IMainView {
     // ---------------------------------------------------------------- files dropped from other apps
 
     private void OnExternalDragOver(object? sender, DragEventArgs e) {
-        if (!HasFiles(e.DataTransfer)) {
+        if (ViewModel?.IsSaving == true || !HasFiles(e.DataTransfer)) {
             _drag.HideMarkers();
             e.DragEffects = DragDropEffects.None;
             return;
@@ -208,9 +218,9 @@ public partial class MainWindow : Window, IMainView {
     }
 
     private async void OnExternalDrop(object? sender, DragEventArgs e) {
-        int? gap = _drag.OutputGapForExternalDrop(e.GetPosition(this));
+        (int Gap, bool AfterCut)? gap = _drag.OutputGapForExternalDrop(e.GetPosition(this));
         _drag.HideMarkers();
-        if (ViewModel is not MainViewModel vm) {
+        if (ViewModel is not MainViewModel vm || vm.IsSaving) {
             return;
         }
 
@@ -235,7 +245,7 @@ public partial class MainWindow : Window, IMainView {
             return;
         }
 
-        await vm.AddFilesAsync(files, gap);
+        await vm.AddFilesAsync(files, gap?.Gap, gap?.AfterCut ?? false);
     }
 
     private static bool HasFiles(IDataTransfer data) =>
@@ -257,18 +267,21 @@ public partial class MainWindow : Window, IMainView {
         return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
     }
 
-    public async Task<string?> PickSavePathAsync() {
+    public async Task<string?> PickSavePathAsync(bool split) {
         FilePickerSaveOptions options = new() {
-            Title = "Save PDF",
+            Title = split ? "Choose base name for PDFs" : "Save PDF",
             SuggestedFileName = "output.pdf",
             DefaultExtension = "pdf",
-            ShowOverwritePrompt = true,
+            ShowOverwritePrompt = !split,
             FileTypeChoices = [new FilePickerFileType("PDF file") { Patterns = ["*.pdf"] }],
             SuggestedStartLocation = await StorageProvider.TryGetWellKnownFolderAsync(WellKnownFolder.Desktop),
         };
         IStorageFile? file = await StorageProvider.SaveFilePickerAsync(options);
         return file?.TryGetLocalPath();
     }
+
+    public Task<bool> ConfirmReplaceFilesAsync(IReadOnlyList<string> paths) =>
+        new ReplaceFilesDialog(paths).ShowDialog<bool>(this);
 
     public Task<string?> AskPasswordAsync(string fileName, bool wasWrongPassword) =>
         new PasswordDialog(fileName, wasWrongPassword).ShowDialog<string?>(this);

@@ -5,7 +5,7 @@ Part of [yPdf Design & Architecture](README.md). Covers technology choices, solu
 See also:
 - [thumbnails.md](thumbnails.md) for PDFium rendering and caching
 - [windows-integration.md](windows-integration.md) for custom title bar and virtual file drops
-- [split-output.md](split-output.md) for the proposed, not yet implemented, cut-mark and multi-file export design
+- [split-output.md](split-output.md) for cut-mark and multi-file export design
 
 ---
 
@@ -62,9 +62,10 @@ src/
 
 ## Key architectural invariants
 
-- **The output is a list of references, not a PDF.** Editing only mutates `OutputPage` references; the PDF is composed only on *Save*.
+- **The output is a list of references and cut positions, not a PDF.** Editing mutates output state; PDF files are composed only on *Save*.
 - **Output entries have an identity.** `PageRef` has value equality, so selection, drag & drop, and undo key on `OutputPage.Id`.
 - **Snapshot-based undo/redo.** Every `Session` mutation produces a new immutable `SessionState` and pushes the previous state onto the undo stack. `Session` retains every added `SourceDocument` so removed sources remain resolvable for output pages and undo.
+- **Split output:** `SessionState.Cuts` holds sorted page-gap positions, transformed alongside page edits and included in undo. `SplitPdfExporter` snapshots segments, checks destination conflicts, stages PDFs and attempts rollback if installation fails; it does not claim that a batch is filesystem-atomic.
 - **View models mirror the session.** On `Session.Changed`, `MainViewModel` applies minimal moves/inserts/removes and reuses `PageViewModel` instances by id so realized containers and selection survive edits.
 - **`YPdf.Core` has no UI dependencies.** PDF library types (`PdfDocument`, etc.) stay inside `YPdf.Core/Impl` and never leak into `Model`, `Services`, or view models.
 - **Sources are kept in memory.** `SourceDocument` holds the file bytes, so yPdf never locks source files on disk and temporary copies from Outlook/ZIP drops behave identically. Saving over an open source writes to a temp file (`~yPdf-*.tmp`) first and then replaces it.

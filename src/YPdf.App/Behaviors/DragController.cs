@@ -50,7 +50,7 @@ internal sealed class DragController {
     // ---------------------------------------------------------------- pointer handling
 
     private void OnPressed(object? sender, PointerPressedEventArgs e) {
-        if (_viewModel is not MainViewModel vm || vm.Preview is not null || !e.GetCurrentPoint(_window).Properties.IsLeftButtonPressed) {
+        if (_viewModel is not MainViewModel vm || vm.IsSaving || vm.Preview is not null || !e.GetCurrentPoint(_window).Properties.IsLeftButtonPressed) {
             return;
         }
 
@@ -99,6 +99,11 @@ internal sealed class DragController {
     }
 
     private void OnMoved(object? sender, PointerEventArgs e) {
+        if (_viewModel?.IsSaving == true) {
+            Cancel();
+            return;
+        }
+
         if (_pointer is null || e.Pointer != _pointer) {
             return;
         }
@@ -119,6 +124,11 @@ internal sealed class DragController {
     }
 
     private void OnReleased(object? sender, PointerReleasedEventArgs e) {
+        if (_viewModel?.IsSaving == true) {
+            Cancel();
+            return;
+        }
+
         if (_pointer is null || e.Pointer != _pointer) {
             return;
         }
@@ -208,11 +218,11 @@ internal sealed class DragController {
         }
 
         if (IsOver(_window.OutputAreaPanel, point)) {
-            int gap = OutputGap(point);
+            (int gap, bool afterCut) = OutputGap(point);
             if (_draggedCard is not null) {
-                vm.DropCardOnOutput(_draggedCard, gap);
+                vm.DropCardOnOutput(_draggedCard, gap, afterCut);
             } else {
-                vm.DropPagesOnOutput(_draggedPages, gap, control);
+                vm.DropPagesOnOutput(_draggedPages, gap, control, afterCut);
             }
         } else if (_draggedCard is not null && IsOver(_window.SourcesAreaPanel, point)) {
             vm.MoveCard(_draggedCard, SourcesGap(point));
@@ -281,7 +291,7 @@ internal sealed class DragController {
         }
     }
 
-    public int? OutputGapForExternalDrop(Point windowPoint) =>
+    public (int Gap, bool AfterCut)? OutputGapForExternalDrop(Point windowPoint) =>
         IsOver(_window.OutputAreaPanel, windowPoint) ? OutputGap(windowPoint) : null;
 
     // ---------------------------------------------------------------- gaps and markers
@@ -316,23 +326,26 @@ internal sealed class DragController {
         return result;
     }
 
-    private int OutputGap(Point windowPoint) {
+    private (int Gap, bool AfterCut) OutputGap(Point windowPoint) {
         if (_viewModel is not MainViewModel vm) {
-            return 0;
+            return (0, false);
         }
 
         Point point = _window.TranslatePoint(windowPoint, _window.OutputItemsControl) ?? default;
         List<(OutputPageViewModel Page, Rect Bounds)> containers = OutputContainers();
         foreach ((OutputPageViewModel page, Rect bounds) in containers) {
             if (point.X < bounds.Center.X) {
-                return page.Position - 1;
+                int gap = page.Position - 1;
+                bool afterCut = vm.Session.State.Cuts.Contains(gap) && point.X >= bounds.Left - _gap / 2;
+                return (gap, afterCut);
             }
         }
 
-        return containers.Count > 0 ? containers[^1].Page.Position : vm.OutputCount;
+        return (containers.Count > 0 ? containers[^1].Page.Position : vm.OutputCount, false);
     }
 
-    private void ShowOutputMarker(int gap) {
+    private void ShowOutputMarker((int Gap, bool AfterCut) insertion) {
+        int gap = insertion.Gap;
         if (_viewModel is MainViewModel vm && gap >= vm.OutputCount) {
             // At the end there is no "between": the drop tile itself is the target.
             vm.DropTile.IsDropTarget = true;
@@ -354,6 +367,10 @@ internal sealed class DragController {
         } else {
             x = -6;
             top = 0;
+        }
+
+        if (_viewModel?.Session.State.Cuts.Contains(gap) == true) {
+            x += insertion.AfterCut ? 5 : -5;
         }
 
         Point? overlay = _window.OutputItemsControl.TranslatePoint(new Point(x, top), _window.OutputOverlayCanvas);

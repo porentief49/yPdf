@@ -37,20 +37,22 @@ public sealed class Session {
     /// </summary>
     /// <returns>The ids of the inserted output pages.</returns>
     public IReadOnlyList<Guid> AddSources(IReadOnlyList<SourceDocument> added, IReadOnlyList<SourceDocument> insertPagesOf,
-        int? insertAt) {
+        int? insertAt, bool afterCut = false) {
         foreach (SourceDocument document in added) {
             _documents[document.Id] = document;
         }
 
         ImmutableArray<SourceDocument> sources = State.Sources.AddRange(added.Where(d => !State.Sources.Contains(d)));
-        ImmutableArray<OutputPage> output = State.Output;
         List<OutputPage> inserted = new();
+        SessionState next = State with { Sources = sources };
         if (insertAt is int index) {
             inserted.AddRange(insertPagesOf.SelectMany(d => d.AllPages()).Select(OutputPage.Create));
-            output = output.InsertRange(Clamp(index, output.Length), inserted);
+            List<OutputPage?> items = ExpandOutput();
+            items.InsertRange(OutputIndex(items, index, afterCut), inserted);
+            next = WithOutputItems(next, items);
         }
 
-        Apply(new SessionState(sources, output));
+        Apply(next);
         return inserted.Select(p => p.Id).ToList();
     }
 
@@ -64,24 +66,34 @@ public sealed class Session {
     }
 
     /// <returns>The ids of the inserted output pages.</returns>
-    public IReadOnlyList<Guid> InsertPages(int gapIndex, IEnumerable<PageRef> pages) {
+    public IReadOnlyList<Guid> InsertPages(int gapIndex, IEnumerable<PageRef> pages, bool afterCut = false) {
         List<OutputPage> inserted = pages.Select(OutputPage.Create).ToList();
-        Apply(State with { Output = State.Output.InsertRange(Clamp(gapIndex, State.Output.Length), inserted) });
+        List<OutputPage?> items = ExpandOutput();
+        items.InsertRange(OutputIndex(items, gapIndex, afterCut), inserted);
+        Apply(WithOutputItems(State, items));
         return inserted.Select(p => p.Id).ToList();
     }
 
     /// <summary>Moves the given output pages, in their current order, to the gap at <paramref name="gapIndex"/>.</summary>
-    public void MovePages(IReadOnlyCollection<Guid> ids, int gapIndex) {
+    public void MovePages(IReadOnlyCollection<Guid> ids, int gapIndex, bool afterCut = false) {
         HashSet<Guid> set = ids.ToHashSet();
-        Apply(State with { Output = MoveItems(State.Output, p => set.Contains(p.Id), gapIndex) });
+        List<OutputPage?> items = ExpandOutput();
+        int target = OutputIndex(items, gapIndex, afterCut);
+        List<OutputPage?> moving = items.Where(p => p is not null && set.Contains(p.Id)).ToList();
+        target -= items.Take(target).Count(p => p is not null && set.Contains(p.Id));
+        items.RemoveAll(p => p is not null && set.Contains(p.Id));
+        items.InsertRange(target, moving);
+        Apply(WithOutputItems(State, items));
     }
 
     /// <summary>Inserts copies of the given output pages, in their current order, at <paramref name="gapIndex"/>.</summary>
     /// <returns>The ids of the copies.</returns>
-    public IReadOnlyList<Guid> CopyPages(IReadOnlyCollection<Guid> ids, int gapIndex) {
+    public IReadOnlyList<Guid> CopyPages(IReadOnlyCollection<Guid> ids, int gapIndex, bool afterCut = false) {
         HashSet<Guid> set = ids.ToHashSet();
         List<OutputPage> copies = State.Output.Where(p => set.Contains(p.Id)).Select(p => p.Duplicate()).ToList();
-        Apply(State with { Output = State.Output.InsertRange(Clamp(gapIndex, State.Output.Length), copies) });
+        List<OutputPage?> items = ExpandOutput();
+        items.InsertRange(OutputIndex(items, gapIndex, afterCut), copies);
+        Apply(WithOutputItems(State, items));
         return copies.Select(p => p.Id).ToList();
     }
 
@@ -95,8 +107,25 @@ public sealed class Session {
 
     public void RemovePages(IReadOnlyCollection<Guid> ids) {
         HashSet<Guid> set = ids.ToHashSet();
-        Apply(State with { Output = State.Output.RemoveAll(p => set.Contains(p.Id)) });
+        List<OutputPage?> items = ExpandOutput();
+        items.RemoveAll(p => p is not null && set.Contains(p.Id));
+        Apply(WithOutputItems(State, items));
     }
+
+    public void ToggleCut(int gapIndex) {
+        if (gapIndex <= 0 || gapIndex >= State.Output.Length) {
+            throw new ArgumentOutOfRangeException(nameof(gapIndex));
+        }
+
+        ImmutableArray<int> cuts = State.Cuts.Contains(gapIndex)
+            ? State.Cuts.Remove(gapIndex)
+            : State.Cuts.Add(gapIndex).Sort();
+        Apply(State with { Cuts = cuts });
+    }
+
+    public void CutAll() => Apply(State with { Cuts = Enumerable.Range(1, Math.Max(0, State.Output.Length - 1)).ToImmutableArray() });
+
+    public void ClearCuts() => Apply(State with { Cuts = ImmutableArray<int>.Empty });
 
     /// <summary>Rotates the given output pages clockwise by <paramref name="degrees"/> (use -90 for left).</summary>
     public void RotatePages(IReadOnlyCollection<Guid> ids, int degrees) {
@@ -116,7 +145,8 @@ public sealed class Session {
     /// <summary>Replaces the output with all pages of all sources, in source order.</summary>
     public void MergeAll() {
         Apply(State with {
-            Output = State.Sources.SelectMany(s => s.AllPages()).Select(OutputPage.Create).ToImmutableArray()
+            Output = State.Sources.SelectMany(s => s.AllPages()).Select(OutputPage.Create).ToImmutableArray(),
+            Cuts = ImmutableArray<int>.Empty
         });
     }
 
@@ -143,7 +173,7 @@ public sealed class Session {
     }
 
     private void Apply(SessionState next) {
-        if (next.Sources.SequenceEqual(State.Sources) && next.Output.SequenceEqual(State.Output)) {
+        if (next.Sources.SequenceEqual(State.Sources) && next.Output.SequenceEqual(State.Output) && next.Cuts.SequenceEqual(State.Cuts)) {
             return;
         }
 
@@ -154,6 +184,57 @@ public sealed class Session {
     }
 
     private static int Clamp(int index, int count) => Math.Clamp(index, 0, count);
+
+    private List<OutputPage?> ExpandOutput() {
+        List<OutputPage?> items = new();
+        int cutIndex = 0;
+        for (int i = 0; i < State.Output.Length; i++) {
+            if (cutIndex < State.Cuts.Length && State.Cuts[cutIndex] == i) {
+                items.Add(null);
+                cutIndex++;
+            }
+
+            items.Add(State.Output[i]);
+        }
+
+        return items;
+    }
+
+    private static int OutputIndex(List<OutputPage?> items, int gap, bool afterCut) {
+        int pages = 0;
+        gap = Math.Clamp(gap, 0, items.Count(p => p is not null));
+        for (int i = 0; i < items.Count; i++) {
+            if (pages == gap) {
+                return afterCut && items[i] is null ? i + 1 : i;
+            }
+
+            if (items[i] is not null) {
+                pages++;
+            }
+        }
+
+        return items.Count;
+    }
+
+    private static SessionState WithOutputItems(SessionState state, IEnumerable<OutputPage?> items) {
+        List<OutputPage> pages = new();
+        List<int> cuts = new();
+        bool pendingCut = false;
+        foreach (OutputPage? item in items) {
+            if (item is null) {
+                pendingCut = pages.Count > 0;
+            } else {
+                if (pendingCut) {
+                    cuts.Add(pages.Count);
+                    pendingCut = false;
+                }
+
+                pages.Add(item);
+            }
+        }
+
+        return state with { Output = pages.ToImmutableArray(), Cuts = cuts.ToImmutableArray() };
+    }
 
     /// <summary>Moves the matching items, keeping their order, to the gap <paramref name="gapIndex"/> of the original list.</summary>
     private static ImmutableArray<T> MoveItems<T>(ImmutableArray<T> items, Func<T, bool> isMoving, int gapIndex) {

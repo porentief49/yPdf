@@ -5,7 +5,7 @@ See [visual-language.md](visual-language.md) for colour tokens, typography, shap
 
 - Mockups live in [`media/`](media/) as SVG files. If an SVG and this text disagree, fix one of them.
 - Detail designs §4.1–4.5 are implemented with working defaults and still to be designed visually.
-- **Proposed, not implemented:** [cut marks and multiple-PDF export](split-output.md), including a visual mockup with slim, upward-pointing scissors and dimmed uncut gaps. Existing behaviour below remains authoritative until the proposal is approved and implemented.
+- [Cut marks and multiple-PDF export](split-output.md) includes a visual mockup with slim, upward-pointing scissors and dimmed uncut gaps.
 
 ---
 
@@ -20,12 +20,12 @@ A small, fast Windows desktop tool to **merge, remove and rearrange PDF pages** 
 | G1 | Load several PDF documents as sources: file dialog, and drag & drop from Explorer, **Outlook attachments** and other apps |
 | G2 | Show every page as a thumbnail |
 | G3 | Build an output document by freely arranging pages from any source: add, remove, reorder, duplicate, rotate |
-| G4 | Save the result as a new PDF |
+| G4 | Save the result as one or more new PDFs |
 | G5 | Simple, clean UI that works mostly by drag & drop, with keyboard shortcuts for power use |
 
 **Non-goals (for now):** editing page *content* (text, annotations, forms, redaction); OCR, compression, encryption and signing; creating PDFs from other formats.
 
-**Ideas for later:** split one PDF into several outputs; insert blank pages; select page ranges by typing (e.g. `1-3, 7, 10-`); rubber-band selection; a command-line mode for scripted merges.
+**Ideas for later:** insert blank pages; select page ranges by typing (e.g. `1-3, 7, 10-`); rubber-band selection; a command-line mode for scripted merges.
 
 PDF paths passed on the command line (`yPdf a.pdf b.pdf`) are added as sources at start-up; registering yPdf for "Open with" in Explorer is part of distribution ([README.md § Project status](README.md#project-status)).
 
@@ -37,9 +37,10 @@ PDF paths passed on the command line (`yPdf a.pdf b.pdf`) are added as sources a
    - Drag a whole source by its title bar into the output to insert all its pages there. Dropping it on an empty output is the "remove / reorder pages of one PDF" workflow.
    - *Merge all*: the output becomes all pages of all sources, in source order.
    - Drag inside the output to reorder. An insertion marker shows where the pages land.
+   - Add cuts between pages individually or with *Cut all* to split the output into several PDFs.
    - `Del` removes the selected output pages; rotate and duplicate them from the toolbar. Source pages are never changed.
    - Undo / redo (`Ctrl+Z` / `Ctrl+Y`) for every change to the output and to the source list.
-3. **Save:** *Save PDF…* / `Ctrl+S` always asks for a file name and writes the new PDF (see D6).
+3. **Save:** *Save PDF…* / `Ctrl+S` asks for a filename; with cuts, it asks for a base name and writes numbered PDFs (see [split-output.md](split-output.md)).
 
 ### Design principles
 
@@ -88,7 +89,7 @@ Both themes show the same state: four source PDFs loaded, 8 pages in the output,
 
 ### Output (top)
 
-- **Toolbar:** left has app icon, *yPdf* label, and muted page count (`8 pages`). Right has grouped borderless icon + label items: *+ Add PDFs*, *Merge all* | *Rotate left*, *Rotate right*, *Duplicate*, *Delete* | *Undo*, *Redo* | **Save PDF…** (primary button) | **?** (About). Disabled items render at 40 % opacity. On narrow windows (min 800 × 500 px; first launch 1280 × 800 px centred), all items except *Save PDF…* collapse to icon-only.
+- **Toolbar:** left has app icon, *yPdf* label, and muted page count (`8 pages`), plus the number of PDFs when cuts exist. Right has grouped borderless icon + label items: *+ Add PDFs*, *Merge all* | *Rotate left*, *Rotate right*, *Duplicate*, *Delete*, *Cut all* (*Uncut all* when all gaps are cut) | *Undo*, *Redo* | **Save PDF…** (primary button) | **?** (About). Disabled items render at 40 % opacity. On narrow windows (min 800 × 500 px; first launch 1280 × 800 px centred), all items except *Save PDF…* collapse to icon-only.
 - **Save PDF… (`Ctrl+S`):** always opens the save dialog starting in **Desktop** with filename **`output.pdf`**. Shows `Saving… 42 %` with a spinner on large outputs, then a bottom-centre toast (`✓ Saved output.pdf` with *Open* and *Show in folder* links, auto-hiding after ~6 s). Errors stay until dismissed.
 - **Output row:** 104 px wide thumbnails (at 100 % zoom) with bottom-right output position (`PageNumber.Text` on a `Paper`-coloured backing box), centred origin label below (`Q3-Report (1)`, filename end-truncated if needed), four hover action buttons at the top of the page, and a dashed **drop tile** at the end.
 
@@ -107,6 +108,7 @@ Both themes show the same state: four source PDFs loaded, 8 pages in the output,
 | Drag in progress | Ghost of up to 2 stacked, tilted thumbnails with a violet count badge |
 | Insertion point | 4 px violet vertical bar between pages (or horizontal bar between source cards) |
 | Drop tile | Dashed border with `+` circle and *Drop pages here*; lights up in violet when dropping at the end |
+| Cut between pages | Slim upward scissors, dim when uncut; active cuts also have a dashed line |
 | External files over sources | Dashed violet outline around the sources area and *Drop PDFs to add sources* at the bottom; existing cards remain visible |
 | Overflowing row | 48 px right-edge fade + overlaid horizontal scroll bar |
 
@@ -193,7 +195,7 @@ The unframed **?** button is the last toolbar action, before the window caption 
 | 1 | Output area height | Fixed; follows the zoom level |
 | 2 | Zoom scope | One zoom level for all rows; output stays ~1.25× source size |
 | 3 | Bookmarks / outlines / internal links | Not in v1; pages only |
-| 4 | Multiple outputs / tabs | One output in v1 |
+| 4 | Multiple outputs / tabs | One output strip; cut marks divide it into multiple saved PDFs |
 | 5 | App & code naming | Renamed from working name *pdf-x* to **yPdf**; C# namespaces and projects use the `YPdf` prefix |
 | 6 | Persisted settings | Window size/position, zoom level, last *Add PDFs* folder, last signature scale (`%APPDATA%\yPdf\settings.json`), and saved signature (`%APPDATA%\yPdf\signature.png`). Save dialog always defaults to Desktop/`output.pdf` |
 | 7 | Windows 11 Mica background | No; dark Mica is lighter than `Surface.Workspace` and reduces card contrast |

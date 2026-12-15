@@ -17,9 +17,8 @@
     <text x="398" y="29" fill="#8D95A8">Merge all</text>
     <text x="491" y="29" fill="#8D95A8">Rotate</text>
     <text x="552" y="29" fill="#8D95A8">Delete</text>
-    <rect x="608" y="8" width="82" height="32" rx="6" fill="#232731"/>
+    <rect x="608" y="8" width="66" height="32" rx="6" fill="#232731"/>
     <text x="635" y="29" fill="#E8EAF0">Cut all</text>
-    <text x="675" y="29" fill="#8D95A8">⌄</text>
     <text x="706" y="29" fill="#8D95A8">Undo</text>
     <rect x="754" y="10" width="126" height="28" rx="7" fill="#6258EC"/>
     <text x="817" y="28" text-anchor="middle" fill="#FFFFFF" font-weight="600">Save 4 PDFs…</text>
@@ -50,12 +49,9 @@
   <g stroke="#9AA1B3" stroke-width="1.5" stroke-dasharray="4 4">
     <path d="M130 61v147"/><path d="M254 61v147"/><path d="M502 61v147"/>
   </g>
-  <rect x="120" y="122" width="20" height="26" rx="4" fill="#1E2129"/>
-  <rect x="244" y="122" width="20" height="26" rx="4" fill="#1E2129"/>
-  <rect x="492" y="122" width="20" height="26" rx="4" fill="#1E2129"/>
   <use href="#scissors" x="122" y="127" color="#C3C8D3"/>
   <use href="#scissors" x="246" y="127" color="#C3C8D3"/>
-  <use href="#scissors" x="370" y="127" color="#9AA1B3" opacity=".65"/>
+  <use href="#scissors" x="370" y="127" color="#9AA1B3" opacity=".4"/>
   <use href="#scissors" x="494" y="127" color="#C3C8D3"/>
   <rect x="636" y="61" width="104" height="147" rx="6" stroke="#3A3F4D" stroke-dasharray="5 4"/>
   <circle cx="688" cy="117" r="15" fill="#26234D"/>

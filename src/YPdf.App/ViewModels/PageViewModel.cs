@@ -199,6 +199,15 @@ public sealed partial class OutputPageViewModel : PageViewModel {
 
     public string OriginTooltip => $"{Document.FullDisplayPath}, page {PageIndex + 1}";
 
+    public bool CanCutAfter => Position < Owner.OutputCount;
+
+    public bool HasCutAfter => Owner.Session.State.Cuts.Contains(Position);
+
+    public string CutTooltip => $"{(HasCutAfter ? "Remove" : "Add")} cut after page {Position}";
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ToggleCut() => Owner.Session.ToggleCut(Position);
+
     internal void Update(OutputPage entry, int position) {
         bool rotated = entry.Page.Rotation != _entry.Page.Rotation;
         bool markupsChanged = !entry.Markups.SequenceEqual(_entry.Markups);
@@ -216,6 +225,10 @@ public sealed partial class OutputPageViewModel : PageViewModel {
         if (markupsChanged) {
             OnPropertyChanged(nameof(Markups));
         }
+
+        OnPropertyChanged(nameof(CanCutAfter));
+        OnPropertyChanged(nameof(HasCutAfter));
+        OnPropertyChanged(nameof(CutTooltip));
     }
 }
 

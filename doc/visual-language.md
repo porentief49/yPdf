@@ -23,7 +23,7 @@ Every colour below is a named token with a dark and a light value. The UI only u
 | `Text.Primary` | `#E8EAF0` | `#1F2633` | Titles, file names |
 | `Text.Secondary` | `#C3C8D3` | `#4A5266` | Folder part of a source path |
 | `Text.Muted` | `#8D95A8` | `#6E778C` | Metadata: page count, `n pages · size`, origin under output pages, `Attachment` label |
-| `Icon` | `#9AA1B3` | `#6A7488` | Monochrome icons |
+| `Icon` | `#9AA1B3` | `#6A7488` | Monochrome icons and cut marks; uncut scissors use 40 % opacity |
 | `Accent` | `#7C74FF` | `#5B51E5` | Selection outline, insertion bar, drag count badge, lit drop tile (border and `+` circle), source drop outline |
 | `Accent.Text` | `#A29CFF` | `#5146D8` | Violet text and icons (*+ Add PDFs* icon, drop tile `+`) |
 | `Accent.Subtle` | `#26234D` | `#EFEEFF` | Icon background in the drop tile |

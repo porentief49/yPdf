@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="YPdf.App.Views.ReplaceFilesDialog"
+        Title="Replace existing files?"
+        Width="520" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource Surface.Card}">
+  <StackPanel Margin="20" Spacing="12">
+    <TextBlock Text="These files already exist. Replace them?" TextWrapping="Wrap" FontWeight="SemiBold" />
+    <ScrollViewer MaxHeight="240" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+      <TextBlock Name="Files" TextWrapping="NoWrap" />
+    </ScrollViewer>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Name="CancelButton" Content="Cancel" IsCancel="True" />
+      <Button Name="ReplaceButton" Classes="primary" Content="Replace files" />
+    </StackPanel>
+  </StackPanel>
+</Window>

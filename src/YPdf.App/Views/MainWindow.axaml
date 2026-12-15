@@ -8,6 +8,7 @@
         Icon="/Assets/yPdf.ico"
         Width="1280" Height="800" MinWidth="800" MinHeight="500"
         WindowStartupLocation="CenterScreen"
+        Classes.compact="{Binding IsCompactToolbar}"
         Background="{DynamicResource Surface.Workspace}"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="48"
@@ -35,7 +36,7 @@
   </Window.KeyBindings>
 
   <Panel>
-    <Grid RowDefinitions="48,Auto,1,*">
+    <Grid RowDefinitions="48,Auto,1,*" IsEnabled="{Binding !IsSaving}">
 
       <!-- ===== Toolbar = title bar. Empty space drags the window; the caption buttons are drawn by the decorations theme. -->
       <Border Grid.Row="0" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
@@ -84,6 +85,17 @@
                 <TextBlock Text="Delete" IsVisible="{Binding !IsCompactToolbar}" />
               </StackPanel>
             </Button>
+            <Button Classes="tool" Command="{Binding ToggleCutAllCommand}" ToolTip.Tip="{Binding CutAllTooltip}"
+                    AutomationProperties.Name="{Binding CutAllButtonText}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Canvas Classes="cutScissors" Width="16" Height="16">
+                  <Ellipse Canvas.Left="3.6" Canvas.Top="10.8" Width="3.4" Height="3.4" />
+                  <Ellipse Canvas.Left="9" Canvas.Top="10.8" Width="3.4" Height="3.4" />
+                  <Path Data="M6.4 11L11 2M9.6 11L5 2" />
+                </Canvas>
+                <TextBlock Text="{Binding CutAllButtonText}" IsVisible="{Binding !IsCompactToolbar}" />
+              </StackPanel>
+            </Button>
             <Separator Classes="toolbar" />
             <Button Classes="tool" Command="{Binding UndoCommand}" ToolTip.Tip="Undo (Ctrl+Z)">
               <StackPanel Orientation="Horizontal" Spacing="6">
@@ -127,15 +139,27 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.DataTemplates>
               <DataTemplate DataType="vm:OutputPageViewModel">
-                <!-- The right margin is the 20 px gap between pages (the panel has no spacing). -->
-                <StackPanel Spacing="6" Width="{Binding ThumbWidth}" Margin="0,0,20,0">
-                  <c:PageThumbnail />
-                  <!-- Only the name is shortened; the source page number "(n)" is always shown. -->
-                  <DockPanel HorizontalAlignment="Center" ToolTip.Tip="{Binding OriginTooltip}" Background="Transparent">
-                    <TextBlock Classes="caption" DockPanel.Dock="Right" Margin="3,0,0,0" Text="{Binding OriginPage}" />
-                    <TextBlock Classes="caption" Text="{Binding OriginName}" TextTrimming="CharacterEllipsis" />
-                  </DockPanel>
-                </StackPanel>
+                <Grid ColumnDefinitions="Auto,20">
+                  <StackPanel Spacing="6" Width="{Binding ThumbWidth}">
+                    <c:PageThumbnail />
+                    <DockPanel HorizontalAlignment="Center" ToolTip.Tip="{Binding OriginTooltip}" Background="Transparent">
+                      <TextBlock Classes="caption" DockPanel.Dock="Right" Margin="3,0,0,0" Text="{Binding OriginPage}" />
+                      <TextBlock Classes="caption" Text="{Binding OriginName}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                  </StackPanel>
+                  <Panel Grid.Column="1" Height="{Binding ThumbHeight}" VerticalAlignment="Top" IsVisible="{Binding CanCutAfter}">
+                    <Rectangle Width="1" Stroke="{DynamicResource Icon}" StrokeThickness="1" StrokeDashArray="4,4"
+                               IsVisible="{Binding HasCutAfter}" IsHitTestVisible="False" />
+                    <Button Classes="cutGap" Classes.active="{Binding HasCutAfter}" Command="{Binding ToggleCutCommand}"
+                            ToolTip.Tip="{Binding CutTooltip}" AutomationProperties.Name="{Binding CutTooltip}">
+                      <Canvas Classes="cutScissors" Width="16" Height="16">
+                        <Ellipse Canvas.Left="3.6" Canvas.Top="10.8" Width="3.4" Height="3.4" />
+                        <Ellipse Canvas.Left="9" Canvas.Top="10.8" Width="3.4" Height="3.4" />
+                        <Path Data="M6.4 11L11 2M9.6 11L5 2" />
+                      </Canvas>
+                    </Button>
+                  </Panel>
+                </Grid>
               </DataTemplate>
               <DataTemplate DataType="vm:DropTileViewModel">
                 <Panel Classes="dropTile" Classes.target="{Binding IsDropTarget}"
@@ -297,10 +321,13 @@
         </Button>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" Spacing="2"
                     IsVisible="{Binding Toast.HasActions, FallbackValue=False}">
-          <Button Classes="link" Content="Open" Command="{Binding OpenSavedCommand}" />
+          <Button Classes="link" Content="Open" Command="{Binding OpenSavedCommand}"
+                  IsVisible="{Binding Toast.CanOpen, FallbackValue=False}" />
           <Button Classes="link" Content="Show in folder" Command="{Binding ShowSavedInFolderCommand}" />
         </StackPanel>
-        <TextBlock Text="{Binding Toast.Message, FallbackValue=''}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <ScrollViewer MaxHeight="240" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <TextBlock Text="{Binding Toast.Message, FallbackValue=''}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </ScrollViewer>
       </DockPanel>
     </Border>
 

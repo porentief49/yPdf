@@ -16,7 +16,9 @@ namespace YPdf.App.ViewModels;
 public interface IMainView {
     Task<IReadOnlyList<string>> PickPdfFilesAsync(string? startFolder);
 
-    Task<string?> PickSavePathAsync();
+    Task<string?> PickSavePathAsync(bool split);
+
+    Task<bool> ConfirmReplaceFilesAsync(IReadOnlyList<string> paths);
 
     Task<string?> AskPasswordAsync(string fileName, bool wasWrongPassword);
 
@@ -35,10 +37,11 @@ public enum ToastKind {
 }
 
 public sealed class ToastViewModel {
-    public ToastViewModel(ToastKind kind, string message, string? savedPath) {
+    public ToastViewModel(ToastKind kind, string message, string? savedPath, bool canOpen = true) {
         Kind = kind;
         Message = message;
         SavedPath = savedPath;
+        CanOpen = savedPath is not null && canOpen;
     }
 
     public ToastKind Kind { get; }
@@ -52,6 +55,8 @@ public sealed class ToastViewModel {
     public bool IsSuccess => Kind == ToastKind.Success;
 
     public bool HasActions => SavedPath is not null;
+
+    public bool CanOpen { get; }
 }
 
 public sealed partial class PreviewViewModel : ViewModelBase {
@@ -125,7 +130,14 @@ public sealed partial class MainViewModel : ViewModelBase {
 
     public int OutputCount => Session.State.Output.Length;
 
-    public string PageCountText => OutputCount == 1 ? "1 page" : $"{OutputCount} pages";
+    public string PageCountText {
+        get {
+            string count = OutputCount == 1 ? "1 page" : $"{OutputCount} pages";
+            return Session.State.Cuts.Length == 0 ? count : $"{count} · {Session.State.Cuts.Length + 1} PDFs";
+        }
+    }
+
+    private string _saveLabel => Session.State.Cuts.Length == 0 ? "Save PDF…" : $"Save {Session.State.Cuts.Length + 1} PDFs…";
 
     public bool HasSources => Sources.Count > 0;
 
@@ -317,6 +329,23 @@ public sealed partial class MainViewModel : ViewModelBase {
 
     private bool CanMergeAll() => Session.State.Sources.Length > 0;
 
+    public bool AllGapsCut => OutputCount > 1 && Session.State.Cuts.Length == OutputCount - 1;
+
+    public string CutAllButtonText => AllGapsCut ? "Uncut all" : "Cut all";
+
+    public string CutAllTooltip => AllGapsCut ? "Remove all cuts" : "Cut between all pages";
+
+    [RelayCommand(CanExecute = nameof(CanToggleCutAll))]
+    private void ToggleCutAll() {
+        if (AllGapsCut) {
+            Session.ClearCuts();
+        } else {
+            Session.CutAll();
+        }
+    }
+
+    private bool CanToggleCutAll() => OutputCount > 1;
+
     [RelayCommand]
     private void RemoveSource(SourceCardViewModel card) {
         if (card.Document is null) {
@@ -333,7 +362,7 @@ public sealed partial class MainViewModel : ViewModelBase {
     // ---------------------------------------------------------------- drag and drop targets
 
     /// <summary>Drops dragged pages into the output at a gap. Source pages are copied; output pages are moved, or copied with Ctrl.</summary>
-    public void DropPagesOnOutput(IReadOnlyList<PageViewModel> pages, int gapIndex, bool copy) {
+    public void DropPagesOnOutput(IReadOnlyList<PageViewModel> pages, int gapIndex, bool copy, bool afterCut = false) {
         if (pages.Count == 0) {
             return;
         }
@@ -341,19 +370,19 @@ public sealed partial class MainViewModel : ViewModelBase {
         if (pages[0] is OutputPageViewModel) {
             List<Guid> ids = pages.OfType<OutputPageViewModel>().Select(p => p.Id).ToList();
             if (copy) {
-                SelectOutput(Session.CopyPages(ids, gapIndex));
+                SelectOutput(Session.CopyPages(ids, gapIndex, afterCut));
             } else {
-                Session.MovePages(ids, gapIndex);
+                Session.MovePages(ids, gapIndex, afterCut);
                 SelectOutput(ids);
             }
         } else {
-            SelectOutput(Session.InsertPages(gapIndex, pages.Select(p => new PageRef(p.Document.Id, p.PageIndex))));
+            SelectOutput(Session.InsertPages(gapIndex, pages.Select(p => new PageRef(p.Document.Id, p.PageIndex)), afterCut));
         }
     }
 
-    public void DropCardOnOutput(SourceCardViewModel card, int gapIndex) {
+    public void DropCardOnOutput(SourceCardViewModel card, int gapIndex, bool afterCut = false) {
         if (card.Document is not null) {
-            SelectOutput(Session.InsertPages(gapIndex, card.Document.AllPages()));
+            SelectOutput(Session.InsertPages(gapIndex, card.Document.AllPages(), afterCut));
         }
     }
 
@@ -383,7 +412,11 @@ public sealed partial class MainViewModel : ViewModelBase {
     /// that gap, in file order; files that are already loaded are not added again but their pages are still inserted.
     /// Adding the sources and inserting the pages is one undo step.
     /// </summary>
-    public async Task AddFilesAsync(IReadOnlyList<FileToAdd> files, int? insertAt) {
+    public async Task AddFilesAsync(IReadOnlyList<FileToAdd> files, int? insertAt, bool afterCut = false) {
+        if (IsSaving) {
+            return;
+        }
+
         List<(FileToAdd File, SourceCardViewModel? Card, SourceDocument? Existing)> items = new();
         foreach (FileToAdd file in files) {
             SourceDocument? existing = file.IsTemporaryCopy ? null : Session.FindSource(SourceDocument.CreateIdentityKey(file.Path, false, []));
@@ -399,6 +432,7 @@ public sealed partial class MainViewModel : ViewModelBase {
         }
 
         OnPropertyChanged(nameof(HasSources));
+        SaveCommand.NotifyCanExecuteChanged();
         List<SourceDocument> added = new();
         List<SourceDocument> inOrder = new();
         List<SourceDocument> duplicates = new();
@@ -431,7 +465,7 @@ public sealed partial class MainViewModel : ViewModelBase {
         }
 
         if (added.Count > 0 || (insertAt is not null && inOrder.Count > 0)) {
-            IReadOnlyList<Guid> inserted = Session.AddSources(added, inOrder, insertAt);
+            IReadOnlyList<Guid> inserted = Session.AddSources(added, inOrder, insertAt, afterCut);
             if (inserted.Count > 0) {
                 SelectOutput(inserted);
             }
@@ -443,6 +477,8 @@ public sealed partial class MainViewModel : ViewModelBase {
             if (_cards.TryGetValue(duplicate.Id, out SourceCardViewModel? card)) {
                 Highlight(card);
             }
+
+            SaveCommand.NotifyCanExecuteChanged();
         }
     }
 
@@ -477,35 +513,53 @@ public sealed partial class MainViewModel : ViewModelBase {
             return;
         }
 
-        string? path = await View.PickSavePathAsync();
-        if (path is null) {
-            return;
-        }
-
         IsSaving = true;
-        Stopwatch watch = Stopwatch.StartNew();
-        Progress<double> progress = new(value => {
-            if (watch.ElapsedMilliseconds > 300) {
-                SaveButtonText = string.Format(CultureInfo.InvariantCulture, "Saving… {0:0} %", value * 100);
-            }
-        });
+        SessionState snapshot = Session.State;
+        Dictionary<Guid, SourceDocument> documents = snapshot.Output.Select(p => p.Page.SourceId).Distinct()
+            .ToDictionary(id => id, Session.GetDocument);
+        SourceDocument Resolve(Guid id) => documents[id];
+        string? path = null;
         try {
-            await _composer.ComposeAsync(Session.State.Output, Session.GetDocument, path, progress, CancellationToken.None);
-            ShowToast(ToastKind.Success, $"Saved {Path.GetFileName(path)}", path);
+            path = await View.PickSavePathAsync(snapshot.Cuts.Length > 0);
+            if (path is null) {
+                return;
+            }
+
+            Stopwatch watch = Stopwatch.StartNew();
+            Progress<double> progress = new(value => {
+                if (IsSaving && watch.ElapsedMilliseconds > 300) {
+                    SaveButtonText = string.Format(CultureInfo.InvariantCulture, "Saving… {0:0} %", value * 100);
+                }
+            });
+            if (snapshot.Cuts.Length == 0) {
+                await _composer.ComposeAsync(snapshot.Output, Resolve, path, progress, CancellationToken.None);
+                ShowToast(ToastKind.Success, $"Saved {Path.GetFileName(path)}", path);
+            } else {
+                IReadOnlyList<SplitPdfExporter.Target> targets = await Task.Run(() => SplitPdfExporter.Prepare(snapshot, Resolve, path));
+                List<string> conflicts = targets.Where(t => t.OriginalHash is not null).Select(t => t.Path).ToList();
+                if (conflicts.Count > 0 && !await View.ConfirmReplaceFilesAsync(conflicts)) {
+                    return;
+                }
+
+                await new SplitPdfExporter(_composer).SaveAsync(targets, Resolve, progress, CancellationToken.None);
+                ShowToast(ToastKind.Success, $"Saved {targets.Count} PDFs", targets[0].Path, canOpen: false);
+            }
+        } catch (SplitExportCleanupException exception) {
+            ShowToast(ToastKind.Error, exception.Message);
         } catch (Exception exception) when (exception is not OperationCanceledException) {
-            ShowToast(ToastKind.Error, $"Couldn't save {Path.GetFileName(path)}: {exception.Message}");
+            ShowToast(ToastKind.Error, $"Couldn't save {(path is null ? "PDF" : Path.GetFileName(path))}: {exception.Message}");
         } finally {
             IsSaving = false;
-            SaveButtonText = "Save PDF…";
+            SaveButtonText = _saveLabel;
         }
     }
 
-    private bool CanSave() => !IsSaving && Session.State.Output.Length > 0;
+    private bool CanSave() => !IsSaving && _loadingCards.Count == 0 && Session.State.Output.Length > 0;
 
     // ---------------------------------------------------------------- toasts
 
-    public void ShowToast(ToastKind kind, string message, string? savedPath = null) {
-        ToastViewModel toast = new(kind, message, savedPath);
+    public void ShowToast(ToastKind kind, string message, string? savedPath = null, bool canOpen = true) {
+        ToastViewModel toast = new(kind, message, savedPath, canOpen);
         Toast = toast;
         int version = ++_toastVersion;
         if (kind != ToastKind.Error) {
@@ -712,11 +766,18 @@ public sealed partial class MainViewModel : ViewModelBase {
 
         OnPropertyChanged(nameof(OutputCount));
         OnPropertyChanged(nameof(PageCountText));
+        OnPropertyChanged(nameof(AllGapsCut));
+        OnPropertyChanged(nameof(CutAllButtonText));
+        OnPropertyChanged(nameof(CutAllTooltip));
+        if (!IsSaving) {
+            SaveButtonText = _saveLabel;
+        }
         OnPropertyChanged(nameof(HasSources));
         OnSelectionChanged();
         UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();
         MergeAllCommand.NotifyCanExecuteChanged();
+        ToggleCutAllCommand.NotifyCanExecuteChanged();
         SaveCommand.NotifyCanExecuteChanged();
     }
 

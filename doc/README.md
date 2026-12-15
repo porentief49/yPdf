@@ -8,7 +8,7 @@ For end-user documentation, see the root [README.md](../README.md).
 | Document | Contents |
 |----------|----------|
 | **[ui-design.md](ui-design.md)** | Product scope, user workflow, main window layout & mockups, selection/drag/keyboard behaviour, detail designs, and design decisions |
-| **[split-output.md](split-output.md)** | *(Proposal)* Cut marks and exporting the output as multiple PDFs |
+| **[split-output.md](split-output.md)** | Cut marks and exporting the output as multiple PDFs |
 | **[page-editor.md](page-editor.md)** | *(Draft sketch)* Separate-window page markup editor (text notes, shapes, freehand, PDF annotations) |
 | **[visual-language.md](visual-language.md)** | Dark/light colour tokens, typography, shape & spacing, and icon style |
 | **[architecture.md](architecture.md)** | Technology stack, licences, solution/project structure, key architectural invariants, code conventions, and known pitfalls |

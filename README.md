@@ -33,6 +33,7 @@ A fast Windows desktop tool to **merge, remove, rearrange, rotate, and mark up P
   - Rotate left / right (`Ctrl+L` / `Ctrl+R`)
   - Duplicate (`Ctrl+D`)
   - Delete (`Del`)
+- **Split into PDFs:** click **Cut all** to put a cut between every output page (and **Uncut all** to remove them), or click individual scissors to add or remove cuts. Cuts stay in the output after saving and are undoable.
 - **Undo & redo:** every change to the output, markups, or source list is undoable (`Ctrl+Z` / `Ctrl+Y` or `Ctrl+Shift+Z`).
 
 ### 3. Mark up output pages
@@ -56,7 +57,8 @@ Double-click any **output page** to open the Page Editor:
 ### 5. Save
 
 - Click **Save PDF…** (`Ctrl+S`) to write the composed PDF.
-- A bottom toast lets you **Open** the file or **Show in folder** immediately. The output stays open so you can keep editing or save another copy.
+- With cuts, choose a base name and yPdf saves one PDF per segment: for example `report_1.pdf` and `report_2.pdf`. Numbers are zero-padded when needed (`report_01.pdf` through `report_10.pdf`). Existing target files require confirmation; a batch cannot overwrite one of its source files.
+- A bottom toast offers **Open** and **Show in folder** for one PDF, or **Show in folder** for a batch. The output stays open so you can keep editing or save another copy.
 
 ---
 

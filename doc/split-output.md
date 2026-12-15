@@ -1,6 +1,6 @@
-# Proposal: cut marks and multiple-PDF export
+# Cut marks and multiple-PDF export
 
-**Status: draft for review; not implemented.** The rules below are proposed defaults, not descriptions of the current application. They extend the output strip in [ui-design.md](ui-design.md) and its existing [architecture](architecture.md).
+The rules below extend the output strip in [ui-design.md](ui-design.md) and its [architecture](architecture.md).
 
 ## Overview
 
@@ -12,13 +12,13 @@ Keep one output strip. A **cut** between two pages ends one PDF and starts the n
 
 ## Interaction
 
-- Add **Cut all** with a scissors icon to the main toolbar, alongside the output-editing actions. It adds a cut to every gap between output pages, including off-screen pages. Existing cuts are left alone; invoking it again changes nothing. It is disabled for fewer than two pages or when every gap is already cut. A small adjacent menu offers **Remove all cuts**, enabled when any exist.
+- Add **Cut all** with a scissors icon to the main toolbar, alongside the output-editing actions. It is always present (disabled for fewer than two pages). When not all gaps are cut, it adds a cut to every gap between output pages, including off-screen pages, leaving existing cuts alone. When all possible cut positions are selected, the button turns into **Uncut all** and removes all cuts.
 - Each gap between two output pages is an individual toggle. An uncut gap always shows a dimmed scissors button, with tooltip **Add cut after page N**. A cut gap shows a brighter scissors button and a thin dashed line; its tooltip is **Remove cut after page N**. Clicking toggles that gap only. There are no cuts before the first page or after the last.
 - A cut means a file boundary, not a page or a selection. The scissors control is keyboard-focusable, has a matching accessible name, responds to Enter/Space and does not change page selection. Keep the 20 px gap; give the control the whole gap as a hit target. Its appearance must remain usable at every zoom level and on touch without requiring hover.
-- The scissors have a slim, narrow silhouette and point **up**, with handles below the blades, in the gaps and on **Cut all**. Cuts use `Icon`/`Text.Muted` in both themes; uncut scissors are dimmed but remain enabled and visible. Hover/focus brightens either state and uses the existing hover treatment and a visible focus outline. Tune the dimming separately in each theme so the icon remains discernible, with at least 3:1 contrast against its background. The active cut's dashed line also distinguishes the two states, and neither resembles the solid violet drag insertion marker. Page thumbnails remain the focus. No new colour tokens are needed.
+- The scissors have a slim, narrow silhouette and point **up**, with handles below the blades, in the gaps and on **Cut all**. Cuts use `Icon` in both themes with a transparent background at rest, when active, and on hover so the selection outline around an adjacent page is never covered. Uncut scissors use 40 % opacity so they stay noticeably darker/subdued, while remaining enabled and visible. Hover/focus brightens either state and uses a visible focus outline. The active cut's dashed line also distinguishes the two states, and neither resembles the solid violet drag insertion marker. Page thumbnails remain the focus.
 - The output summary shows the page count and, only when cuts exist, the resulting file count: **5 pages · 4 PDFs**. The save button reads **Save 4 PDFs…** when split, otherwise retains **Save PDF…**. The scissors button stays available as an icon with tooltip when the toolbar collapses; check that the longer save label fits at the minimum window width.
-- Adding/removing one cut, **Cut all**, and **Remove all cuts** are each one undoable action. No-op actions do not add history. Rotation and markup do not affect cuts. Cuts are output-session state, not embedded in source PDFs or saved as PDF annotations.
-- Cuts remain visible while editing and after a successful or failed save, so saving again preserves the same split. Closing the app discards them with the rest of the session. This proposes retaining them after Save rather than silently changing the output; it can be changed if clearing after a successful save is preferred.
+- Adding/removing one cut, **Cut all**, and **Uncut all** are each one undoable action. No-op actions do not add history. Rotation and markup do not affect cuts. Cuts are output-session state, not embedded in source PDFs or saved as PDF annotations.
+- Cuts remain visible while editing and after a successful or failed save, so saving again preserves the same split. Closing the app discards them with the rest of the session.
 
 ### Editing pages around cuts
 
@@ -46,13 +46,12 @@ To keep every output file nonempty, after any page insertion, move or deletion n
 - Capture one immutable output snapshot for the operation and prevent edits while the picker/confirmation/save is in progress. Show aggregate progress across all pages and files. On success, show **Saved 4 PDFs** with **Show in folder** (select the first file); do not offer an ambiguous **Open** action for the batch. The output and cuts remain available for further editing.
 - Compose each segment to a unique temporary file in the chosen directory before installing any final files. If composition fails, leave existing destinations untouched and remove the temporary files. File installation across several names is not an atomic filesystem transaction: if a later replacement fails, stop, attempt to restore already replaced files from backups, and report precisely which files were installed, restored or could not be restored. Never claim the whole batch succeeded after a partial failure. Remove temporary/backup files only when safe; report any cleanup failures. Cancel or an error must not clear cuts.
 
-## Implementation outline
+## Implementation
 
-1. **Core output state:** represent the ordered output as page entries and explicit cut entries (or an equivalent model preserving their independent positions), in the immutable `SessionState`. Preserve stable page identities. Extend `Session` commands and its no-op equality check to include cuts; support gap toggling, cut-all, clear-all and the normalization/undo rules above. Keep APIs that need just pages explicit rather than accidentally passing cuts to the composer.
-2. **Output view and dragging:** extend `MainViewModel.SyncFromSession` and the virtualized `OutputItems` strip with lightweight gap/cut controls while reusing existing page view models. Adapt `DragController.OutputContainers`, gap mapping, markers, and external drops: collection indices now differ from page indices, and a cut has two insertion sides. Ensure off-screen cuts, scrolling, zoom and keyboard focus work without realizing the entire strip.
-3. **Export:** partition a snapshot at cuts, derive and validate all target paths, and orchestrate the existing `IPdfComposer.ComposeAsync` once per segment using staging paths. Extend `IMainView` for split picker/confirmation and the toast model for a folder-only action. Keep the single-file path unchanged. Capture/lock state before awaiting the picker, and marshal aggregate progress to the UI.
-4. **Failure safety:** implement and test the staged installation/backup and conflict-recheck policy explicitly; the current composer stages and replaces **one** file, which alone does not provide batch rollback. Preserve source files, including when a destination overlaps a loaded source. Surface cleanup and rollback failures with actionable paths.
-5. **Documentation:** once approved and implemented, update the main UI and architecture documents, this proposal's status, the user-facing save instructions and mockups to reflect the shipped behaviour.
+1. **Core output state:** `SessionState` stores pages and sorted page-gap cut positions. `Session` transforms cuts as independent strip positions, normalizes them after page edits and includes them in undo snapshots.
+2. **Output view and dragging:** each virtualized output page hosts the gap control after it; `DragController` maps the two sides of a cut to distinct insertion positions without changing page indices.
+3. **Export:** `SplitPdfExporter` partitions a snapshot, validates and hashes destinations, and calls `IPdfComposer.ComposeAsync` for each segment. `IMainView` supplies the split picker and confirmation.
+4. **Failure safety:** batch installation uses staging files and backups, checks the moved original against its confirmed hash, and attempts rollback on failure. Cleanup and rollback failures include recovery paths.
 
 ## Verification
 

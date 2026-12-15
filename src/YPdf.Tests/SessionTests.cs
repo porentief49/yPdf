@@ -19,6 +19,75 @@ public class SessionTests {
     private static Guid[] Ids(Session session, params int[] positions) => positions.Select(i => session.State.Output[i].Id).ToArray();
 
     [Fact]
+    public void Cuts_CanBeToggledInBulkAndUndone() {
+        Session session = WithOutput(out _, 4);
+        session.CutAll();
+        session.ToggleCut(2);
+        Assert.Equal([1, 3], session.State.Cuts.ToArray());
+        session.Undo();
+        Assert.Equal([1, 2, 3], session.State.Cuts.ToArray());
+        session.CutAll();
+        session.Undo();
+        Assert.Empty(session.State.Cuts);
+        session.Redo();
+        session.ClearCuts();
+        Assert.Empty(session.State.Cuts);
+        session.Undo();
+        Assert.Equal([1, 2, 3], session.State.Cuts.ToArray());
+    }
+
+    [Theory]
+    [InlineData(false, 2)]
+    [InlineData(true, 1)]
+    public void InsertAtCut_RespectsTheChosenSide(bool afterCut, int expectedCut) {
+        Session session = WithOutput(out SourceDocument document, 3);
+        session.ToggleCut(1);
+        session.InsertPages(1, [new PageRef(document.Id, 0)], afterCut);
+        Assert.Equal([expectedCut], session.State.Cuts.ToArray());
+        session.Undo();
+        Assert.Equal([1], session.State.Cuts.ToArray());
+        Assert.Equal([0, 1, 2], Indexes(session));
+    }
+
+    [Fact]
+    public void DeletingPages_NormalizesCutsAndUndoRestoresThem() {
+        Session session = WithOutput(out _, 3);
+        session.CutAll();
+        session.RemovePages(Ids(session, 1));
+        Assert.Equal([1], session.State.Cuts.ToArray());
+        session.Undo();
+        Assert.Equal([1, 2], session.State.Cuts.ToArray());
+        session.RemovePages(Ids(session, 0, 1));
+        Assert.Empty(session.State.Cuts);
+        Assert.Single(session.State.Output);
+    }
+
+    [Fact]
+    public void MovingPages_LeavesCutsInTheStrip() {
+        Session session = WithOutput(out _, 4);
+        session.ToggleCut(2);
+        session.MovePages(Ids(session, 0), 3);
+        Assert.Equal([1, 2, 0, 3], Indexes(session));
+        Assert.Equal([1], session.State.Cuts.ToArray());
+        session.Undo();
+        Assert.Equal([2], session.State.Cuts.ToArray());
+    }
+
+    [Fact]
+    public void CopyAndMerge_PreserveOrClearCutsWithUndo() {
+        Session session = WithOutput(out _, 3);
+        session.ToggleCut(1);
+        session.CopyPages(Ids(session, 2), 1, afterCut: true);
+        Assert.Equal([0, 2, 1, 2], Indexes(session));
+        Assert.Equal([1], session.State.Cuts.ToArray());
+        session.MergeAll();
+        Assert.Empty(session.State.Cuts);
+        session.Undo();
+        Assert.Equal([1], session.State.Cuts.ToArray());
+        Assert.Equal([0, 2, 1, 2], Indexes(session));
+    }
+
+    [Fact]
     public void AddSources_AppendsSourcesAndInsertsPagesAtGap() {
         Session session = new();
         SourceDocument a = Document("a", 2);
