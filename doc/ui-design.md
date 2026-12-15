@@ -5,6 +5,7 @@ See [visual-language.md](visual-language.md) for colour tokens, typography, shap
 
 - Mockups live in [`media/`](media/) as SVG files. If an SVG and this text disagree, fix one of them.
 - Detail designs §4.1–4.5 are implemented with working defaults and still to be designed visually.
+- **Proposed, not implemented:** [cut marks and multiple-PDF export](split-output.md), including a visual mockup with slim, upward-pointing scissors and dimmed uncut gaps. Existing behaviour below remains authoritative until the proposal is approved and implemented.
 
 ---
 

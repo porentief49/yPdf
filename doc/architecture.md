@@ -5,6 +5,7 @@ Part of [yPdf Design & Architecture](README.md). Covers technology choices, solu
 See also:
 - [thumbnails.md](thumbnails.md) for PDFium rendering and caching
 - [windows-integration.md](windows-integration.md) for custom title bar and virtual file drops
+- [split-output.md](split-output.md) for the proposed, not yet implemented, cut-mark and multi-file export design
 
 ---
 

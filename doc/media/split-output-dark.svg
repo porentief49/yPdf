@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" fill="none">
+  <defs>
+    <g id="scissors" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="5.3" cy="12.5" r="1.7"/>
+      <circle cx="10.7" cy="12.5" r="1.7"/>
+      <path d="M6.4 11L11 2M9.6 11L5 2"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="998" height="438" rx="12" fill="#0E1015" stroke="#272B35"/>
+  <path d="M1 48H999" stroke="#252832"/>
+  <rect x="16" y="15" width="18" height="18" rx="3" fill="#6258EC"/>
+  <path d="M20 20h10v10H20z" fill="#F2F2F2"/>
+  <g font-family="Segoe UI, sans-serif" font-size="12">
+    <text x="44" y="29" fill="#E8EAF0" font-weight="600">yPdf</text>
+    <text x="77" y="29" fill="#8D95A8">5 pages · 4 PDFs</text>
+    <text x="315" y="29" fill="#E8EAF0">+ Add PDFs</text>
+    <text x="398" y="29" fill="#8D95A8">Merge all</text>
+    <text x="491" y="29" fill="#8D95A8">Rotate</text>
+    <text x="552" y="29" fill="#8D95A8">Delete</text>
+    <rect x="608" y="8" width="82" height="32" rx="6" fill="#232731"/>
+    <text x="635" y="29" fill="#E8EAF0">Cut all</text>
+    <text x="675" y="29" fill="#8D95A8">⌄</text>
+    <text x="706" y="29" fill="#8D95A8">Undo</text>
+    <rect x="754" y="10" width="126" height="28" rx="7" fill="#6258EC"/>
+    <text x="817" y="28" text-anchor="middle" fill="#FFFFFF" font-weight="600">Save 4 PDFs…</text>
+    <text x="901" y="29" fill="#8D95A8">?</text>
+    <text x="940" y="29" fill="#8D95A8">—　□　×</text>
+  </g>
+  <use href="#scissors" x="616" y="16" color="#E8EAF0"/>
+  <g fill="#F2F2F2">
+    <rect x="16" y="61" width="104" height="147" rx="2"/>
+    <rect x="140" y="61" width="104" height="147" rx="2"/>
+    <rect x="264" y="61" width="104" height="147" rx="2"/>
+    <rect x="388" y="61" width="104" height="147" rx="2"/>
+    <rect x="512" y="61" width="104" height="147" rx="2"/>
+  </g>
+  <g fill="#D5DAE4">
+    <rect x="29" y="79" width="63" height="4" rx="2"/><rect x="29" y="90" width="76" height="2" rx="1"/><rect x="29" y="98" width="62" height="2" rx="1"/>
+    <rect x="153" y="79" width="63" height="4" rx="2"/><rect x="153" y="90" width="76" height="2" rx="1"/><rect x="153" y="98" width="62" height="2" rx="1"/>
+    <rect x="277" y="79" width="63" height="4" rx="2"/><rect x="277" y="90" width="76" height="2" rx="1"/><rect x="277" y="98" width="62" height="2" rx="1"/>
+    <rect x="401" y="79" width="63" height="4" rx="2"/><rect x="401" y="90" width="76" height="2" rx="1"/><rect x="401" y="98" width="62" height="2" rx="1"/>
+    <rect x="525" y="79" width="63" height="4" rx="2"/><rect x="525" y="90" width="76" height="2" rx="1"/><rect x="525" y="98" width="62" height="2" rx="1"/>
+  </g>
+  <g font-family="Segoe UI, sans-serif" font-size="12" fill="#7A8194" text-anchor="end">
+    <text x="112" y="198">1</text><text x="236" y="198">2</text><text x="360" y="198">3</text><text x="484" y="198">4</text><text x="608" y="198">5</text>
+  </g>
+  <g font-family="Segoe UI, sans-serif" font-size="10" fill="#8D95A8" text-anchor="middle">
+    <text x="68" y="224">Report (1)</text><text x="192" y="224">Report (2)</text><text x="316" y="224">Report (3)</text><text x="440" y="224">Report (4)</text><text x="564" y="224">Report (5)</text>
+  </g>
+  <g stroke="#9AA1B3" stroke-width="1.5" stroke-dasharray="4 4">
+    <path d="M130 61v147"/><path d="M254 61v147"/><path d="M502 61v147"/>
+  </g>
+  <rect x="120" y="122" width="20" height="26" rx="4" fill="#1E2129"/>
+  <rect x="244" y="122" width="20" height="26" rx="4" fill="#1E2129"/>
+  <rect x="492" y="122" width="20" height="26" rx="4" fill="#1E2129"/>
+  <use href="#scissors" x="122" y="127" color="#C3C8D3"/>
+  <use href="#scissors" x="246" y="127" color="#C3C8D3"/>
+  <use href="#scissors" x="370" y="127" color="#9AA1B3" opacity=".65"/>
+  <use href="#scissors" x="494" y="127" color="#C3C8D3"/>
+  <rect x="636" y="61" width="104" height="147" rx="6" stroke="#3A3F4D" stroke-dasharray="5 4"/>
+  <circle cx="688" cy="117" r="15" fill="#26234D"/>
+  <path d="M688 110v14m-7-7h14" stroke="#A29CFF" stroke-width="1.5"/>
+  <text x="688" y="153" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#E8EAF0">Drop pages here</text>
+  <path d="M1 283H999" stroke="#252832"/>
+  <rect x="12" y="296" width="976" height="132" rx="8" fill="#1A1D24" stroke="#272B35"/>
+  <path d="M20 296h960a8 8 0 0 1 8 8v28H12v-28a8 8 0 0 1 8-8" fill="#1E2129"/>
+  <text x="28" y="319" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#E8EAF0">⠿　Report.pdf</text>
+  <rect x="28" y="345" width="48" height="68" rx="2" fill="#F2F2F2"/>
+  <rect x="88" y="345" width="48" height="68" rx="2" fill="#F2F2F2"/>
+  <rect x="148" y="345" width="48" height="68" rx="2" fill="#F2F2F2"/>
+</svg>
