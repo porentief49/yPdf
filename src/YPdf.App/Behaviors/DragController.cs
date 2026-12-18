@@ -18,7 +18,7 @@ namespace YPdf.App.Behaviors;
 /// </summary>
 internal sealed class DragController {
     private const double _dragThreshold = 4;
-    private const double _gap = 20;
+    private const double _outputGap = 28;
     private const double _cardGap = 12;
     private const double _autoScrollZone = 48;
 
@@ -317,7 +317,7 @@ internal sealed class DragController {
             if (container.DataContext is OutputPageViewModel page && container.IsVisible) {
                 Point? origin = container.TranslatePoint(default, _window.OutputItemsControl);
                 if (origin is Point o) {
-                    result.Add((page, new Rect(o, container.Bounds.Size).Deflate(new Thickness(0, 0, _gap, 0))));
+                    result.Add((page, new Rect(o, container.Bounds.Size).Deflate(new Thickness(0, 0, _outputGap, 0))));
                 }
             }
         }
@@ -336,7 +336,7 @@ internal sealed class DragController {
         foreach ((OutputPageViewModel page, Rect bounds) in containers) {
             if (point.X < bounds.Center.X) {
                 int gap = page.Position - 1;
-                bool afterCut = vm.Session.State.Cuts.Contains(gap) && point.X >= bounds.Left - _gap / 2;
+                bool afterCut = vm.Session.State.Cuts.Contains(gap) && point.X >= bounds.Left - _outputGap / 2;
                 return (gap, afterCut);
             }
         }
@@ -359,10 +359,10 @@ internal sealed class DragController {
         (OutputPageViewModel Page, Rect Bounds) after = containers.FirstOrDefault(c => c.Page.Position - 1 == gap);
         (OutputPageViewModel Page, Rect Bounds) before = containers.FirstOrDefault(c => c.Page.Position == gap);
         if (after.Page is not null) {
-            x = after.Bounds.Left - _gap / 2;
+            x = after.Bounds.Left - _outputGap / 2;
             top = after.Bounds.Top;
         } else if (before.Page is not null) {
-            x = before.Bounds.Right + _gap / 2;
+            x = before.Bounds.Right + _outputGap / 2;
             top = before.Bounds.Top;
         } else {
             x = -6;

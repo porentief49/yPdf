@@ -139,7 +139,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.DataTemplates>
               <DataTemplate DataType="vm:OutputPageViewModel">
-                <Grid ColumnDefinitions="Auto,20">
+                <Grid ColumnDefinitions="Auto,28">
                   <StackPanel Spacing="6" Width="{Binding ThumbWidth}">
                     <c:PageThumbnail />
                     <DockPanel HorizontalAlignment="Center" ToolTip.Tip="{Binding OriginTooltip}" Background="Transparent">
@@ -148,7 +148,7 @@
                     </DockPanel>
                   </StackPanel>
                   <Panel Grid.Column="1" Height="{Binding ThumbHeight}" VerticalAlignment="Top" IsVisible="{Binding CanCutAfter}">
-                    <Rectangle Width="1" Stroke="{DynamicResource Icon}" StrokeThickness="1" StrokeDashArray="4,4"
+                    <Rectangle Width="1.5" Margin="0,0,0,18" Stroke="{DynamicResource Icon}" StrokeThickness="1.5" StrokeDashArray="4,4"
                                IsVisible="{Binding HasCutAfter}" IsHitTestVisible="False" />
                     <Button Classes="cutGap" Classes.active="{Binding HasCutAfter}" Command="{Binding ToggleCutCommand}"
                             ToolTip.Tip="{Binding CutTooltip}" AutomationProperties.Name="{Binding CutTooltip}">

@@ -23,7 +23,7 @@ Every colour below is a named token with a dark and a light value. The UI only u
 | `Text.Primary` | `#E8EAF0` | `#1F2633` | Titles, file names |
 | `Text.Secondary` | `#C3C8D3` | `#4A5266` | Folder part of a source path |
 | `Text.Muted` | `#8D95A8` | `#6E778C` | Metadata: page count, `n pages · size`, origin under output pages, `Attachment` label |
-| `Icon` | `#9AA1B3` | `#6A7488` | Monochrome icons and cut marks; uncut scissors use 40 % opacity |
+| `Icon` | `#9AA1B3` | `#6A7488` | Monochrome icons and cut marks; uncut scissors use 65 % opacity |
 | `Accent` | `#7C74FF` | `#5B51E5` | Selection outline, insertion bar, drag count badge, lit drop tile (border and `+` circle), source drop outline |
 | `Accent.Text` | `#A29CFF` | `#5146D8` | Violet text and icons (*+ Add PDFs* icon, drop tile `+`) |
 | `Accent.Subtle` | `#26234D` | `#EFEEFF` | Icon background in the drop tile |
@@ -74,7 +74,7 @@ Rules:
 | Page thumbnails | 2 |
 
 - Base spacing unit: 4 px. All gaps and margins are multiples of 4 (12, 20 …).
-- Page thumbnails at 100 % zoom (A4 portrait, 1 : 1.414): **82 × 116 px** in the sources and **104 × 147 px** in the output, with a 20 px gap between pages in both. Rows have a fixed height per zoom level. Landscape or odd-sized pages keep their aspect ratio and the row height, so they are wider.
+- Page thumbnails at 100 % zoom (A4 portrait, 1 : 1.414): **82 × 116 px** in the sources and **104 × 147 px** in the output, with a 20 px source gap and a 28 px output gap. Rows have a fixed height per zoom level. Landscape or odd-sized pages keep their aspect ratio and the row height, so they are wider.
 - Window margin left/right: 12 px. Source cards are 180 px high (36 px title bar + page strip) with a 12 px gap. Page strips have 12 px inner padding.
 - Shadows are soft. Pages have a small drop shadow (`0 2 2.5`, colour `Shadow`) so they lift off the surface.
 

@@ -58,6 +58,43 @@
     <Style Selector="Button.editorTool.active TextBlock.toolText">
       <Setter Property="Foreground" Value="{DynamicResource Accent.Text}" />
     </Style>
+    <Style Selector="Button.editorTool.split">
+      <Setter Property="CornerRadius" Value="6,0,0,6" />
+    </Style>
+    <Style Selector="Button.editorChevron">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="0,6,6,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="(WindowDecorationProperties.ElementRole)" Value="User" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.editorChevron Path.chevronIcon">
+      <Setter Property="Stroke" Value="{DynamicResource Icon}" />
+      <Setter Property="StrokeThickness" Value="1.3" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <Style Selector="Button.editorChevron.active">
+      <Setter Property="Background" Value="{DynamicResource Accent.Subtle}" />
+    </Style>
+    <Style Selector="Button.editorChevron.active Path.chevronIcon">
+      <Setter Property="Stroke" Value="{DynamicResource Accent.Text}" />
+    </Style>
+    <Style Selector="Button.editorChevron:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Surface.Hover}" />
+    </Style>
     <Style Selector="Slider.rgbSlider">
       <Setter Property="Height" Value="18" />
       <Setter Property="MinHeight" Value="18" />
@@ -204,18 +241,20 @@
             <Path Classes="toolIcon" Data="{StaticResource Icon.ToolFreehand}" />
           </Viewbox>
         </Button>
-        <Button Classes="editorTool" Classes.active="{Binding IsSignatureTool}"
-                Click="OnSignatureToolClick"
-                ToolTip.Tip="Signature (S)">
-          <Viewbox Width="16" Height="16">
-            <Path Classes="toolIcon" Data="{StaticResource Icon.ToolSignature}" />
-          </Viewbox>
-        </Button>
-        <Button Classes="editorTool" IsVisible="{Binding HasSignature}"
-                Click="OnChangeSignatureClick"
-                ToolTip.Tip="Change signature image…">
-          <TextBlock Classes="toolText" Text="…" FontSize="13" />
-        </Button>
+        <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+          <Button Classes="editorTool" Classes.active="{Binding IsSignatureTool}" Classes.split="{Binding HasSignature}"
+                  Click="OnSignatureToolClick"
+                  ToolTip.Tip="Signature (S)">
+            <Viewbox Width="16" Height="16">
+              <Path Classes="toolIcon" Data="{StaticResource Icon.ToolSignature}" />
+            </Viewbox>
+          </Button>
+          <Button Classes="editorChevron" Classes.active="{Binding IsSignatureTool}" IsVisible="{Binding HasSignature}"
+                  Click="OnChangeSignatureClick"
+                  ToolTip.Tip="Change signature image…">
+            <Path Classes="chevronIcon" Width="8" Height="5" Stretch="None" Data="M1 1L4 4L7 1" />
+          </Button>
+        </StackPanel>
 
         <Border Width="1" Height="20" Background="{DynamicResource Divider}" Margin="6,0" />
 

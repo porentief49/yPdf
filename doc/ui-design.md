@@ -108,7 +108,7 @@ Both themes show the same state: four source PDFs loaded, 8 pages in the output,
 | Drag in progress | Ghost of up to 2 stacked, tilted thumbnails with a violet count badge |
 | Insertion point | 4 px violet vertical bar between pages (or horizontal bar between source cards) |
 | Drop tile | Dashed border with `+` circle and *Drop pages here*; lights up in violet when dropping at the end |
-| Cut between pages | Slim upward scissors, dim when uncut; active cuts also have a dashed line |
+| Cut between pages | Slim upward scissors near the bottom of the page, dim when uncut; active cuts also have a stronger dashed line |
 | External files over sources | Dashed violet outline around the sources area and *Drop PDFs to add sources* at the bottom; existing cards remain visible |
 | Overflowing row | 48 px right-edge fade + overlaid horizontal scroll bar |
 
