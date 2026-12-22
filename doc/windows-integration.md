@@ -22,11 +22,16 @@ Behaviour: [ui-design.md § User workflow](ui-design.md#user-workflow).
 
 ### Why it needs extra code
 
-Explorer drops real files (`CF_HDROP`), which Avalonia delivers as file paths. Outlook attachments, files inside ZIP folders in Explorer, and some other apps drop **virtual files** instead: a `FileGroupDescriptorW` (names and sizes) plus one `FileContents` entry per file, selected by index and delivered as an `IStream` or memory block. Avalonia's drag & drop API does not expose `FileContents` by index.
+Explorer drops real files (`CF_HDROP`), which Avalonia delivers as file paths. Other apps need extra handling:
+
+- **Classic Outlook attachments, files inside ZIP folders in Explorer, and similar apps** drop **virtual files**: a `FileGroupDescriptorW` (names and sizes) plus one `FileContents` entry per file, selected by index and delivered as an `IStream` or memory block. Avalonia's drag & drop API does not expose `FileContents` by index.
+- **New Outlook (`ms-olk` / WebView2 / Chromium)** drops an **asynchronous `CF_HDROP`** whose `IDataObject` implements `IDataObjectAsyncCapability` (`IAsyncOperation`, `GetAsyncMode() == true`). It only writes the attachment to `%TEMP%\chrome_drag...` and serves `CF_HDROP` after `StartOperation(IntPtr.Zero)` is called; otherwise `QueryGetData(CF_HDROP)` returns `S_OK` while `GetData(CF_HDROP)` fails with `DV_E_FORMATETC` (`0x80040064`). Avalonia 12's `OleDropTarget.Drop` does not call `StartOperation`/`EndOperation` (WinForms does).
 
 ### Approach
 
-1. `VirtualFileDropReader` in `YPdf.App/Platform/Windows/` reads virtual files from the native OLE `IDataObject` of a drop: it reads the descriptors, keeps entries ending in `.pdf`, and copies each `FileContents` stream to `%TEMP%\yPdf\<session id>\<file name>`.
+1. `VirtualFileDropReader` in `YPdf.App/Platform/Windows/` reads dropped PDFs from the native OLE `IDataObject` whenever Avalonia's `TryGetFiles()` returns no items:
+   - If the `IDataObject` implements `IDataObjectAsyncCapability` with `GetAsyncMode() == true`, it brackets the read with `StartOperation(IntPtr.Zero)` and `EndOperation(...)`, reads `CF_HDROP` via `DragQueryFile`, and copies each `.pdf` into `%TEMP%\yPdf\<session id>\<file name>` so the copy survives after `EndOperation`.
+   - Otherwise (or if no `CF_HDROP` PDFs were present), it reads `FileGroupDescriptorW`, keeps entries ending in `.pdf`, and copies each `FileContents` stream to `%TEMP%\yPdf\<session id>\<file name>`.
 2. Copying runs inside the drop handler because the data object is only valid during the drop; loading and rendering the copies then continue async like any other file.
 3. Copies are loaded with `SourceDocument.IsTemporaryCopy = true` and the original file name as display name (shown as `Attachment  <name>` on the card).
 4. The session's temp folder is deleted when the app closes; leftover folders from crashed sessions are cleaned up on the next start.
@@ -36,5 +41,5 @@ Explorer drops real files (`CF_HDROP`), which Avalonia delivers as file paths. O
 
 Avalonia 12 does not expose the native `IDataObject` publicly. Its drop wrapper (`Avalonia.Win32.OleDataObjectToDataTransferWrapper`) holds it in a private field `_oleDataObject` as a MicroCom proxy; `VirtualFileDropReader` reads that field via reflection, extracts `NativePointer`, and wraps it as a standard COM `IDataObject`. If a future Avalonia version changes the wrapper, the reader safely returns nothing and only real files can be dropped.
 
-- **Verified:** synthetic Outlook-style data object (one PDF, one non-PDF) copies the PDF, ignores the non-PDF, and displays `Attachment  Contract.pdf`.
-- **Manual checks remaining:** real Outlook (classic and new), ZIP folders in Explorer, multi-attachment drops, and mixed PDF/non-PDF drops (re-check after every Avalonia upgrade).
+- **Verified:** synthetic Outlook-style data object (one PDF, one non-PDF) copies the PDF, ignores the non-PDF, and displays `Attachment  Contract.pdf`; real new Outlook attachment drop diagnosed with `IDataObjectAsyncCapability.StartOperation`/`EndOperation` (`GetAsyncMode == true`, `CF_HDROP` returns the `chrome_drag` PDF).
+- **Manual checks remaining:** real classic Outlook, multi-attachment drops, and mixed PDF/non-PDF drops (re-check after every Avalonia upgrade).
